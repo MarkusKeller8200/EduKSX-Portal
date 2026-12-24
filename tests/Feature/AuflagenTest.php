@@ -65,6 +65,13 @@ final class AuflagenTest extends TestCase
         $this->assertStringNotContainsString('Zahnarzt', (string) $response->getContent());
         $this->assertSame([['entries' => 1]], $response->json('sections.reported_absences.rows'));
         $this->assertGreaterThan(0, $response->json('sections.sent_messages.rows.0.entries'));
+        // vollständig auch nach Ende der Beziehung und Sperre
+        $relations = count($response->json('sections.relationships.rows'));
+        Guardianship::query()->where('user_id', $parent->id)->update(['ends_on' => today()->subDay()->toDateString()]);
+        $parent->update(['is_active' => false]);
+        $later = $this->get("/admin/konten/{$parent->id}/daten")->assertOk();
+        $this->assertCount($relations, $later->json('sections.relationships.rows'));
+        $this->assertSame([['entries' => 1]], $later->json('sections.reported_absences.rows'));
     }
 
     public function test_b5_verlauf_im_browser_ist_verschluesselt_und_verfaellt(): void
@@ -72,7 +79,8 @@ final class AuflagenTest extends TestCase
         $user = $this->user();
         $this->actingAs($user)->get('/konto')->assertInertia(fn (AssertableInertia $p) => $p->component('konto/konto'))->assertViewHas('page.encryptHistory', true);
         $this->post('/abmelden')->assertRedirect('/');
-        $this->get('/')->assertViewHas('page.clearHistory', true);
+        $this->get('/anmelden')->assertViewHas('page.clearHistory', true);
+        $this->get('/anmelden')->assertViewHas('page.clearHistory', true);   // auch ohne Abmelden, etwa nach Ablauf der Sitzung
     }
 
     public function test_b7_datum_der_volljaehrigkeit_ist_pflicht(): void
@@ -91,6 +99,11 @@ final class AuflagenTest extends TestCase
         $this->actingAs($teacher)->get("/nachrichten/{$talk->id}")->assertOk();
         $teacher->classes()->detach();
         $this->get("/nachrichten/{$talk->id}")->assertNotFound();
+        // niemand liest mehr mit: Die Familie kann nicht ins Leere antworten
+        $family = $talk->participants()->whereKeyNot($teacher->id)->firstOrFail();
+        $this->actingAs($family)->get("/nachrichten/{$talk->id}")->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->where('darfAntworten', false));
+        $this->post("/nachrichten/{$talk->id}", ['body' => 'Hallo'])->assertForbidden();
+        $this->actingAs($teacher);
         $this->get("/lehrperson/dokumente/{$document->id}")->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->where('anfragen', []));
         $this->get("/lehrperson/dokumente/{$document->id}/nachweis/{$request->id}")->assertNotFound();
     }

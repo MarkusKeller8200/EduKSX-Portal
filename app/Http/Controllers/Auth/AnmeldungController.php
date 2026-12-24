@@ -32,6 +32,8 @@ final class AnmeldungController extends Controller
 
     public function create(): Response
     {
+        Inertia::clearHistory();   // auch nach abgelaufener Sitzung oder Sperre zeigt «Zurück» nichts mehr
+
         return Inertia::render('konto/anmelden', ['passwortVergessen' => MailConnections::configured(), 'demo' => config('portal.demo') ? Demodaten::LOGINS : []]);
     }
 

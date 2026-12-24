@@ -84,7 +84,7 @@ final class NachrichtenController extends Controller
         return Inertia::render('nachrichten/unterhaltung', [
             'kopf' => self::head($conversation, $user),
             'nachrichten' => $messages->map(fn (Message $m): array => ['id' => $m->id, 'eigene' => $m->sender_id === $user->id, 'von' => $m->sender->name ?? 'Gelöschtes Konto', 'text' => $m->body_encrypted, 'am' => $m->sent_at->toIso8601String()])->all(),
-            'darfAntworten' => ($conversation->kind === 'direct' && $others->contains('is_active', true)) || ($conversation->kind === 'announcement' && $own),
+            'darfAntworten' => ($conversation->kind === 'direct' && Nachrichten::reachable($user, $conversation)) || ($conversation->kind === 'announcement' && $own),
             // Lesestand nur für die absendende Lehrperson, bei Mitteilungen nur als Zahl
             'gelesen' => $conversation->kind === 'announcement' && $own ? ['gelesen' => $others->filter(fn (User $u): bool => $u->getRelationValue('pivot')->last_read_at !== null)->count(), 'von' => $others->count()] : null,
         ]);

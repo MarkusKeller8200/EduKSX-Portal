@@ -48,7 +48,7 @@ Umgesetzt in 0.2.0 (zu bestätigen):
 | Gesperrte Konten, ausgetretene Lernende, beendete Beziehungen | 12 Monate |
 | Absenzen, Noten, Journal, Aufgaben | 12 Monate nach Ende des Schuljahrs |
 | Unterhaltungen | 12 Monate nach der letzten Nachricht |
-| Dokumente mit Unterschriften | 24 Monate nach Abschluss |
+| Dokumente mit Unterschriften | 24 Monate nach Abschluss, offene nach dem Versand |
 | Mitteilungen | 90 Tage |
 | Verlauf der Änderungen | 12 Monate |
 

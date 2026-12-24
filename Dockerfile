@@ -40,11 +40,13 @@ FROM php:8.5-apache@sha256:5a8f5ee1cf2a7d60ea67723cc8447ac7932e894d3c36457e4df77
 # Die Kopfzeilen zur Sicherheit setzt eduksx/core für jede
 # Antwort der Anwendung; Apache ergänzt sie nur dort, wo sie fehlen (statische Dateien, Fehler), und HSTS über HTTPS.
 # Zugriffe ohne IP-Adresse, Suchbegriffe und Herkunft; Links zum Setzen des Passworts gar nicht.
+# «alias» ist aus: Debian legt damit /icons/ auf eigene Bilder, das Portal braucht den Pfad für die App.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-install pdo_pgsql \
     && a2enmod rewrite headers \
+    && a2dismod -f alias \
     && sed -ri -e 's!/var/www/html!/var/www/html/public!g' \
         -e 's#^(\s*)CustomLog .*#\1CustomLog ${APACHE_LOG_DIR}/access.log portal env=!ohne_protokoll#' /etc/apache2/sites-available/000-default.conf \
     && printf '%s\n' \

@@ -123,7 +123,7 @@ export default function Dokument({
                                     auf Papier nachfassen.
                                 </p>
                             ) : null}
-                            {a.status === 'open' && a.gesperrt > 0 ? (
+                            {a.status !== 'withdrawn' && a.gesperrt > 0 ? (
                                 <p className="small muted">
                                     {a.gesperrt === 1
                                         ? 'Ein Konto mit Sorgerecht ist gesperrt und zählt nicht mit.'

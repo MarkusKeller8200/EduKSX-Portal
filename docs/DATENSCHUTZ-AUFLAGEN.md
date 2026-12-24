@@ -18,11 +18,12 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | Prüfung | Datum | Gegenstand (Plan, Issue, PR) | Urteil | Auflagen |
 | ------- | ----- | ---------------------------- | ------ | -------- |
 | P1 | 2026-12-24 | Umsetzung 0.2.0 (#5–#14), Zweig vor dem Pull Request | unbedenklich mit Auflagen | B1–B9, H1–H5 |
+| P2 | 2026-12-24 | Nachprüfung der Behebung am Code (Commit f380e45) | unbedenklich mit Auflagen | N1–N6 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung der Auflagen ist mit Tests belegt, aber noch nicht vom `privacy-reviewer` nachgeprüft.
+**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6 ist noch nicht nachgeprüft.
 
 ## Auflagen
 
@@ -42,7 +43,13 @@ die Umsetzung.
 | H3 | P1 | Hinweis | Cookie ohne «Secure» hinter HTTPS möglich | bei `https` in `APP_URL` immer «Secure» | Im Test |
 | H4 | P1 | Hinweis | Aufrufe von Listen stehen nicht im Protokoll | Frage F22 | Offen |
 | H5 | P1 | Hinweis | Titel, Aufgabentexte und PDF liegen unverschlüsselt in Datenbank und Ablage | Datenträger und Sicherungen verschlüsseln (Betrieb) | Offen |
+| N1 | P2 | vor dem Echtbetrieb | Verlauf im Browser blieb nach abgelaufener Sitzung lesbar | Schlüssel verfällt auch auf der Seite «Anmelden» | Im Test |
+| N2 | P2 | vor dem Echtbetrieb | Auskunft durch die Administration liess beendete Beziehungen weg | nennt alles Gespeicherte, ohne Inhalte | Im Test |
+| N3 | P2 | vor dem Echtbetrieb | Antworten an eine Lehrperson, welche die Klasse abgegeben hat, blieben ungelesen | Antworten ist dann gesperrt, mit Hinweis | Im Test |
+| N4 | P2 | Hinweis | Links in Mails konnten `http` statt `https` tragen | Schema kommt aus `APP_URL` | Im Test |
+| N5 | P2 | Hinweis | Frist für Dokumente mit offenen Anfragen war nicht benannt | «offene nach dem Versand» | Im Test |
+| N6 | P2 | Hinweis | Liste der Dokumente zählte Lernende anderer Klassen | gezählt wird nur, wer noch in der eigenen Klasse ist | Im Test |
 
-Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen.
+Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen; N1–N3 bei B5, B4 und B8. B6 prüft der Job `container`. Ohne eigenen Test: H2, H3, N4–N6.
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

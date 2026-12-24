@@ -32,7 +32,9 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
         DB::prohibitDestructiveCommands($this->app->isProduction());
         if ($this->app->isProduction()) {
-            URL::forceRootUrl((string) config('app.url'));   // nie der Host aus der Anfrage
+            // Host und Schema nie aus der Anfrage
+            URL::forceRootUrl((string) config('app.url'));
+            URL::forceScheme(str_starts_with((string) config('app.url'), 'https://') ? 'https' : 'http');
         }
         Password::defaults(fn (): Password => PasswordRules::rule());
 

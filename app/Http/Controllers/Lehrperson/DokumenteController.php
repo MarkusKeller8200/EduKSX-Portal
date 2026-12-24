@@ -27,9 +27,10 @@ final class DokumenteController extends LehrpersonController
     public function index(Request $request): Response
     {
         $user = $this->person($request);
+        $own = Zugriff::students($user)->select('students.id');
 
         return Inertia::render('lehrperson/dokumente', [
-            'dokumente' => Document::query()->where('created_by_id', $user->id)->withCount(['requests as alle' => fn ($q) => $q->where('status', '<>', 'withdrawn'), 'requests as offen' => fn ($q) => $q->where('status', 'open')])->orderByDesc('created_at')->limit(200)->get()
+            'dokumente' => Document::query()->where('created_by_id', $user->id)->withCount(['requests as alle' => fn ($q) => $q->whereIn('student_id', $own)->where('status', '<>', 'withdrawn'), 'requests as offen' => fn ($q) => $q->whereIn('student_id', $own)->where('status', 'open')])->orderByDesc('created_at')->limit(200)->get()
                 ->map(fn (Document $d): array => ['id' => $d->id, 'titel' => $d->title, 'frist' => $d->due_on?->toDateString(), 'am' => $d->getAttribute('created_at')?->toIso8601String(), 'alle' => (int) $d->getAttribute('alle'), 'offen' => (int) $d->getAttribute('offen')])->all(),
             'klassen' => $this->classOptions($user), 'lernende' => $this->studentOptions($user), 'stufen' => Document::LEVELS, 'heute' => today()->toDateString(),
         ]);

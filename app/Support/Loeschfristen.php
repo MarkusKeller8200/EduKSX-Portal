@@ -51,7 +51,7 @@ final class Loeschfristen
             $delete('Journaleinträge', "{$school} Monate nach Ende des Schuljahrs", DB::table('journal_entries')->where('occurred_on', '<', $year)),
             $delete('Aufgaben', "{$school} Monate nach Ende des Schuljahrs", DB::table('assignments')->where('due_on', '<', $year)),
             $delete('Unterhaltungen', "{$school} Monate nach der letzten Nachricht", DB::table('conversations')->where('last_message_at', '<', now()->subMonths($school))),
-            ['was' => 'Dokumente mit Unterschriften', 'frist' => "{$signatures} Monate nach Abschluss", 'anzahl' => $this->documents($signatures, $dry)],
+            ['was' => 'Dokumente mit Unterschriften', 'frist' => "{$signatures} Monate nach Abschluss, offene nach dem Versand", 'anzahl' => $this->documents($signatures, $dry)],
             $delete('Mitteilungen', "{$notices} Tage", DB::table('notices')->where('created_at', '<', now()->subDays($notices))),
             $delete('Verfallene Einladungen zu Konten', '30 Tage', DB::table('invitation_tokens')->where('created_at', '<', now()->subDays(30))),
             $delete('Verfallene Links für neue Passwörter', '1 Tag', DB::table('password_reset_tokens')->where('created_at', '<', now()->subDay())),

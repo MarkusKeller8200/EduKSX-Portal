@@ -19,7 +19,7 @@ danach wird er geschlossen.
 
 | Issue | Meilenstein | Status | Inhalt / Testliste |
 | --- | --- | --- | --- |
-| #5–#14 | 0.2.0 | `_3 Beta-Test` | je eine Testliste im Issue |
+| #5–#14 | 0.2.0 | `_2 in Arbeit`, nach dem Merge `_3 Beta-Test` | je eine Testliste im Issue |
 | #3 | 0.2.0 | Offen | DSFA bzw. Vorabkontrolle, vor echten Daten |
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.

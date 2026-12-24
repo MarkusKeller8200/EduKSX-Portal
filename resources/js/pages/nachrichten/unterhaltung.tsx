@@ -18,7 +18,13 @@ export default function Unterhaltung({
     darfAntworten,
     gelesen,
 }: {
-    kopf: { id: string; betreff: string; mit: string; kind: string | null };
+    kopf: {
+        id: string;
+        art: string;
+        betreff: string;
+        mit: string;
+        kind: string | null;
+    };
     nachrichten: Nachricht[];
     darfAntworten: boolean;
     gelesen: { gelesen: number; von: number } | null;
@@ -97,7 +103,9 @@ export default function Unterhaltung({
                 </form>
             ) : (
                 <p className="meldung">
-                    Auf diese Mitteilung kann nicht geantwortet werden.
+                    {kopf.art === 'direct'
+                        ? 'Diese Person liest hier nicht mehr mit. Bitte beginnen Sie eine neue Nachricht.'
+                        : 'Auf diese Mitteilung kann nicht geantwortet werden.'}
                 </p>
             )}
             <div ref={ende} />

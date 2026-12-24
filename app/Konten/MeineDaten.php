@@ -41,9 +41,10 @@ final class MeineDaten
     {
         $id = $user->id;
         $email = mb_strtolower($user->email);
-        // Kinder nur, solange die Person sie auch im Portal sieht (PO2, PO3)
+        // Selbst heruntergeladen: Kinder nur, solange die Person sie auch im Portal sieht (PO2, PO3). Die Auskunft durch die
+        // Administration nennt alles Gespeicherte, auch beendete Beziehungen, aber ohne Inhalte.
         /** @var Closure(): Builder<Student> $visible */
-        $visible = fn (): Builder => Zugriff::students($user)->select('students.id');
+        $visible = fn (): Builder => ($withContent ? Zugriff::students($user) : Student::query())->select('students.id');
         $sections = [
             'account' => ['Konto', collect([(object) [
                 ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),

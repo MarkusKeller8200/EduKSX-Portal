@@ -27,7 +27,7 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | Datenschutz-Folgenabschätzung und Vorabkontrolle (#3), vorher keine echten Daten | Offen |
 | Anbindung EduKSX-Sign, Ident, Connect, Registry: warten auf diese Module | Offen |
 | Sicherung der Daten | Offen |
-| Nachprüfung der Auflagen B1–B9 | Offen |
+| Abschliessende Datenschutzprüfung vor dem Echtbetrieb | Offen |
 
 ## Technik
 

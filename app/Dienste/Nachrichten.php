@@ -87,9 +87,25 @@ final class Nachrichten
         return $this->open($from, ['kind' => 'announcement', 'school_class_id' => $class->id], $people->all(), $subject, $body);
     }
 
+    /** Liest jemand die Antwort? Nach einem Klassenwechsel oder dem Ende der Beziehung nicht mehr. */
+    public static function reachable(User $from, Conversation $conversation): bool
+    {
+        return self::readers($from, $conversation)->isNotEmpty();
+    }
+
+    /** @return Collection<int, User> aktive Beteiligte, welche die Unterhaltung noch sehen */
+    private static function readers(User $from, Conversation $conversation): Collection
+    {
+        $about = $conversation->student_id;
+
+        return collect($conversation->participants()->whereKeyNot($from->id)->where('users.is_active', true)->get()->all())
+            ->filter(fn (User $u): bool => $about === null || Zugriff::sees($u, $about))->values();
+    }
+
     public function reply(User $from, Conversation $conversation, string $body): Message
     {
         abort_if($conversation->kind === 'announcement' && $conversation->created_by_id !== $from->id, 403);
+        abort_if($conversation->kind === 'direct' && ! self::reachable($from, $conversation), 403);
         $message = DB::transaction(function () use ($from, $conversation, $body): Message {
             $message = $this->write($from, $conversation, $body);
             $conversation->update(['last_message_at' => $message->sent_at]);
@@ -132,9 +148,6 @@ final class Nachrichten
 
     private function notify(User $from, Conversation $conversation): void
     {
-        $student = $conversation->student;
-        $people = $conversation->participants()->whereKeyNot($from->id)->where('users.is_active', true)->get()
-            ->filter(fn (User $u): bool => $student === null || ! $u->isFamily() || Zugriff::sees($u, $student->id));
-        $this->notices->create($people, 'message', $student, $conversation->id);
+        $this->notices->create(self::readers($from, $conversation), 'message', $conversation->student, $conversation->id);
     }
 }

@@ -136,6 +136,12 @@ jobs:
           for pfad in /up /anmelden /manifest.webmanifest /sw.js /icons/portal-192.png /offline; do
             curl -fsS -o /dev/null -w "%{http_code} $pfad\n" "$adresse$pfad"
           done
+          # Zugriffsprotokoll ohne Suchbegriffe, ohne IP-Adresse, ohne Links zum Passwort (B6)
+          curl -s -o /dev/null "$adresse/anmelden?suche=geheim"
+          curl -s -o /dev/null "$adresse/passwort-setzen/geheim"
+          docker logs eduksx-portal > /tmp/protokoll.txt 2>&1
+          grep -q 'GET /anmelden 200' /tmp/protokoll.txt
+          if grep -E 'geheim|GET .*(172|192|10)\.[0-9]+\.' /tmp/protokoll.txt; then exit 1; fi
           curl -fsS "$adresse/anmelden" | grep -q 'konto\\/anmelden\|konto/anmelden'
 
       - name: Zweiter Lauf behält die Daten
