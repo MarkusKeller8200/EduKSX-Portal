@@ -146,7 +146,7 @@ jobs:
 
       - name: Zweiter Lauf behält die Daten
         run: |
-          bash scripts/portal-aktualisieren.sh --hier --demo | tee /tmp/lauf2.txt
+          bash scripts/portal-aktualisieren.sh --hier | tee /tmp/lauf2.txt
           grep -q 'Die Demodaten sind schon da' /tmp/lauf2.txt
 
       - name: Sichern, prüfen und zurückspielen

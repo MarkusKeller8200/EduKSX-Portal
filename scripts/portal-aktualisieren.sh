@@ -305,7 +305,8 @@ main() {
         docker image rm "$veraltet" > /dev/null 2>&1 || true
     fi
 
-    if [ "$demo" = true ]; then
+    # Auch in einer laufenden Demo: Eine neue Version kann weitere Beispielkonten kennen
+    if [ "$demo" = true ] || [ "$(env_wert PORTAL_DEMO)" = true ]; then
         meldung "Demodaten"
         artisan portal:demo
     fi
