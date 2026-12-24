@@ -1,0 +1,87 @@
+# EduKSX-Portal mit PostgreSQL, aus dem Quellcode gebaut.
+#
+#   PORTAL_DB_PASSWORD=… docker compose -f docker/compose.yaml up -d --build
+#
+# Die Anwendung lauscht nur auf 127.0.0.1:${PORTAL_PORT:-8080}; davor gehört ein Proxy mit HTTPS.
+# Der Projektname gehört zu den Namen der Volumes: Wer ihn ändert, muss die Daten mitnehmen (siehe portal.ps1).
+name: eduksx-portal
+
+services:
+    app:
+        container_name: ${PORTAL_CONTAINER:-eduksx-portal}
+        build:
+            context: ..
+        image: ${PORTAL_IMAGE:-eduksx-portal:lokal}
+        restart: unless-stopped
+        depends_on:
+            db:
+                condition: service_healthy
+        env_file:
+            - path: ../.env.docker
+              required: false
+        environment:
+            APP_URL: ${PORTAL_URL:-http://localhost:${PORTAL_PORT:-8080}}
+            DB_HOST: db
+            DB_DATABASE: portal
+            DB_USERNAME: portal
+            DB_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt}
+        ports:
+            - '127.0.0.1:${PORTAL_PORT:-8080}:80'
+        volumes:
+            - portal-storage:/var/www/html/storage
+
+    # Geplante Aufgaben: Mitteilungen, Löschfristen, Aufräumen der Protokolle
+    zeitplan:
+        container_name: ${PORTAL_CONTAINER:-eduksx-portal}-zeitplan
+        image: ${PORTAL_IMAGE:-eduksx-portal:lokal}
+        restart: unless-stopped
+        depends_on:
+            app:
+                condition: service_healthy
+        env_file:
+            - path: ../.env.docker
+              required: false
+        environment:
+            APP_URL: ${PORTAL_URL:-http://localhost:${PORTAL_PORT:-8080}}
+            DB_HOST: db
+            DB_DATABASE: portal
+            DB_USERNAME: portal
+            DB_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt}
+            PORTAL_EINGANG_PFAD: /var/lib/portal/eingang
+        command:
+            [
+                'runuser',
+                '-u',
+                'www-data',
+                '--',
+                'php',
+                'artisan',
+                'schedule:work',
+            ]
+        volumes:
+            - portal-storage:/var/www/html/storage
+            # Überwachter Ordner, z. B. PORTAL_EINGANG=C:/Users/…/OneDrive/Portal; ein Unterordner je Sammlung
+            - ${PORTAL_EINGANG:-portal-eingang}:/var/lib/portal/eingang
+        healthcheck:
+            disable: true
+
+    db:
+        container_name: ${PORTAL_CONTAINER:-eduksx-portal}-db
+        image: postgres:18
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: portal
+            POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt}
+            POSTGRES_DB: portal
+        volumes:
+            - portal-datenbank:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U portal']
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+volumes:
+    portal-storage:
+    portal-datenbank:
+    portal-eingang:

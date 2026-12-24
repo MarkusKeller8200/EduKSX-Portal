@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use EduKSX\Core\Data\RecordsDataChanges;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Beziehung einer erwachsenen Person zu einem Kind. Auskunft (`can_view`) und Sorgerecht (`can_act`) stehen getrennt (PO2).
+ *
+ * @property string $user_id
+ * @property string $student_id
+ * @property string $relation
+ * @property bool $can_view
+ * @property bool $can_act
+ * @property Carbon|null $ends_on
+ * @property User $user
+ * @property Student $student
+ */
+class Guardianship extends Grundlage
+{
+    use RecordsDataChanges;
+
+    public const RELATIONS = ['parent' => 'Elternteil', 'legal_guardian' => 'Beistand, Vormund', 'foster_parent' => 'Pflegeeltern', 'other' => 'Andere'];
+
+    protected $casts = ['can_view' => 'boolean', 'can_act' => 'boolean', 'ends_on' => 'date:Y-m-d'];
+
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<Student, $this> */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+}

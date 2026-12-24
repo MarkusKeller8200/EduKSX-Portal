@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Dienste;
+
+use App\Models\Conversation;
+use App\Models\Message;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\User;
+use App\Zugriff\Zugriff;
+use EduKSX\Core\Settings\Settings;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Messenger (docs/KONZEPT-PORTAL.md §5.6): Unterhaltung zu zweit oder Mitteilung an eine Klasse. Eltern sehen nie andere
+ * Eltern, auch nicht den anderen Elternteil: Schreibt eine Lehrperson beiden, entstehen zwei Unterhaltungen.
+ */
+final class Nachrichten
+{
+    public function __construct(private readonly Mitteilungen $notices, private readonly Settings $settings) {}
+
+    /** @return Builder<Conversation> */
+    public static function visible(User $user): Builder
+    {
+        return Conversation::query()->whereHas('participants', fn (Builder $q) => $q->whereKey($user->id))
+            // Endet das Auskunftsrecht, endet auch der Zugang zu Unterhaltungen über das Kind
+            ->when($user->isFamily(), fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('conversations.student_id')
+                ->orWhereIn('conversations.student_id', Zugriff::students($user)->select('students.id'))));
+    }
+
+    public static function unread(User $user): int
+    {
+        return self::withUnread($user)->get()->filter(fn (Conversation $c): bool => (bool) $c->getAttribute('is_unread'))->count();
+    }
+
+    /** @return Builder<Conversation> mit Merkmal `is_unread` */
+    public static function withUnread(User $user): Builder
+    {
+        $unread = Message::query()->selectRaw('1')->whereColumn('messages.conversation_id', 'conversations.id')
+            ->where(fn (Builder $q) => $q->whereNull('sender_id')->orWhere('sender_id', '<>', $user->id))
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('conversation_participants as p')->whereColumn('p.conversation_id', 'conversations.id')
+                ->where('p.user_id', $user->id)->whereColumn('p.last_read_at', '>=', 'messages.sent_at'));
+
+        return self::visible($user)->select('conversations.*')->selectSub($unread->limit(1), 'is_unread');
+    }
+
+    /**
+     * Wen darf diese Person anschreiben? Schlüssel «kind:konto», damit jede Unterhaltung ihr Kind kennt.
+     *
+     * @return array<string, array{student: Student, user: User, rolle: string}>
+     */
+    public function contacts(User $user): array
+    {
+        $contacts = [];
+        if ($user->role === 'student' && ! $this->settings->enabled('nachrichten.lernende')) {
+            return [];
+        }
+        foreach (Zugriff::students($user)->with(['schoolClass', 'user'])->orderBy('last_name')->orderBy('first_name')->get() as $student) {
+            $people = $user->isTeacher()
+                ? Zugriff::guardians($student)->map(fn (User $u): array => [$u, 'Eltern'])
+                    ->when($this->settings->enabled('nachrichten.lernende'), fn (Collection $c) => $c->concat(array_map(fn (User $u): array => [$u, 'Lernende'], array_filter([$student->user], fn (?User $u): bool => $u?->is_active === true))))
+                : Zugriff::teachers($student)->map(fn (User $u): array => [$u, 'Lehrperson']);
+            foreach ($people as [$person, $role]) {
+                $contacts["{$student->id}:{$person->id}"] = ['student' => $student, 'user' => $person, 'rolle' => $role];
+            }
+        }
+
+        return $contacts;
+    }
+
+    public function start(User $from, Student $about, User $to, string $subject, string $body): Conversation
+    {
+        return $this->open($from, ['kind' => 'direct', 'student_id' => $about->id], [$to], $subject, $body);
+    }
+
+    /** Mitteilung an Eltern, Lernende oder beide einer Klasse, ohne Antwort */
+    public function announce(User $from, SchoolClass $class, string $audience, string $subject, string $body): Conversation
+    {
+        $people = $class->students()->with('user')->get()->flatMap(fn (Student $s): Collection => match ($audience) {
+            'guardians' => Zugriff::guardians($s),
+            'students' => collect([$s->user])->filter(fn (?User $u): bool => $u?->is_active === true),
+            default => Zugriff::audience($s),
+        })->unique('id');
+
+        return $this->open($from, ['kind' => 'announcement', 'school_class_id' => $class->id], $people->all(), $subject, $body);
+    }
+
+    public function reply(User $from, Conversation $conversation, string $body): Message
+    {
+        abort_if($conversation->kind === 'announcement' && $conversation->created_by_id !== $from->id, 403);
+        $message = DB::transaction(function () use ($from, $conversation, $body): Message {
+            $message = $this->write($from, $conversation, $body);
+            $conversation->update(['last_message_at' => $message->sent_at]);
+
+            return $message;
+        });
+        $this->notify($from, $conversation);
+
+        return $message;
+    }
+
+    public function read(User $user, Conversation $conversation): void
+    {
+        $conversation->participants()->updateExistingPivot($user->id, ['last_read_at' => now()->format('Y-m-d H:i:s.u')]);
+        $this->notices->seen($user, 'message', target: $conversation->id);
+    }
+
+    /**
+     * @param  array<string, string>  $attributes
+     * @param  array<array-key, User>  $to
+     */
+    private function open(User $from, array $attributes, array $to, string $subject, string $body): Conversation
+    {
+        $conversation = DB::transaction(function () use ($from, $attributes, $to, $subject, $body): Conversation {
+            $conversation = Conversation::query()->create([...$attributes, 'subject_encrypted' => $subject, 'last_message_at' => now()]);
+            $conversation->participants()->attach([$from->id => ['last_read_at' => now()->format('Y-m-d H:i:s.u')], ...array_fill_keys(array_map(fn (User $u): string => $u->id, $to), ['last_read_at' => null])], ['created_at' => now(), 'created_by_id' => $from->id]);
+            $this->write($from, $conversation, $body);
+
+            return $conversation;
+        });
+        $this->notify($from, $conversation);
+
+        return $conversation;
+    }
+
+    private function write(User $from, Conversation $conversation, string $body): Message
+    {
+        return Message::query()->create(['conversation_id' => $conversation->id, 'sender_id' => $from->id, 'body_encrypted' => $body, 'sent_at' => now()]);
+    }
+
+    private function notify(User $from, Conversation $conversation): void
+    {
+        $student = $conversation->student;
+        $people = $conversation->participants()->whereKeyNot($from->id)->where('users.is_active', true)->get()
+            ->filter(fn (User $u): bool => $student === null || ! $u->isFamily() || Zugriff::sees($u, $student->id));
+        $this->notices->create($people, 'message', $student, $conversation->id);
+    }
+}

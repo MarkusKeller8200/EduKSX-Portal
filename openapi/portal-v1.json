@@ -1,0 +1,2520 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "EduKSX-Portal",
+        "version": "0.2.0",
+        "description": "Schnittstelle für Module und Schulverwaltungssysteme: Stammdaten und Schuldaten liefern, Absenzen und den Stand der Unterschriften lesen. Jeder Aufruf braucht ein Dienstkonto. Eltern und Lernende nutzen das Portal im Browser, nicht diese Schnittstelle.",
+        "x-eduksx-module": "portal",
+        "x-eduksx-api-standard": "1.2",
+        "license": {
+            "name": "AGPL-3.0-or-later (Software)",
+            "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        },
+        "contact": {
+            "name": "EduKSX-Portal",
+            "url": "https://github.com/MarkusKeller8200/EduKSX-Portal"
+        }
+    },
+    "servers": [
+        {
+            "url": "https://portal.eduksx.ch",
+            "description": "eigener Host je Instanz"
+        }
+    ],
+    "tags": [
+        {
+            "name": "master-data",
+            "x-displayName": "Klassen, Lernende und Beziehungen",
+            "description": "Klassen, Lernende und Beziehungen"
+        },
+        {
+            "name": "school-records",
+            "x-displayName": "Noten, Journal und Aufgaben",
+            "description": "Noten, Journal und Aufgaben"
+        },
+        {
+            "name": "absences",
+            "x-displayName": "Absenzen",
+            "description": "Absenzen"
+        },
+        {
+            "name": "signature-requests",
+            "x-displayName": "Unterschriften",
+            "description": "Unterschriften"
+        }
+    ],
+    "paths": {
+        "/api/v1/classes/{ref}": {
+            "parameters": [
+                {
+                    "name": "ref",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schlüssel im liefernden Modul, höchstens 120 Zeichen aus Buchstaben, Ziffern und . _ : -",
+                    "schema": {
+                        "type": "string",
+                        "title": "Schlüssel",
+                        "pattern": "^[A-Za-z0-9._:-]{1,120}$"
+                    },
+                    "example": "lp-1001"
+                }
+            ],
+            "put": {
+                "tags": [
+                    "master-data"
+                ],
+                "operationId": "putSchoolClass",
+                "summary": "Klasse anlegen oder ersetzen",
+                "description": "Derselbe Aufruf ergibt immer denselben Stand; das liefernde Modul führt. Braucht ein Dienstkonto mit dem Recht «portal:master_data.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:master_data.write",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Klasse anlegen oder ersetzen",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SchoolClassInput"
+                            },
+                            "example": {
+                                "name": "5a Musterhausen",
+                                "school_year": 2026,
+                                "teachers": [
+                                    {
+                                        "email": "lea.beispiel@schule.example",
+                                        "name": "Lea Beispiel"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ersetzt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SchoolClass"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Angelegt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SchoolClass"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:master_data.write"
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "master-data"
+                ],
+                "operationId": "deleteSchoolClass",
+                "summary": "Klasse entfernen",
+                "description": "Die Klasse wird stillgelegt; endgültig löscht sie erst die Löschfrist. Braucht ein Dienstkonto mit dem Recht «portal:master_data.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:master_data.write",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Klasse entfernen",
+                "responses": {
+                    "204": {
+                        "description": "Erledigt"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:master_data.write"
+                ]
+            }
+        },
+        "/api/v1/students/{ref}": {
+            "parameters": [
+                {
+                    "name": "ref",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schlüssel im liefernden Modul, höchstens 120 Zeichen aus Buchstaben, Ziffern und . _ : -",
+                    "schema": {
+                        "type": "string",
+                        "title": "Schlüssel",
+                        "pattern": "^[A-Za-z0-9._:-]{1,120}$"
+                    },
+                    "example": "lp-1001"
+                }
+            ],
+            "put": {
+                "tags": [
+                    "master-data"
+                ],
+                "operationId": "putStudent",
+                "summary": "Lernende Person anlegen oder ersetzen",
+                "description": "Derselbe Aufruf ergibt immer denselben Stand; das liefernde Modul führt. Braucht ein Dienstkonto mit dem Recht «portal:master_data.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:master_data.write",
+                "x-eduksx-data-classes": [
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Lernende Person anlegen oder ersetzen",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StudentInput"
+                            },
+                            "example": {
+                                "first_name": "Mia",
+                                "last_name": "Muster",
+                                "class_ref": "klasse-5a",
+                                "of_age_on": "2033-05-04"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ersetzt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Student"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Angelegt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Student"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:master_data.write"
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "master-data"
+                ],
+                "operationId": "deleteStudent",
+                "summary": "Lernende Person entfernen",
+                "description": "Die Person wird stillgelegt; endgültig löscht sie erst die Löschfrist. Braucht ein Dienstkonto mit dem Recht «portal:master_data.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:master_data.write",
+                "x-eduksx-data-classes": [
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Lernende Person entfernen",
+                "responses": {
+                    "204": {
+                        "description": "Erledigt"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:master_data.write"
+                ]
+            }
+        },
+        "/api/v1/guardianships/{ref}": {
+            "parameters": [
+                {
+                    "name": "ref",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schlüssel im liefernden Modul, höchstens 120 Zeichen aus Buchstaben, Ziffern und . _ : -",
+                    "schema": {
+                        "type": "string",
+                        "title": "Schlüssel",
+                        "pattern": "^[A-Za-z0-9._:-]{1,120}$"
+                    },
+                    "example": "lp-1001"
+                }
+            ],
+            "put": {
+                "tags": [
+                    "master-data"
+                ],
+                "operationId": "putGuardianship",
+                "summary": "Beziehung anlegen oder ersetzen",
+                "description": "Derselbe Aufruf ergibt immer denselben Stand; das liefernde Modul führt. Braucht ein Dienstkonto mit dem Recht «portal:master_data.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:master_data.write",
+                "x-eduksx-data-classes": [
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Beziehung anlegen oder ersetzen",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardianshipInput"
+                            },
+                            "example": {
+                                "student_ref": "lp-1001",
+                                "email": "kim.muster@eltern.example",
+                                "name": "Kim Muster",
+                                "relation": "parent",
+                                "can_view": true,
+                                "can_act": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ersetzt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Guardianship"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Angelegt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Guardianship"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:master_data.write"
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "master-data"
+                ],
+                "operationId": "deleteGuardianship",
+                "summary": "Beziehung entfernen",
+                "description": "Der Zugang der Person zum Kind endet sofort. Braucht ein Dienstkonto mit dem Recht «portal:master_data.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:master_data.write",
+                "x-eduksx-data-classes": [
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Beziehung entfernen",
+                "responses": {
+                    "204": {
+                        "description": "Erledigt"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:master_data.write"
+                ]
+            }
+        },
+        "/api/v1/assessments/{ref}": {
+            "parameters": [
+                {
+                    "name": "ref",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schlüssel im liefernden Modul, höchstens 120 Zeichen aus Buchstaben, Ziffern und . _ : -",
+                    "schema": {
+                        "type": "string",
+                        "title": "Schlüssel",
+                        "pattern": "^[A-Za-z0-9._:-]{1,120}$"
+                    },
+                    "example": "lp-1001"
+                }
+            ],
+            "put": {
+                "tags": [
+                    "school-records"
+                ],
+                "operationId": "putAssessment",
+                "summary": "Resultat anlegen oder ersetzen",
+                "description": "Derselbe Aufruf ergibt immer denselben Stand; das liefernde Modul führt. Braucht ein Dienstkonto mit dem Recht «portal:school_records.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:school_records.write",
+                "x-eduksx-data-classes": [
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Resultat anlegen oder ersetzen",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AssessmentInput"
+                            },
+                            "example": {
+                                "student_ref": "lp-1001",
+                                "kind": "exam",
+                                "subject": "Mathematik",
+                                "title": "Brüche",
+                                "assessed_on": "2026-12-10",
+                                "grade": 5.25,
+                                "is_published": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ersetzt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Assessment"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Angelegt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Assessment"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:school_records.write"
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "school-records"
+                ],
+                "operationId": "deleteAssessment",
+                "summary": "Resultat entfernen",
+                "description": "Der Eintrag wird gelöscht. Braucht ein Dienstkonto mit dem Recht «portal:school_records.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:school_records.write",
+                "x-eduksx-data-classes": [
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Resultat entfernen",
+                "responses": {
+                    "204": {
+                        "description": "Erledigt"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:school_records.write"
+                ]
+            }
+        },
+        "/api/v1/journal-entries/{ref}": {
+            "parameters": [
+                {
+                    "name": "ref",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schlüssel im liefernden Modul, höchstens 120 Zeichen aus Buchstaben, Ziffern und . _ : -",
+                    "schema": {
+                        "type": "string",
+                        "title": "Schlüssel",
+                        "pattern": "^[A-Za-z0-9._:-]{1,120}$"
+                    },
+                    "example": "lp-1001"
+                }
+            ],
+            "put": {
+                "tags": [
+                    "school-records"
+                ],
+                "operationId": "putJournalEntry",
+                "summary": "Journaleintrag anlegen oder ersetzen",
+                "description": "Derselbe Aufruf ergibt immer denselben Stand; das liefernde Modul führt. Braucht ein Dienstkonto mit dem Recht «portal:school_records.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:school_records.write",
+                "x-eduksx-data-classes": [
+                    "sensitive"
+                ],
+                "x-eduksx-purpose": "Journaleintrag anlegen oder ersetzen",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JournalEntryInput"
+                            },
+                            "example": {
+                                "student_ref": "lp-1001",
+                                "category": "praise",
+                                "title": "Hilfsbereit",
+                                "body": "Hat den Klassenrat geleitet.",
+                                "occurred_on": "2026-12-10",
+                                "author_name": "Lea Beispiel",
+                                "is_visible_to_student": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ersetzt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/JournalEntry"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Angelegt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/JournalEntry"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:school_records.write"
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "school-records"
+                ],
+                "operationId": "deleteJournalEntry",
+                "summary": "Journaleintrag entfernen",
+                "description": "Der Eintrag wird gelöscht. Braucht ein Dienstkonto mit dem Recht «portal:school_records.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:school_records.write",
+                "x-eduksx-data-classes": [
+                    "sensitive"
+                ],
+                "x-eduksx-purpose": "Journaleintrag entfernen",
+                "responses": {
+                    "204": {
+                        "description": "Erledigt"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:school_records.write"
+                ]
+            }
+        },
+        "/api/v1/assignments/{ref}": {
+            "parameters": [
+                {
+                    "name": "ref",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schlüssel im liefernden Modul, höchstens 120 Zeichen aus Buchstaben, Ziffern und . _ : -",
+                    "schema": {
+                        "type": "string",
+                        "title": "Schlüssel",
+                        "pattern": "^[A-Za-z0-9._:-]{1,120}$"
+                    },
+                    "example": "lp-1001"
+                }
+            ],
+            "put": {
+                "tags": [
+                    "school-records"
+                ],
+                "operationId": "putAssignment",
+                "summary": "Aufgabe anlegen oder ersetzen",
+                "description": "Derselbe Aufruf ergibt immer denselben Stand; das liefernde Modul führt. Braucht ein Dienstkonto mit dem Recht «portal:school_records.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:school_records.write",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Aufgabe anlegen oder ersetzen",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AssignmentInput"
+                            },
+                            "example": {
+                                "class_ref": "klasse-5a",
+                                "subject": "Deutsch",
+                                "title": "Lesetagebuch, Kapitel 3",
+                                "due_on": "2026-12-18"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ersetzt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Assignment"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Angelegt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Assignment"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:school_records.write"
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "school-records"
+                ],
+                "operationId": "deleteAssignment",
+                "summary": "Aufgabe entfernen",
+                "description": "Der Eintrag wird gelöscht. Braucht ein Dienstkonto mit dem Recht «portal:school_records.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:school_records.write",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Aufgabe entfernen",
+                "responses": {
+                    "204": {
+                        "description": "Erledigt"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:school_records.write"
+                ]
+            }
+        },
+        "/api/v1/absences": {
+            "get": {
+                "tags": [
+                    "absences"
+                ],
+                "operationId": "listAbsences",
+                "summary": "Absenzen lesen",
+                "description": "Absenzen mit Grund und Bemerkung für das Schulverwaltungssystem. Braucht ein Dienstkonto mit dem Recht «portal:absences.read».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:absences.read",
+                "x-eduksx-data-classes": [
+                    "sensitive"
+                ],
+                "x-eduksx-purpose": "Absenzen lesen",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Stand",
+                        "schema": {
+                            "type": "string",
+                            "title": "Stand",
+                            "enum": [
+                                "reported",
+                                "confirmed",
+                                "rejected",
+                                "withdrawn"
+                            ]
+                        },
+                        "example": "reported"
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "ab diesem Tag",
+                        "schema": {
+                            "type": "string",
+                            "title": "Ab",
+                            "format": "date"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "until",
+                        "in": "query",
+                        "description": "bis zu diesem Tag",
+                        "schema": {
+                            "type": "string",
+                            "title": "Bis",
+                            "format": "date"
+                        },
+                        "example": "2026-12-31"
+                    },
+                    {
+                        "name": "student_ref",
+                        "in": "query",
+                        "description": "Schlüssel der lernenden Person",
+                        "schema": {
+                            "type": "string",
+                            "title": "Lernende Person"
+                        },
+                        "example": "lp-1001"
+                    },
+                    {
+                        "name": "updated_since",
+                        "in": "query",
+                        "description": "geändert seit",
+                        "schema": {
+                            "type": "string",
+                            "title": "Geändert seit",
+                            "format": "date-time"
+                        },
+                        "example": "2026-12-14T00:00:00+01:00"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Cursor"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Limit"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Sort"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Absence"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/ListMeta"
+                                        },
+                                        "links": {
+                                            "$ref": "#/components/schemas/Links"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:absences.read"
+                ]
+            }
+        },
+        "/api/v1/absences/by-ref/{ref}": {
+            "parameters": [
+                {
+                    "name": "ref",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schlüssel im liefernden Modul, höchstens 120 Zeichen aus Buchstaben, Ziffern und . _ : -",
+                    "schema": {
+                        "type": "string",
+                        "title": "Schlüssel",
+                        "pattern": "^[A-Za-z0-9._:-]{1,120}$"
+                    },
+                    "example": "lp-1001"
+                }
+            ],
+            "put": {
+                "tags": [
+                    "absences"
+                ],
+                "operationId": "putAbsence",
+                "summary": "Absenz erfassen oder ersetzen",
+                "description": "Für telefonisch gemeldete oder von der Schule festgestellte Absenzen. Braucht ein Dienstkonto mit dem Recht «portal:absences.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:absences.write",
+                "x-eduksx-data-classes": [
+                    "sensitive"
+                ],
+                "x-eduksx-purpose": "Absenz erfassen oder ersetzen",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AbsenceInput"
+                            },
+                            "example": {
+                                "student_ref": "lp-1001",
+                                "kind": "illness",
+                                "starts_on": "2026-12-14",
+                                "ends_on": "2026-12-15",
+                                "day_part": "full_day",
+                                "status": "confirmed"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ersetzt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Absence"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Angelegt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Absence"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:absences.write"
+                ]
+            }
+        },
+        "/api/v1/absences/{id}": {
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/Id"
+                }
+            ],
+            "patch": {
+                "tags": [
+                    "absences"
+                ],
+                "operationId": "decideAbsence",
+                "summary": "Absenz bestätigen oder ablehnen",
+                "description": "Die Eltern erhalten eine Mitteilung. Braucht ein Dienstkonto mit dem Recht «portal:absences.write».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:absences.write",
+                "x-eduksx-data-classes": [
+                    "sensitive"
+                ],
+                "x-eduksx-purpose": "Absenz bestätigen oder ablehnen",
+                "parameters": [
+                    {
+                        "name": "If-Match",
+                        "in": "header",
+                        "required": true,
+                        "description": "ETag des gelesenen Stands: «\"id.lock_version\"»",
+                        "schema": {
+                            "type": "string",
+                            "title": "If-Match"
+                        },
+                        "example": "\"01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e.1\""
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AbsenceDecision"
+                            },
+                            "example": {
+                                "status": "confirmed"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Gespeichert",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Absence"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "412": {
+                        "description": "If-Match fehlt (428) oder ist veraltet (412).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "428": {
+                        "description": "If-Match fehlt (428) oder ist veraltet (412).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:absences.write"
+                ]
+            }
+        },
+        "/api/v1/signature-requests": {
+            "get": {
+                "tags": [
+                    "signature-requests"
+                ],
+                "operationId": "listSignatureRequests",
+                "summary": "Stand der Unterschriften lesen",
+                "description": "Ohne Bild der Unterschrift. Braucht ein Dienstkonto mit dem Recht «portal:signature_requests.read».",
+                "security": [
+                    {
+                        "service_token": []
+                    }
+                ],
+                "x-eduksx-ability": "portal:signature_requests.read",
+                "x-eduksx-data-classes": [
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Stand der Unterschriften lesen",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Stand",
+                        "schema": {
+                            "type": "string",
+                            "title": "Stand",
+                            "enum": [
+                                "open",
+                                "signed",
+                                "declined",
+                                "withdrawn"
+                            ]
+                        },
+                        "example": "open"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Cursor"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Limit"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Sort"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SignatureRequest"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/ListMeta"
+                                        },
+                                        "links": {
+                                            "$ref": "#/components/schemas/Links"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-eduksx-scopes": [
+                    "portal:signature_requests.read"
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "service_token": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Schlüssel eines Dienstkontos aus der Administration"
+            }
+        },
+        "parameters": {
+            "Id": {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "description": "UUID v7 des Objekts",
+                "schema": {
+                    "type": "string",
+                    "format": "uuid",
+                    "title": "ID"
+                },
+                "example": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e"
+            },
+            "Cursor": {
+                "name": "cursor",
+                "in": "query",
+                "description": "aus meta.next_cursor der vorherigen Antwort",
+                "schema": {
+                    "type": "string",
+                    "title": "Cursor"
+                },
+                "example": "eyJpZCI6IjAxOTMifQ"
+            },
+            "Limit": {
+                "name": "limit",
+                "in": "query",
+                "description": "Einträge je Abruf, Vorgabe 50, höchstens 200",
+                "schema": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50,
+                    "title": "Anzahl"
+                },
+                "example": 50
+            },
+            "Sort": {
+                "name": "sort",
+                "in": "query",
+                "description": "Feldnamen, Minus = absteigend",
+                "schema": {
+                    "type": "string",
+                    "title": "Sortierung"
+                },
+                "example": "-updated_at"
+            }
+        },
+        "responses": {
+            "Unauthenticated": {
+                "description": "Nicht angemeldet oder Token ungültig.",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Problem"
+                        }
+                    }
+                }
+            },
+            "Forbidden": {
+                "description": "Kein Recht bzw. Scope.",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Problem"
+                        }
+                    }
+                }
+            },
+            "NotFound": {
+                "description": "Gibt es nicht oder darf nicht gesehen werden.",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Problem"
+                        }
+                    }
+                }
+            },
+            "ValidationFailed": {
+                "description": "Inhaltlich ungültig (Validierung, unbekannte Felder).",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Problem"
+                        }
+                    }
+                }
+            },
+            "TooManyRequests": {
+                "description": "Zu viele Anfragen; Retry-After nennt die Wartezeit.",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Problem"
+                        }
+                    }
+                }
+            }
+        },
+        "schemas": {
+            "Problem": {
+                "type": "object",
+                "title": "Fehler",
+                "description": "Fehler nach RFC 9457 (application/problem+json); title und detail in der gewählten Sprache.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "format": "uri",
+                        "title": "Typ",
+                        "description": "https://docs.eduksx.ch/problems/<code>"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Titel",
+                        "description": "kurze Beschreibung für Menschen"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "format": "int32",
+                        "title": "Status",
+                        "description": "HTTP-Statuscode"
+                    },
+                    "detail": {
+                        "type": "string",
+                        "title": "Einzelheiten",
+                        "description": "Erklärung für Menschen"
+                    },
+                    "code": {
+                        "type": "string",
+                        "title": "Fehlerschlüssel",
+                        "description": "stabiler englischer Schlüssel, Teil des Vertrags"
+                    },
+                    "instance": {
+                        "type": "string",
+                        "title": "Pfad",
+                        "description": "betroffene Ressource"
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "title": "Anfrage-ID",
+                        "description": "für den Support"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "title": "Fehler je Feld",
+                        "description": "Feldname → Meldungen",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                ]
+            },
+            "ListMeta": {
+                "type": "object",
+                "title": "Listenangaben",
+                "description": "Cursor für die nächste Seite",
+                "properties": {
+                    "next_cursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Nächster Cursor",
+                        "description": "undurchsichtig; leer am Ende"
+                    },
+                    "has_more": {
+                        "type": "boolean",
+                        "title": "Weitere vorhanden",
+                        "description": "true, wenn es weitere Einträge gibt"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "format": "int32",
+                        "title": "Anzahl",
+                        "description": "Einträge je Abruf"
+                    }
+                },
+                "required": [
+                    "has_more"
+                ]
+            },
+            "Links": {
+                "type": "object",
+                "title": "Verweise",
+                "description": "Navigation in Listen",
+                "properties": {
+                    "self": {
+                        "type": "string",
+                        "title": "Diese Seite",
+                        "description": "Adresse dieser Seite"
+                    },
+                    "next": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Nächste Seite",
+                        "description": "Adresse der nächsten Seite"
+                    }
+                }
+            },
+            "SchoolClassInput": {
+                "type": "object",
+                "description": "Klasse eines Schuljahrs",
+                "additionalProperties": false,
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "title": "Klassenname",
+                        "maxLength": 80
+                    },
+                    "school_year": {
+                        "type": "integer",
+                        "format": "int32",
+                        "title": "Schuljahr (Beginn)",
+                        "minimum": 2000,
+                        "maximum": 2100
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "title": "Aktiv"
+                    },
+                    "teachers": {
+                        "type": "array",
+                        "title": "Lehrpersonen",
+                        "description": "Ersetzt die Zuteilung; fehlt das Feld, bleibt sie.",
+                        "maxItems": 40,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "email": {
+                                    "type": "string",
+                                    "title": "E-Mail",
+                                    "format": "email"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "title": "Name",
+                                    "maxLength": 120
+                                }
+                            },
+                            "required": [
+                                "email",
+                                "name"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "name",
+                    "school_year"
+                ],
+                "example": {
+                    "name": "5a Musterhausen",
+                    "school_year": 2026,
+                    "teachers": [
+                        {
+                            "email": "lea.beispiel@schule.example",
+                            "name": "Lea Beispiel"
+                        }
+                    ]
+                }
+            },
+            "StudentInput": {
+                "type": "object",
+                "description": "Lernende Person",
+                "additionalProperties": false,
+                "properties": {
+                    "first_name": {
+                        "type": "string",
+                        "title": "Vorname",
+                        "maxLength": 80
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "title": "Nachname",
+                        "maxLength": 80
+                    },
+                    "class_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel der Klasse",
+                        "maxLength": 120
+                    },
+                    "of_age_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Volljährig ab",
+                        "format": "date",
+                        "description": "Datum der Volljährigkeit; das Geburtsdatum braucht das Portal nicht."
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "title": "Aktiv"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Adresse des eigenen Kontos",
+                        "format": "email"
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "last_name"
+                ],
+                "example": {
+                    "first_name": "Mia",
+                    "last_name": "Muster",
+                    "class_ref": "klasse-5a",
+                    "of_age_on": "2033-05-04"
+                }
+            },
+            "GuardianshipInput": {
+                "type": "object",
+                "description": "Beziehung einer erwachsenen Person zu einem Kind",
+                "additionalProperties": false,
+                "properties": {
+                    "student_ref": {
+                        "type": "string",
+                        "title": "Schlüssel der lernenden Person",
+                        "maxLength": 120
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "E-Mail",
+                        "format": "email"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name",
+                        "maxLength": 120
+                    },
+                    "relation": {
+                        "type": "string",
+                        "title": "Beziehung",
+                        "enum": [
+                            "parent",
+                            "legal_guardian",
+                            "foster_parent",
+                            "other"
+                        ]
+                    },
+                    "can_view": {
+                        "type": "boolean",
+                        "title": "Auskunftsrecht"
+                    },
+                    "can_act": {
+                        "type": "boolean",
+                        "title": "Sorgerecht",
+                        "description": "Absenzen melden und unterschreiben; verlangt can_view."
+                    },
+                    "ends_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Gilt bis",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "student_ref",
+                    "email",
+                    "name",
+                    "relation",
+                    "can_view",
+                    "can_act"
+                ],
+                "example": {
+                    "student_ref": "lp-1001",
+                    "email": "kim.muster@eltern.example",
+                    "name": "Kim Muster",
+                    "relation": "parent",
+                    "can_view": true,
+                    "can_act": true
+                }
+            },
+            "AssessmentInput": {
+                "type": "object",
+                "description": "Prüfungsresultat oder Note",
+                "additionalProperties": false,
+                "properties": {
+                    "student_ref": {
+                        "type": "string",
+                        "title": "Schlüssel der lernenden Person",
+                        "maxLength": 120
+                    },
+                    "kind": {
+                        "type": "string",
+                        "title": "Art",
+                        "enum": [
+                            "exam",
+                            "grade"
+                        ]
+                    },
+                    "subject": {
+                        "type": "string",
+                        "title": "Fach",
+                        "maxLength": 80
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Titel",
+                        "maxLength": 160
+                    },
+                    "assessed_on": {
+                        "type": "string",
+                        "title": "Datum",
+                        "format": "date"
+                    },
+                    "grade": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "title": "Note",
+                        "minimum": 1,
+                        "maximum": 6
+                    },
+                    "points": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Punkte",
+                        "maxLength": 40
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Kommentar",
+                        "maxLength": 1000
+                    },
+                    "is_published": {
+                        "type": "boolean",
+                        "title": "Veröffentlicht",
+                        "description": "Erst dann sehen Eltern und Lernende das Resultat."
+                    }
+                },
+                "required": [
+                    "student_ref",
+                    "kind",
+                    "subject",
+                    "title",
+                    "assessed_on",
+                    "is_published"
+                ],
+                "example": {
+                    "student_ref": "lp-1001",
+                    "kind": "exam",
+                    "subject": "Mathematik",
+                    "title": "Brüche",
+                    "assessed_on": "2026-12-10",
+                    "grade": 5.25,
+                    "is_published": true
+                }
+            },
+            "JournalEntryInput": {
+                "type": "object",
+                "description": "Journaleintrag",
+                "additionalProperties": false,
+                "properties": {
+                    "student_ref": {
+                        "type": "string",
+                        "title": "Schlüssel der lernenden Person",
+                        "maxLength": 120
+                    },
+                    "category": {
+                        "type": "string",
+                        "title": "Art",
+                        "enum": [
+                            "observation",
+                            "praise",
+                            "agreement",
+                            "incident",
+                            "information"
+                        ]
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Titel",
+                        "maxLength": 160
+                    },
+                    "body": {
+                        "type": "string",
+                        "title": "Text",
+                        "maxLength": 5000
+                    },
+                    "occurred_on": {
+                        "type": "string",
+                        "title": "Datum",
+                        "format": "date"
+                    },
+                    "author_name": {
+                        "type": "string",
+                        "title": "Verfasst von",
+                        "maxLength": 120
+                    },
+                    "is_visible_to_student": {
+                        "type": "boolean",
+                        "title": "Für die lernende Person sichtbar"
+                    }
+                },
+                "required": [
+                    "student_ref",
+                    "category",
+                    "title",
+                    "body",
+                    "occurred_on",
+                    "author_name",
+                    "is_visible_to_student"
+                ],
+                "example": {
+                    "student_ref": "lp-1001",
+                    "category": "praise",
+                    "title": "Hilfsbereit",
+                    "body": "Hat den Klassenrat geleitet.",
+                    "occurred_on": "2026-12-10",
+                    "author_name": "Lea Beispiel",
+                    "is_visible_to_student": true
+                }
+            },
+            "AssignmentInput": {
+                "type": "object",
+                "description": "Aufgabe für eine Klasse oder eine lernende Person; genau eines der Felder class_ref und student_ref",
+                "additionalProperties": false,
+                "properties": {
+                    "class_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel der Klasse",
+                        "maxLength": 120
+                    },
+                    "student_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel der lernenden Person",
+                        "maxLength": 120
+                    },
+                    "subject": {
+                        "type": "string",
+                        "title": "Fach",
+                        "maxLength": 80
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Titel",
+                        "maxLength": 160
+                    },
+                    "body": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Beschreibung",
+                        "maxLength": 3000
+                    },
+                    "due_on": {
+                        "type": "string",
+                        "title": "Fällig am",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "subject",
+                    "title",
+                    "due_on"
+                ],
+                "example": {
+                    "class_ref": "klasse-5a",
+                    "subject": "Deutsch",
+                    "title": "Lesetagebuch, Kapitel 3",
+                    "due_on": "2026-12-18"
+                }
+            },
+            "AbsenceInput": {
+                "type": "object",
+                "description": "Absenz aus dem liefernden Modul",
+                "additionalProperties": false,
+                "properties": {
+                    "student_ref": {
+                        "type": "string",
+                        "title": "Schlüssel der lernenden Person",
+                        "maxLength": 120
+                    },
+                    "kind": {
+                        "type": "string",
+                        "title": "Grund",
+                        "enum": [
+                            "illness",
+                            "appointment",
+                            "free_day",
+                            "leave_request",
+                            "other"
+                        ]
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "title": "Von",
+                        "format": "date"
+                    },
+                    "ends_on": {
+                        "type": "string",
+                        "title": "Bis",
+                        "format": "date"
+                    },
+                    "day_part": {
+                        "type": "string",
+                        "title": "Tagesteil",
+                        "enum": [
+                            "full_day",
+                            "morning",
+                            "afternoon"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Stand",
+                        "enum": [
+                            "reported",
+                            "confirmed",
+                            "rejected"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Bemerkung",
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "student_ref",
+                    "kind",
+                    "starts_on",
+                    "ends_on",
+                    "day_part",
+                    "status"
+                ],
+                "example": {
+                    "student_ref": "lp-1001",
+                    "kind": "illness",
+                    "starts_on": "2026-12-14",
+                    "ends_on": "2026-12-15",
+                    "day_part": "full_day",
+                    "status": "confirmed"
+                }
+            },
+            "AbsenceDecision": {
+                "type": "object",
+                "description": "Entscheid zu einer Absenz",
+                "additionalProperties": false,
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "title": "Entscheid",
+                        "enum": [
+                            "confirmed",
+                            "rejected"
+                        ]
+                    },
+                    "decision_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Antwort an die Eltern",
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "example": {
+                    "status": "confirmed"
+                }
+            },
+            "SchoolClass": {
+                "type": "object",
+                "description": "Klasse",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "external_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel im liefernden Modul"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Klassenname"
+                    },
+                    "school_year": {
+                        "type": "integer",
+                        "format": "int32",
+                        "title": "Schuljahr (Beginn)"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "title": "Aktiv"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "external_ref": "klasse-5a",
+                    "name": "5a Musterhausen",
+                    "school_year": 2026,
+                    "is_active": true
+                }
+            },
+            "Student": {
+                "type": "object",
+                "description": "Lernende Person",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "external_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel im liefernden Modul"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "title": "Vorname"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "title": "Nachname"
+                    },
+                    "of_age_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Volljährig ab",
+                        "format": "date"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "title": "Aktiv"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "external_ref": "lp-1001",
+                    "first_name": "Mia",
+                    "last_name": "Muster",
+                    "of_age_on": "2033-05-04",
+                    "is_active": true
+                }
+            },
+            "Guardianship": {
+                "type": "object",
+                "description": "Beziehung",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "external_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel im liefernden Modul"
+                    },
+                    "relation": {
+                        "type": "string",
+                        "title": "Beziehung"
+                    },
+                    "can_view": {
+                        "type": "boolean",
+                        "title": "Auskunftsrecht"
+                    },
+                    "can_act": {
+                        "type": "boolean",
+                        "title": "Sorgerecht"
+                    },
+                    "ends_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Gilt bis",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "external_ref": "bz-1",
+                    "relation": "parent",
+                    "can_view": true,
+                    "can_act": true,
+                    "ends_on": null
+                }
+            },
+            "Assessment": {
+                "type": "object",
+                "description": "Resultat",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "external_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel im liefernden Modul"
+                    },
+                    "grade": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "title": "Note"
+                    },
+                    "is_published": {
+                        "type": "boolean",
+                        "title": "Veröffentlicht"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "external_ref": "pr-1",
+                    "grade": 5.25,
+                    "is_published": true
+                }
+            },
+            "JournalEntry": {
+                "type": "object",
+                "description": "Journaleintrag",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "external_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel im liefernden Modul"
+                    },
+                    "is_visible_to_student": {
+                        "type": "boolean",
+                        "title": "Für die lernende Person sichtbar"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "external_ref": "je-1",
+                    "is_visible_to_student": true
+                }
+            },
+            "Assignment": {
+                "type": "object",
+                "description": "Aufgabe",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "external_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel im liefernden Modul"
+                    },
+                    "due_on": {
+                        "type": "string",
+                        "title": "Fällig am",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "external_ref": "au-1",
+                    "due_on": "2026-12-18"
+                }
+            },
+            "Absence": {
+                "type": "object",
+                "description": "Absenz",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "external_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel im liefernden Modul"
+                    },
+                    "student_id": {
+                        "type": "string",
+                        "title": "Lernende Person",
+                        "format": "uuid"
+                    },
+                    "student_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel der lernenden Person"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "title": "Grund",
+                        "enum": [
+                            "illness",
+                            "appointment",
+                            "free_day",
+                            "leave_request",
+                            "other"
+                        ]
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "title": "Von",
+                        "format": "date"
+                    },
+                    "ends_on": {
+                        "type": "string",
+                        "title": "Bis",
+                        "format": "date"
+                    },
+                    "day_part": {
+                        "type": "string",
+                        "title": "Tagesteil",
+                        "enum": [
+                            "full_day",
+                            "morning",
+                            "afternoon"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Bemerkung"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Stand",
+                        "enum": [
+                            "reported",
+                            "confirmed",
+                            "rejected",
+                            "withdrawn"
+                        ]
+                    },
+                    "decision_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Antwort der Schule"
+                    },
+                    "decided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Entschieden am",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Geändert am",
+                        "format": "date-time"
+                    },
+                    "lock_version": {
+                        "type": "integer",
+                        "format": "int32",
+                        "title": "Bearbeitungsstand"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "external_ref": null,
+                    "student_id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0f",
+                    "student_ref": "lp-1001",
+                    "kind": "illness",
+                    "starts_on": "2026-12-14",
+                    "ends_on": "2026-12-15",
+                    "day_part": "full_day",
+                    "note": null,
+                    "status": "reported",
+                    "decision_note": null,
+                    "decided_at": null,
+                    "updated_at": "2026-12-14T07:10:00+01:00",
+                    "lock_version": 1
+                }
+            },
+            "SignatureRequest": {
+                "type": "object",
+                "description": "Anfrage zur Unterschrift, ohne Bild der Unterschrift",
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "format": "uuid"
+                    },
+                    "document_title": {
+                        "type": "string",
+                        "title": "Dokument"
+                    },
+                    "document_sha256": {
+                        "type": "string",
+                        "title": "Prüfsumme des Dokuments"
+                    },
+                    "student_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Schlüssel der lernenden Person"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Stand",
+                        "enum": [
+                            "open",
+                            "signed",
+                            "declined",
+                            "withdrawn"
+                        ]
+                    },
+                    "closed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Abgeschlossen am",
+                        "format": "date-time"
+                    },
+                    "signatures": {
+                        "type": "array",
+                        "title": "Unterschriften",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "signer_name": {
+                                    "type": "string",
+                                    "title": "Name"
+                                },
+                                "decision": {
+                                    "type": "string",
+                                    "title": "Entscheid",
+                                    "enum": [
+                                        "signed",
+                                        "declined"
+                                    ]
+                                },
+                                "method": {
+                                    "type": "string",
+                                    "title": "Weg",
+                                    "enum": [
+                                        "drawn",
+                                        "typed",
+                                        "sign"
+                                    ]
+                                },
+                                "signed_at": {
+                                    "type": "string",
+                                    "title": "Zeitpunkt",
+                                    "format": "date-time"
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "example": {
+                    "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",
+                    "document_title": "Anmeldung Schulreise",
+                    "document_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "student_ref": "lp-1001",
+                    "status": "open",
+                    "closed_at": null,
+                    "signatures": []
+                }
+            }
+        }
+    }
+}
