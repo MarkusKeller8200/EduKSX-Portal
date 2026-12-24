@@ -2,7 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Kopf, Leer } from '@/components/bausteine';
 import { Auswahl, Eingabe } from '@/components/formular';
 import Tabellenrahmen from '@/components/tabellenrahmen';
-import { note } from '@/lib/anzeige';
+import { anzahl, note } from '@/lib/anzeige';
 
 type Zeile = {
     student_id: string;
@@ -126,7 +126,7 @@ export default function Erfassen({
                             fehler={fehler.assessed_on}
                         />
                     </div>
-                    <Tabellenrahmen className="stapelt">
+                    <Tabellenrahmen className="stapelt paarweise">
                         <table>
                             <thead>
                                 <tr>
@@ -208,7 +208,7 @@ export default function Erfassen({
                     </Tabellenrahmen>
                     <p className="small muted">
                         {noten.length
-                            ? `Durchschnitt ${note(noten.reduce((a, b) => a + b, 0) / noten.length)} aus ${noten.length} Noten, nur für Sie sichtbar. `
+                            ? `Durchschnitt ${note(noten.reduce((a, b) => a + b, 0) / noten.length)} aus ${anzahl(noten.length, 'Note', 'Noten')}, nur für Sie sichtbar. `
                             : ''}
                         Leere Zeilen werden nicht gespeichert. Die Familien
                         sehen Entwürfe nicht.

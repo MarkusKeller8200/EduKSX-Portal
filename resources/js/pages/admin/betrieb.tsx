@@ -47,7 +47,7 @@ export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
             .map((e) => (
                 <Feld
                     key={e.key}
-                    name={e.name}
+                    name={`${e.name}${e.key.endsWith('_monate') ? ' (Monate)' : e.key.endsWith('_tage') ? ' (Tage)' : ''}`}
                     hinweis={
                         e.gesperrt
                             ? `festgelegt durch ${e.gesperrt}`

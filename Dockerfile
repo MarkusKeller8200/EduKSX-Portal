@@ -1,4 +1,4 @@
-# EduKSX-Portal – Image für den Betrieb (Aufbau wie EduKSX-Glossary)
+# EduKSX-Portal: Image für den Betrieb
 # Composer und Node bauen Abhängigkeiten und Oberfläche; Laufzeit ist PHP 8.5 mit Apache.
 # Basis-Images fest per Digest: Dependabot («docker») schlägt neue Stände als Pull Request vor.
 FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer
@@ -19,30 +19,30 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 
 WORKDIR /app
 
-# zip und pdo_pgsql gibt es erst in der Laufzeit-Stufe
+# pdo_pgsql gibt es erst in der Laufzeit-Stufe
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --prefer-dist \
-    --ignore-platform-req=ext-zip --ignore-platform-req=ext-pdo_pgsql
+    --ignore-platform-req=ext-pdo_pgsql
 
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
 RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
-        --ignore-platform-req=ext-zip --ignore-platform-req=ext-pdo_pgsql \
+        --ignore-platform-req=ext-pdo_pgsql \
     && npm run build \
     && rm -rf node_modules tests
 
 # ---------- Laufzeit ----------
 FROM php:8.5-apache@sha256:5a8f5ee1cf2a7d60ea67723cc8447ac7932e894d3c36457e4df77feae9d5a579 AS app
 
-# zip: Excel-Dateien für Austausch; pdo_pgsql: PostgreSQL; poppler-utils: Text aus PDF (#35).
+# pdo_pgsql: PostgreSQL.
 # Die Kopfzeilen zur Sicherheit setzt eduksx/core für jede
 # Antwort der Anwendung; Apache ergänzt sie nur dort, wo sie fehlen (statische Dateien, Fehler), und HSTS über HTTPS.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libzip-dev libpq-dev poppler-utils \
+    && apt-get install -y --no-install-recommends libpq-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && docker-php-ext-install zip pdo_pgsql \
+    && docker-php-ext-install pdo_pgsql \
     && a2enmod rewrite headers \
     && sed -ri -e 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '%s\n' \
@@ -61,8 +61,8 @@ RUN apt-get update \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf '%s\n' \
         'expose_php=Off' \
-        'upload_max_filesize=26M' \
-        'post_max_size=30M' \
+        'upload_max_filesize=11M' \
+        'post_max_size=12M' \
         'memory_limit=256M' \
         'opcache.enable=1' \
         'opcache.validate_timestamps=0' \

@@ -1,6 +1,6 @@
 import { MessageCircle } from '@eduksx/ui/lucide';
 import { Head, Link } from '@inertiajs/react';
-import { Kopf, Leer, Zaehler } from '@/components/bausteine';
+import { Kopf, Leer } from '@/components/bausteine';
 import { zeitpunkt } from '@/lib/anzeige';
 
 type Unterhaltung = {
@@ -9,7 +9,7 @@ type Unterhaltung = {
     mit: string;
     kind: string | null;
     am: string;
-    ungelesen: number;
+    ungelesen: boolean;
 };
 
 export default function Nachrichten({
@@ -44,6 +44,11 @@ export default function Nachrichten({
                                 <span className="text">
                                     <span className="titel block">
                                         {u.betreff}
+                                        {u.ungelesen ? (
+                                            <span className="sr-only">
+                                                , ungelesen
+                                            </span>
+                                        ) : null}
                                     </span>
                                     <span className="small muted block">
                                         {[u.mit, u.kind]
@@ -54,7 +59,6 @@ export default function Nachrichten({
                                         {zeitpunkt(u.am)}
                                     </span>
                                 </span>
-                                <Zaehler zahl={u.ungelesen} was="ungelesen" />
                             </Link>
                         </li>
                     ))}

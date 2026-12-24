@@ -1,53 +1,45 @@
-# EduKSX-Portal mit PostgreSQL, aus dem Quellcode gebaut.
+# EduKSX-Portal mit Zeitplan und PostgreSQL. Einrichten und aktualisieren: scripts/portal-aktualisieren.sh bzw. .cmd
 #
-#   PORTAL_DB_PASSWORD=… docker compose -f docker/compose.yaml up -d --build
-#
-# Die Anwendung lauscht nur auf 127.0.0.1:${PORTAL_PORT:-8080}; davor gehört ein Proxy mit HTTPS.
-# Der Projektname gehört zu den Namen der Volumes: Wer ihn ändert, muss die Daten mitnehmen (siehe portal.ps1).
+# Ein Image, drei Container: Anwendung, Zeitplan, Datenbank. Einstellungen stehen in docker/.env (nie im Repository);
+# das Skript legt die Datei beim ersten Lauf an. Die Anwendung lauscht nur auf 127.0.0.1; für andere Geräte gehört
+# ein Proxy mit HTTPS davor. Der Projektname gehört zu den Namen der Volumes: Wer ihn ändert, muss die Daten mitnehmen.
 name: eduksx-portal
+
+x-portal: &portal
+    image: ${PORTAL_IMAGE:-eduksx-portal:local}
+    pull_policy: never
+    restart: unless-stopped
+    env_file:
+        - path: .env
+          required: false
+    environment:
+        APP_URL: ${PORTAL_URL:-http://localhost:${PORTAL_PORT:-8080}}
+        DB_HOST: db
+        DB_DATABASE: portal
+        DB_USERNAME: portal
+        DB_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt in docker/.env}
+    volumes:
+        - portal-storage:/var/www/html/storage
 
 services:
     app:
-        container_name: ${PORTAL_CONTAINER:-eduksx-portal}
-        build:
-            context: ..
-        image: ${PORTAL_IMAGE:-eduksx-portal:lokal}
-        restart: unless-stopped
+        <<: *portal
+        container_name: eduksx-portal
         depends_on:
             db:
                 condition: service_healthy
-        env_file:
-            - path: ../.env.docker
-              required: false
-        environment:
-            APP_URL: ${PORTAL_URL:-http://localhost:${PORTAL_PORT:-8080}}
-            DB_HOST: db
-            DB_DATABASE: portal
-            DB_USERNAME: portal
-            DB_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt}
         ports:
             - '127.0.0.1:${PORTAL_PORT:-8080}:80'
-        volumes:
-            - portal-storage:/var/www/html/storage
 
-    # Geplante Aufgaben: Mitteilungen, Löschfristen, Aufräumen der Protokolle
+    # Mitteilungen verschicken (jede Minute) und Löschfristen anwenden (nachts)
     zeitplan:
-        container_name: ${PORTAL_CONTAINER:-eduksx-portal}-zeitplan
-        image: ${PORTAL_IMAGE:-eduksx-portal:lokal}
-        restart: unless-stopped
+        <<: *portal
+        container_name: eduksx-portal-zeitplan
         depends_on:
             app:
                 condition: service_healthy
-        env_file:
-            - path: ../.env.docker
-              required: false
-        environment:
-            APP_URL: ${PORTAL_URL:-http://localhost:${PORTAL_PORT:-8080}}
-            DB_HOST: db
-            DB_DATABASE: portal
-            DB_USERNAME: portal
-            DB_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt}
-            PORTAL_EINGANG_PFAD: /var/lib/portal/eingang
+        # Migrationen führt nur «app» aus
+        entrypoint: ['portal-entrypoint', '--ohne-einrichten']
         command:
             [
                 'runuser',
@@ -58,20 +50,16 @@ services:
                 'artisan',
                 'schedule:work',
             ]
-        volumes:
-            - portal-storage:/var/www/html/storage
-            # Überwachter Ordner, z. B. PORTAL_EINGANG=C:/Users/…/OneDrive/Portal; ein Unterordner je Sammlung
-            - ${PORTAL_EINGANG:-portal-eingang}:/var/lib/portal/eingang
         healthcheck:
             disable: true
 
     db:
-        container_name: ${PORTAL_CONTAINER:-eduksx-portal}-db
         image: postgres:18
+        container_name: eduksx-portal-db
         restart: unless-stopped
         environment:
             POSTGRES_USER: portal
-            POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt}
+            POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt in docker/.env}
             POSTGRES_DB: portal
         volumes:
             - portal-datenbank:/var/lib/postgresql
@@ -84,4 +72,3 @@ services:
 volumes:
     portal-storage:
     portal-datenbank:
-    portal-eingang:

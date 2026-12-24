@@ -27,7 +27,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     }, [pfad]);
 
     return (
-        <div className="flex min-h-dvh flex-col">
+        <div
+            className={`flex min-h-dvh flex-col ${auth.user ? 'mit-leiste' : ''}`}
+        >
             <a href="#inhalt" className="sprunglink">
                 Zum Inhalt
             </a>
@@ -49,13 +51,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 />
             </AppHeader>
             {demo ? (
-                <div className="hinweis-band" role="note">
+                <aside className="hinweis-band" aria-label="Demobetrieb">
                     <strong>Demobetrieb</strong> mit erfundenen Daten. Bitte
                     keine echten Namen eingeben.
-                </div>
+                </aside>
             ) : null}
-            {errors.sitzung ? (
-                <Banner variant="warning">{errors.sitzung}</Banner>
+            {errors.sitzung || errors.absenz ? (
+                <Banner variant="warning">
+                    {errors.sitzung ?? errors.absenz}
+                </Banner>
             ) : null}
             <div className={auth.user ? 'rahmen' : 'rahmen ohne-leiste'}>
                 {auth.user ? <Navigation rolle={auth.user.role} /> : null}

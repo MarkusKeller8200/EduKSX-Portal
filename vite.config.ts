@@ -67,8 +67,6 @@ export default defineConfig({
             'docs/UNTERSTUETZEN.md',
             'site/**',
             'docs/DATENSCHUTZ-VERZEICHNIS.md',
-            // ausgeliefertes Script zur Einbindung und übernommene Bestandsdaten
-            'database/bestand/**',
             'docs/**',
             'README.md',
             'CLAUDE.md',

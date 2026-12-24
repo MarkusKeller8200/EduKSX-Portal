@@ -114,6 +114,9 @@ export default function Navigation({ rolle }: { rolle: Rolle }) {
                             type="button"
                             className="leistenlink"
                             aria-expanded={offen}
+                            data-aktiv={
+                                punkte.findIndex(([a]) => a === aktiv) >= direkt
+                            }
                             onClick={() => setOffenFuer(offen ? null : pfad)}
                         >
                             <Ellipsis aria-hidden="true" />

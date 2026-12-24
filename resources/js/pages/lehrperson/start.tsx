@@ -56,8 +56,8 @@ export default function Start({
                     <p className="muted">Niemand gemeldet.</p>
                 )}
             </section>
-            <h2 className="mt-6 mb-2">Erfassen</h2>
-            <nav className="grid gap-3 sm:grid-cols-2" aria-label="Erfassen">
+            <h2 className="mt-6 mb-2">Schnell zu</h2>
+            <nav className="grid gap-3 sm:grid-cols-2" aria-label="Schnell zu">
                 {(
                     [
                         ['/lehrperson/resultate', 'Noten', ChartNoAxesColumn],

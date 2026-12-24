@@ -1,15 +1,20 @@
 #!/bin/sh
 # Startskript des Containers. Läuft bei jedem Start, auch nach jeder Aktualisierung.
 set -e
+einrichten=ja
+if [ "${1:-}" = "--ohne-einrichten" ]; then
+    einrichten=nein
+    shift
+fi
 cd /var/www/html
 
 # storage/ ist ein Volume: Ordner sicherstellen
-mkdir -p storage/app/private/erlasse storage/app/public storage/framework/cache/data \
+mkdir -p storage/app/private storage/app/public storage/framework/cache/data \
     storage/framework/sessions storage/framework/views storage/logs
 
 # Geheimnisse aus Dateien: NAME_FILE=/pfad setzt NAME auf den Inhalt der Datei. Der Wert erscheint nie in der Ausgabe.
 # Nur Namen der Anwendung: SSL_CERT_FILE oder COMPOSE_FILE meinen etwas anderes.
-for name in $(env | sed -n -E 's/^((APP|DB|MAIL|CODEX|EDUKSX)_[A-Z0-9_]*)_FILE=.*/\1/p'); do
+for name in $(env | sed -n -E 's/^((APP|DB|MAIL|PORTAL|EDUKSX)_[A-Z0-9_]*)_FILE=.*/\1/p'); do
     file="$(printenv "${name}_FILE")"
     if [ -r "$file" ]; then
         value="$(cat "$file")"
@@ -40,13 +45,14 @@ until php -r '
     sleep 2
 done
 
+# optimize schreibt in den Container und läuft darum in jedem; Migrationen führt nur die Anwendung aus
 php artisan optimize --no-ansi
-php artisan migrate --force --no-ansi
-# nur bei leerer Datenbank; Änderungen der Redaktion bleiben unberührt
-php artisan portal:bestand --no-interaction --no-ansi
+if [ "$einrichten" = ja ]; then
+    php artisan migrate --force --no-ansi
+fi
 
 chown -R www-data:www-data storage bootstrap/cache
 
 # Erstes Konto einmalig anlegen:
-#   docker compose exec app php artisan portal:konto adresse@schule.example "Vorname Name" --rolle=admin
+#   docker exec -it -u www-data eduksx-portal php artisan portal:konto adresse@schule.example "Vorname Name" --rolle=admin
 exec "$@"

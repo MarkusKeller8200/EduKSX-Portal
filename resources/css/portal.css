@@ -42,13 +42,18 @@
         padding: 1.25rem 1rem 2.5rem;
     }
     .leiste {
-        position: sticky;
+        position: fixed;
         z-index: 20;
+        right: 0;
         bottom: 0;
-        order: 2;
+        left: 0;
         border-top: 1px solid var(--border);
         background: var(--sidebar);
         padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* Platz für die Leiste, damit sie den Fuss nicht verdeckt */
+    .mit-leiste {
+        padding-bottom: calc(3.6rem + env(safe-area-inset-bottom));
     }
     .leiste ul {
         display: flex;
@@ -88,7 +93,7 @@
         width: 1.4rem;
         height: 1.4rem;
     }
-    .leistenlink[aria-current='page'] {
+    :is(.leistenlink[aria-current='page'], .leistenlink[data-aktiv='true']) {
         color: var(--foreground);
         font-weight: 650;
         box-shadow: inset 0 3px 0 var(--primary);
@@ -125,8 +130,11 @@
         .ohne-leiste.rahmen {
             grid-template-columns: minmax(0, 1fr);
         }
+        .mit-leiste {
+            padding-bottom: 0;
+        }
         .leiste {
-            order: 0;
+            position: static;
             padding: 1.25rem 0.75rem;
             border-top: 0;
             border-right: 1px solid var(--border);
@@ -295,7 +303,14 @@
         padding-left: 1.25rem;
         list-style: decimal;
     }
-    .lesetext h1 {
+    .lesetext :is(.karte, .meldung) h2,
+    .lesetext h2:first-child {
+        margin-top: 0;
+    }
+    .lesetext :is(.seitenkopf, .eintrag, .meldung) :is(h1, p) {
+        margin-bottom: 0;
+    }
+    .lesetext > h1 {
         margin-bottom: 1rem;
     }
     .lesetext table {
@@ -337,6 +352,7 @@
         color: var(--primary-foreground);
     }
     .btn.primaer:hover:not(:disabled) {
+        background: var(--primary);
         filter: brightness(1.06);
     }
     .btn.gefahr {
@@ -518,6 +534,13 @@
             padding: 0.25rem 0.9rem;
             border: 0;
         }
+        .stapelt.paarweise tr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        .stapelt.paarweise :is(th, td:last-child) {
+            grid-column: 1 / -1;
+        }
         .stapelt td[data-titel]::before {
             display: block;
             color: var(--muted-foreground);
@@ -540,7 +563,7 @@
         min-height: 2.75rem;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.5rem 0.85rem;
+        padding: 0.5rem clamp(0.5rem, 2.4vw, 0.85rem);
         border-bottom: 3px solid transparent;
         color: var(--muted-foreground);
         font-weight: 550;
@@ -586,6 +609,9 @@
     .eintrag > .text {
         min-width: 0;
         flex: 1;
+    }
+    .eintrag.flex-wrap > .text {
+        flex: 1 1 12rem;
     }
     .eintrag .titel {
         font-weight: 600;
@@ -667,7 +693,9 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         border-top: 1px solid var(--border);
     }
-    .bereiche a {
+    main .bereiche a {
+        color: inherit;
+        text-decoration: none;
         position: relative;
         display: grid;
         min-height: 4rem;
@@ -678,13 +706,13 @@
         font-size: 0.8rem;
         font-weight: 550;
     }
-    .bereiche a + a {
+    main .bereiche a + a {
         border-left: 1px solid var(--border);
     }
-    .bereiche a:hover {
+    main .bereiche a:hover {
         background: var(--muted);
     }
-    .bereiche a:focus-visible {
+    main .bereiche a:focus-visible {
         outline-offset: -3px;
     }
     .bereiche svg {

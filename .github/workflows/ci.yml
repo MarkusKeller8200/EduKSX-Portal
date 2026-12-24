@@ -32,26 +32,26 @@ jobs:
           --health-cmd "pg_isready -U portal" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - name: Quellcode
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0 # Tags für Version und Release-Prüfung
 
       - name: PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
-          extensions: pdo_pgsql, zip
+          extensions: pdo_pgsql
           tools: composer:v2
           coverage: none
 
       - name: Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
       - name: Zwischenspeicher Composer und npm
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/composer
@@ -59,9 +59,6 @@ jobs:
           key: deps-${{ runner.os }}-${{ hashFiles('composer.lock', 'package-lock.json') }}
           restore-keys: |
             deps-${{ runner.os }}-
-
-      - name: Text aus PDF
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
 
       - name: Datenbank für die Tests
         env:
@@ -120,13 +117,43 @@ jobs:
         if: failure()
         run: .github/scripts/report-failure.sh /tmp/ci-output.txt 'CI-Prüfung fehlgeschlagen'
 
+  container:
+    # Baut das Image wie auf dem eigenen Rechner und startet es mit Datenbank und Demodaten
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Quellcode
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Bauen, starten und Demodaten anlegen
+        run: bash scripts/portal-aktualisieren.sh --hier --demo
+
+      - name: Antworten prüfen
+        run: |
+          adresse="http://localhost:$(sed -n 's/^PORTAL_PORT=//p' docker/.env)"
+          for pfad in /up /anmelden /manifest.webmanifest /sw.js /icons/portal-192.png /offline; do
+            curl -fsS -o /dev/null -w "%{http_code} $pfad\n" "$adresse$pfad"
+          done
+          curl -fsS "$adresse/anmelden" | grep -q 'konto\\/anmelden\|konto/anmelden'
+
+      - name: Zweiter Lauf behält die Daten
+        run: |
+          bash scripts/portal-aktualisieren.sh --hier --demo | tee /tmp/lauf2.txt
+          grep -q 'Die Demodaten sind schon da' /tmp/lauf2.txt
+
+      - name: Meldungen des Containers
+        if: failure()
+        run: docker logs --tail=200 eduksx-portal
+
   core-version:
     # Hinweis, keine Sperre: gesperrte Version von eduksx/core mit dem neuesten Core-Tag vergleichen
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Quellcode
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
