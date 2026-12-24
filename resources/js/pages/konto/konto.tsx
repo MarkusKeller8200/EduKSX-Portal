@@ -2,18 +2,23 @@ import { Button, Card, Input, buttonClasses } from '@eduksx/ui';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Badge, Fakten, Kopf } from '@/components/bausteine';
 import { Feld } from '@/components/formular';
+import MeineRechte, { type Rechte } from '@/components/meine-rechte';
 import NeuesPasswort from '@/components/neues-passwort';
 import { type Passkey, PasskeyVerwaltung } from '@/components/passkeys';
+import Sprachwahl from '@/components/sprachwahl';
+import { t } from '@/lib/sprache';
 
 export default function Konto({
     konto,
     passkeys,
+    rechte,
 }: {
     konto: { name: string; email: string; rolle: string; zweiFaktor: boolean };
     /** null: zuerst den zweiten Faktor einrichten */
     passkeys: Passkey[] | null;
+    rechte: Rechte;
 }) {
-    const { auth } = usePage().props;
+    const { auth, sprachen } = usePage().props;
     const passwort = useForm({
         current_password: '',
         password: '',
@@ -21,9 +26,9 @@ export default function Konto({
     });
     return (
         <div>
-            <Head title="Konto" />
+            <Head title={t('Konto')} />
             <Kopf
-                titel="Konto"
+                titel={t('Konto')}
                 aktionen={
                     <Link
                         href="/abmelden"
@@ -34,50 +39,62 @@ export default function Konto({
                             size: 'lg',
                         })}
                     >
-                        Abmelden
+                        {t('Abmelden')}
                     </Link>
                 }
             />
             <Card className="mb-4 px-5">
                 <Fakten
                     paare={[
-                        ['Name', konto.name],
+                        [t('Name'), konto.name],
                         ['E-Mail', konto.email],
-                        ['Rolle', konto.rolle],
+                        [t('Rolle'), konto.rolle],
                         [
-                            'Zweiter Faktor',
+                            t('Zweiter Faktor'),
                             <>
                                 {konto.zweiFaktor ? (
                                     <Badge
                                         cls="erfolg"
                                         sym="✓"
-                                        text="eingerichtet"
+                                        text={t('eingerichtet')}
                                     />
                                 ) : (
                                     <Badge
                                         cls="warnung"
                                         sym="!"
-                                        text="nicht eingerichtet"
+                                        text={t('nicht eingerichtet')}
                                     />
                                 )}{' '}
                                 <Link href="/konto/zwei-faktor">
                                     {konto.zweiFaktor
-                                        ? 'verwalten'
-                                        : 'einrichten'}
+                                        ? t('verwalten')
+                                        : t('einrichten')}
                                 </Link>
                             </>,
                         ],
                     ]}
                 />
                 <p className="small muted mt-3">
-                    Name und E-Mail ändert die Schulverwaltung.
+                    {t('Name und E-Mail ändert die Schulverwaltung.')}
                 </p>
             </Card>
+            {Object.keys(sprachen).length ? (
+                <Card className="mb-4 px-5">
+                    <h2>{t('Sprache')}</h2>
+                    <Sprachwahl />
+                    <p className="small muted">
+                        {t(
+                            'Die Übersetzung ist eine Hilfe. Im Zweifel gilt der deutsche Text. Einträge und Nachrichten der Schule bleiben in ihrer Sprache.',
+                        )}
+                    </p>
+                </Card>
+            ) : null}
+            <MeineRechte rechte={rechte} />
             {auth.user?.role === 'admin' ? null : (
                 <Card className="mb-4 px-5">
-                    <h2>Benachrichtigungen</h2>
+                    <h2>{t('Benachrichtigungen')}</h2>
                     <p className="mb-3">
-                        Meldungen auf dieses Gerät, E-Mail und Ruhezeit.
+                        {t('Meldungen auf dieses Gerät, E-Mail und Ruhezeit.')}
                     </p>
                     <Link
                         className={buttonClasses({
@@ -86,13 +103,13 @@ export default function Konto({
                         })}
                         href="/konto/benachrichtigungen"
                     >
-                        Einstellen
+                        {t('Einstellen')}
                     </Link>
                 </Card>
             )}
             {passkeys ? <PasskeyVerwaltung passkeys={passkeys} /> : null}
             <Card className="mb-4 px-5">
-                <h2>Passwort ändern</h2>
+                <h2>{t('Passwort ändern')}</h2>
                 <form
                     className="formular"
                     onSubmit={(e) => {
@@ -104,7 +121,7 @@ export default function Konto({
                     }}
                 >
                     <Feld
-                        name="Aktuelles Passwort"
+                        name={t('Aktuelles Passwort')}
                         fehler={passwort.errors.current_password}
                     >
                         {(m) => (
@@ -134,16 +151,17 @@ export default function Konto({
                             size="lg"
                             disabled={passwort.processing}
                         >
-                            Passwort ändern
+                            {t('Passwort ändern')}
                         </Button>
                     </div>
                 </form>
             </Card>
             <Card className="mb-4 px-5">
-                <h2>Meine Daten</h2>
+                <h2>{t('Meine Daten')}</h2>
                 <p>
-                    Alles, was das Portal zu Ihrem Konto gespeichert hat, als
-                    JSON-Datei. Passwort und Schlüssel sind nicht enthalten.
+                    {t(
+                        'Alles, was das Portal zu Ihrem Konto gespeichert hat, als JSON-Datei. Passwort und Schlüssel sind nicht enthalten.',
+                    )}
                 </p>
                 <a
                     className={buttonClasses({
@@ -152,7 +170,7 @@ export default function Konto({
                     })}
                     href="/konto/meine-daten"
                 >
-                    Herunterladen
+                    {t('Herunterladen')}
                 </a>
             </Card>
         </div>

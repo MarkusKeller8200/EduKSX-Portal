@@ -40,8 +40,18 @@ final class Absenzen
             ]);
         });
         $this->notices->create(Zugriff::teachers($student), 'absence_reported', $student, $absence->id);
+        if ($absence->kind === Absence::LEAVE_REQUEST && self::principalDecides()) {
+            // Ohne Bezug zum Kind: Die Schulleitung sieht das Kind selbst nicht
+            $this->notices->create(User::query()->where('role', 'principal')->where('is_active', true)->get(), 'leave_requested', target: $absence->id);
+        }
 
         return $absence;
+    }
+
+    /** Entscheidet die Schulleitung über Gesuche? Nur, wenn es ein aktives Konto dafür gibt; sonst bliebe das Gesuch liegen. */
+    public static function principalDecides(): bool
+    {
+        return app(Settings::class)->enabled('absenzen.schulleitung') && User::query()->where('role', 'principal')->where('is_active', true)->exists();
     }
 
     public function withdraw(Absence $absence): void

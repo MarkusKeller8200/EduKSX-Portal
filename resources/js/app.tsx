@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { appStarten } from '@/lib/app';
+import { spracheLaden } from '@/lib/sprache';
 
 const appName = import.meta.env.VITE_APP_NAME || 'EduKSX-Portal';
 
@@ -14,6 +15,7 @@ function cspNonce(): string | undefined {
     );
 }
 
+await spracheLaden();
 appStarten();
 
 void createInertiaApp({

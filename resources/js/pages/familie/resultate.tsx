@@ -5,6 +5,7 @@ import Gesehen from '@/components/gesehen';
 import Kindseite from '@/components/kindseite';
 import { datum, note } from '@/lib/anzeige';
 import type { Kind } from '@/types/global';
+import { t } from '@/lib/sprache';
 
 type Resultat = {
     id: string;
@@ -38,12 +39,12 @@ export default function Resultate({
         <Kindseite kind={kind} geschwister={geschwister} bereich="resultate">
             {faecher.length > 1 ? (
                 <label className="suchfeld mb-4 grid max-w-xs gap-1">
-                    <span className="font-medium">Fach</span>
+                    <span className="font-medium">{t('Fach')}</span>
                     <NativeSelect
                         value={fach}
                         onChange={(e) => setFach(e.target.value)}
                     >
-                        <option value="">alle Fächer</option>
+                        <option value="">{t('alle Fächer')}</option>
                         {faecher.map((f) => (
                             <option key={f}>{f}</option>
                         ))}
@@ -60,7 +61,9 @@ export default function Resultate({
                             <span className="note">
                                 {r.note === null ? '–' : note(r.note)}
                                 <span className="sr-only">
-                                    {r.note === null ? 'ohne Note' : ' Note'}
+                                    {r.note === null
+                                        ? t('ohne Note')
+                                        : t(' Note')}
                                 </span>
                             </span>
                             <div className="text">
@@ -83,7 +86,7 @@ export default function Resultate({
                                         <Badge
                                             cls="warnung"
                                             sym="○"
-                                            text="Entwurf"
+                                            text={t('Entwurf')}
                                         />
                                     )}
                                 </div>
@@ -92,7 +95,7 @@ export default function Resultate({
                     ))}
                 </ul>
             ) : (
-                <Leer>Noch keine Noten oder Prüfungsresultate.</Leer>
+                <Leer>{t('Noch keine Noten oder Prüfungsresultate.')}</Leer>
             )}
         </Kindseite>
     );

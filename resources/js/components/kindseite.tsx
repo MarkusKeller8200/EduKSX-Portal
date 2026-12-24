@@ -3,6 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { Kindmarke } from '@/components/bausteine';
 import type { Kind } from '@/types/global';
+import { t } from '@/lib/sprache';
 
 const BEREICHE = [
     ['absenzen', 'Absenzen'],
@@ -25,7 +26,7 @@ export default function Kindseite({
 }) {
     const { auth } = usePage().props;
     const andere = geschwister.filter((g) => g.id !== kind.id);
-    const titel = BEREICHE.find(([b]) => b === bereich)?.[1] ?? '';
+    const titel = t(BEREICHE.find(([b]) => b === bereich)?.[1] ?? '');
     return (
         <>
             <Head title={`${titel}: ${kind.vorname}`} />
@@ -36,7 +37,10 @@ export default function Kindseite({
                         <h1>
                             {auth.user?.role === 'student'
                                 ? titel
-                                : `${titel} von ${kind.vorname}`}
+                                : t(':titel von :vorname', {
+                                      titel: titel,
+                                      vorname: kind.vorname,
+                                  })}
                         </h1>
                         <p className="muted">
                             {[kind.name, kind.klasse]
@@ -46,7 +50,7 @@ export default function Kindseite({
                     </div>
                 </div>
                 {andere.length ? (
-                    <nav className="aktionen" aria-label="Anderes Kind">
+                    <nav className="aktionen" aria-label={t('Anderes Kind')}>
                         {andere.map((g) => (
                             <Link
                                 key={g.id}
@@ -55,13 +59,13 @@ export default function Kindseite({
                                     variant: 'outline',
                                 })}
                             >
-                                {`Zu ${g.vorname}`}
+                                {t('Zu :vorname', { vorname: g.vorname })}
                             </Link>
                         ))}
                     </nav>
                 ) : null}
             </div>
-            <nav className="reiter" aria-label="Bereiche">
+            <nav className="reiter" aria-label={t('Bereiche')}>
                 {BEREICHE.map(([adresse, name]) => (
                     <Link
                         key={adresse}
@@ -69,7 +73,7 @@ export default function Kindseite({
                         className="reiterlink"
                         aria-current={adresse === bereich ? 'page' : undefined}
                     >
-                        {name}
+                        {t(name)}
                     </Link>
                 ))}
             </nav>

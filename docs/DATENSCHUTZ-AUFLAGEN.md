@@ -19,11 +19,12 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | ------- | ----- | ---------------------------- | ------ | -------- |
 | P1 | 2026-12-24 | Umsetzung 0.2.0 (#5–#14), Zweig vor dem Pull Request | unbedenklich mit Auflagen | B1–B9, H1–H5 |
 | P2 | 2026-12-24 | Nachprüfung der Behebung am Code (Commit f380e45) | unbedenklich mit Auflagen | N1–N6 |
+| P3 | 2026-12-24 | Umsetzung #19–#23 (Sicherung, Rechte, Gesuche, Anhänge, Sprachen), vor dem Pull Request | unbedenklich mit Auflagen | S1–S10 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6 ist noch nicht nachgeprüft.
+**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6 und S1–S10 ist noch nicht nachgeprüft.
 
 ## Auflagen
 
@@ -49,7 +50,17 @@ die Umsetzung.
 | N4 | P2 | Hinweis | Links in Mails konnten `http` statt `https` tragen | Schema kommt aus `APP_URL` | Im Test |
 | N5 | P2 | Hinweis | Frist für Dokumente mit offenen Anfragen war nicht benannt | «offene nach dem Versand» | Im Test |
 | N6 | P2 | Hinweis | Liste der Dokumente zählte Lernende anderer Klassen | gezählt wird nur, wer noch in der eigenen Klasse ist | Im Test |
+| S1 | P3 | vor dem Echtbetrieb | Nach einem Wechsel des Schlüssels waren neue Sicherungen nicht lesbar | Dateien tragen die Kennung des Schlüssels und werden neu versiegelt | Im Test |
+| S2 | P3 | vor dem Echtbetrieb | Kopieren löschte fremde Dateien im Zielordner | gelöscht wird nur, was dem eigenen Namensmuster folgt | Im Test |
+| S3 | P3 | vor dem Echtbetrieb | Scheiterte das Zurückspielen, war der Stand davor nicht brauchbar | Dateiliste entsteht auch dann; unvollständige Sicherungen werden verworfen | Im Test |
+| S4 | P3 | vor dem Echtbetrieb | Entzogene Zugänge lebten beim Zurückspielen wieder auf | Sperren, Beziehungen, Rollen und Zuteilungen werden danach erneut eingeschränkt; Klassenwechsel meldet das Skript | Im Test |
+| S5 | P3 | vor dem Echtbetrieb | Löschfristen hingen vom Schalter in der Sicherung ab | heutiger Schalter und heutige Fristen gelten | Im Test |
+| S6 | P3 | vor dem Echtbetrieb | Eine nicht geschriebene Datei blieb unbemerkt | Ablage bricht mit Fehler ab | Im Test |
+| S7 | P3 | vor dem Echtbetrieb | Nachträge an eine Klasse erreichten Personen ohne Bezug zur Klasse | Teilnahme endet, Erhaltenes bleibt | Im Test |
+| S8 | P3 | Hinweis | Bilder behielten Texte (PNG) und angehängte Videos (JPG) | beides wird entfernt; Angaben zum Verfasser in PDF bleiben | Im Test |
+| S9 | P3 | Hinweis | Frist der Kopien ausserhalb gilt nur mit dem Skript im selben Ordner | Betriebskonzept der Schule | Offen |
+| S10 | P3 | Hinweis | Sprache einer Person ging auf dem gleichen Gerät auf das nächste Konto über | Wahl nach der Anmeldung bleibt im Konto | Im Test |
 
-Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen; N1–N3 bei B5, B4 und B8. B6 prüft der Job `container`. Ohne eigenen Test: H2, H3, N4–N6.
+Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen; N1–N3 bei B5, B4 und B8. B6 prüft der Job `container`. S1, S3–S5 prüft `SicherungTest`, S7 und S8 `AnhaengeTest`, S10 `SprachenTest`. Ohne eigenen Test: H2, H3, N4–N6, S2, S6.
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

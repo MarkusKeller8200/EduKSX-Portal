@@ -4,12 +4,12 @@ Verantwortlich ist die Schule, die dieses Portal betreibt. Kontakt: [Impressum](
 
 ## Welche Daten
 
-- **Konto:** Name, E-Mail-Adresse, Rolle, Zeitpunkt der letzten Anmeldung. Das Passwort ist nur als Prüfwert gespeichert.
+- **Konto:** Name, E-Mail-Adresse, Rolle, Sprache, Zeitpunkt der letzten Anmeldung. Das Passwort ist nur als Prüfwert gespeichert.
 - **Lernende:** Name, Klasse, Bezugspersonen mit ihren Rechten.
-- **Schulalltag:** Absenzen, Noten und Prüfungsresultate, Journal, Aufgaben, Dokumente mit Unterschriften, Nachrichten.
+- **Schulalltag:** Absenzen, Noten und Prüfungsresultate, Journal, Aufgaben, Dokumente mit Unterschriften, Nachrichten mit Bildern und PDF.
 - **Geräte:** Wer Benachrichtigungen einschaltet, hinterlegt die Adresse des Geräts beim Push-Dienst.
 
-Bemerkungen zu Absenzen, Kommentare zu Noten, Journaltexte und Nachrichten sind in der Datenbank verschlüsselt.
+Bemerkungen zu Absenzen, Kommentare zu Noten, Journaltexte und Nachrichten sind verschlüsselt gespeichert, auch Bilder und PDF an Nachrichten.
 
 ## Wer sieht was
 
@@ -18,6 +18,7 @@ Bemerkungen zu Absenzen, Kommentare zu Noten, Journaltexte und Nachrichten sind 
 | Eltern         | nur eigene Kinder, solange die Schule das Auskunftsrecht eingetragen hat |
 | Lernende       | nur sich selbst; Journaleinträge nur, wenn die Lehrperson sie freigibt   |
 | Lehrpersonen   | nur Lernende der eigenen Klassen                                         |
+| Schulleitung   | nur Gesuche um Dispensation, wenn die Schule es so einstellt             |
 | Administration | Konten, Klassen und Rechte, aber keine Noten, Journale oder Nachrichten  |
 
 ## Wohin Daten gehen
@@ -29,11 +30,11 @@ Bemerkungen zu Absenzen, Kommentare zu Noten, Journaltexte und Nachrichten sind 
 
 ## Auf Ihrem Gerät
 
-Das Portal setzt nur Cookies, die für die Anmeldung nötig sind. Farbschema und ausgeblendete Hinweise merkt sich der Browser. Die installierte App speichert keine Noten, Absenzen oder Nachrichten auf dem Gerät. Ein heruntergeladenes PDF bleibt dort, bis Sie es löschen.
+Das Portal setzt nur Cookies für die Anmeldung und die gewählte Sprache. Farbschema und ausgeblendete Hinweise merkt sich der Browser. Die installierte App speichert keine Noten, Absenzen oder Nachrichten auf dem Gerät. Ein heruntergeladenes PDF bleibt dort, bis Sie es löschen.
 
 ## Wie lange
 
-Die Schule legt die Fristen fest und schaltet das automatische Löschen ein. Was in amtliche Akten gehört, führt sie in ihrem eigenen System.
+Die Schule legt die Fristen fest und schaltet das automatische Löschen ein. In verschlüsselten Sicherungen bleiben gelöschte Angaben bis zu 30 Tage. Was in amtliche Akten gehört, führt sie in ihrem eigenen System.
 
 ## Ihre Rechte
 

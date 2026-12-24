@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\Sprachen;
 use Database\Factories\UserFactory;
 use EduKSX\Core\Auth\Passkeys;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -28,23 +30,30 @@ use Illuminate\Support\Carbon;
  * @property int|null $two_factor_last_step
  * @property Carbon|null $last_login_at
  * @property Carbon|null $one_time_password_until
+ * @property string|null $locale
  * @property bool $notify_push
  * @property bool $notify_mail
  * @property string|null $quiet_from
  * @property string|null $quiet_until
  */
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasUuids, Notifiable;
 
-    public const ROLES = ['guardian' => 'Eltern', 'student' => 'Lernende', 'teacher' => 'Lehrperson', 'admin' => 'Administration'];
+    public const ROLES = ['guardian' => 'Eltern', 'student' => 'Lernende', 'teacher' => 'Lehrperson', 'principal' => 'Schulleitung', 'admin' => 'Administration'];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'is_active', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'is_active', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'locale'];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_step'];
 
     protected $attributes = ['role' => 'guardian', 'is_active' => true, 'notify_push' => true, 'notify_mail' => true];
+
+    /** Sprache von E-Mails */
+    public function preferredLocale(): string
+    {
+        return Sprachen::of($this);
+    }
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -117,6 +126,11 @@ class User extends Authenticatable
         return $this->is_active && $this->role === 'teacher';
     }
 
+    public function isPrincipal(): bool
+    {
+        return $this->is_active && $this->role === 'principal';
+    }
+
     public function isFamily(): bool
     {
         return $this->is_active && in_array($this->role, ['guardian', 'student'], true);
@@ -124,6 +138,10 @@ class User extends Authenticatable
 
     public function home(): string
     {
-        return $this->role === 'admin' ? '/admin' : '/';
+        return match ($this->role) {
+            'admin' => '/admin',
+            'principal' => '/schulleitung/gesuche',
+            default => '/',
+        };
     }
 }

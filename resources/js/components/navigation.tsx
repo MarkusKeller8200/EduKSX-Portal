@@ -1,3 +1,4 @@
+import { t } from '@/lib/sprache';
 import { CountBadge, type DockAction, type NavGroup } from '@eduksx/ui';
 import {
     Bell,
@@ -48,6 +49,11 @@ const PUNKTE: Record<Rolle, Punkt[]> = {
         ['/lehrperson/dokumente', 'Dokumente', FileSignature],
         ['/konto', 'Konto', UserRound],
     ],
+    principal: [
+        ['/schulleitung/gesuche', 'Gesuche', CalendarX],
+        ['/mitteilungen', 'Mitteilungen', Bell, 'mitteilungen'],
+        ['/konto', 'Konto', UserRound],
+    ],
     admin: [
         ['/admin', 'Übersicht', House],
         ['/admin/konten', 'Konten', Users],
@@ -82,7 +88,9 @@ export function useMenue(rolle: Rolle | undefined) {
         ([href, titel, Symbol, zaehler]) => ({
             id: href,
             href,
-            label: anzahl(zaehler) ? `${titel} (${anzahl(zaehler)})` : titel,
+            label: anzahl(zaehler)
+                ? `${t(titel)} (${anzahl(zaehler)})`
+                : t(titel),
             icon: <Symbol aria-hidden="true" />,
         }),
     );
@@ -91,7 +99,7 @@ export function useMenue(rolle: Rolle | undefined) {
         .slice(0, punkte.length > 5 ? 4 : 5)
         .map(([href, titel, Symbol, zaehler]) => ({
             href,
-            label: titel,
+            label: t(titel),
             current: href === aktiv,
             icon: (
                 <span className="relative inline-flex">
@@ -100,12 +108,12 @@ export function useMenue(rolle: Rolle | undefined) {
                         <CountBadge
                             className="absolute -top-2 left-3"
                             count={anzahl(zaehler)}
-                            label="ungelesen"
+                            label={t('ungelesen')}
                         />
                     ) : null}
                 </span>
             ),
         }));
-    const seiten = punkte.map(([href, label]) => ({ href, label }));
+    const seiten = punkte.map(([href, label]) => ({ href, label: t(label) }));
     return { aktiv, gruppen, unten, seiten };
 }

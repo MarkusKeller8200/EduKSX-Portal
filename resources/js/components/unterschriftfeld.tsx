@@ -1,5 +1,6 @@
 import { Button } from '@eduksx/ui';
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { t } from '@/lib/sprache';
 
 const TINTE = '#10233f';
 
@@ -82,8 +83,8 @@ export default function Unterschriftfeld({
                     role="img"
                     aria-label={
                         leer
-                            ? 'Feld zum Unterschreiben, noch leer'
-                            : 'Feld zum Unterschreiben, unterschrieben'
+                            ? t('Feld zum Unterschreiben, noch leer')
+                            : t('Feld zum Unterschreiben, unterschrieben')
                     }
                     onPointerDown={(e) => {
                         e.currentTarget.setPointerCapture(e.pointerId);
@@ -100,7 +101,7 @@ export default function Unterschriftfeld({
                 disabled={leer}
                 onClick={loeschen}
             >
-                Nochmals
+                {t('Nochmals')}
             </Button>
         </div>
     );

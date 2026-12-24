@@ -71,6 +71,7 @@ zum Inhalt, und jeder Weg geht auch ohne Handy-App.
 | Eltern (`guardian`) | eigene Kinder mit Auskunftsrecht | mit Sorgerecht zusätzlich Absenzen melden und unterschreiben; Lehrpersonen der Klasse schreiben |
 | Lernende (`student`) | nur die eigenen Daten; Journal nur, wenn freigegeben | Aufgaben abhaken, Lehrpersonen schreiben; ab Volljährigkeit Absenzen melden und unterschreiben |
 | Lehrperson (`teacher`) | Lernende der eigenen Klassen | Absenzen entscheiden, erfassen, Unterschriften einholen, Eltern und Lernenden der eigenen Klassen schreiben |
+| Schulleitung (`principal`) | nur Gesuche um Dispensation aller Klassen, sonst keine Schuldaten | darüber entscheiden, wenn die Schule es so einstellt |
 | Administration (`admin`) | Konten, Klassen, Beziehungen, Protokoll | verwalten; **sieht keine Noten, Journale oder Nachrichten** |
 
 | Nr. | Regel | Stufe |
@@ -92,8 +93,9 @@ Im Kanton Zürich stehen je Schuljahr zwei Jokertage ohne Begründung zu, ein ha
 genügt. Andere vorhersehbare Absenzen brauchen ein Gesuch
 ([Kanton Zürich](https://zh.ch/de/bildung/schulen/volksschule/rechte-und-pflichten-der-eltern/volksschule-absenzen-jokertage-und-dispensation.html)).
 Das Portal zählt die Jokertage und fragt dort keinen Grund ab. Anzahl einstellbar; Sperrtage der Gemeinde lehnt die
-Lehrperson ab. Zuständig für Gesuche ist die Schulleitung: Das Portal zeigt den Entscheid, wer ihn fällt, regelt die
-Schule (**OFFEN**).
+Lehrperson ab. Wer über Gesuche entscheidet, stellt die Schule unter «Betrieb» ein: die Lehrperson (ab Werk) oder die
+Schulleitung. Bei der Schulleitung sieht die Lehrperson das Gesuch und den Entscheid, kann ihn aber nicht fällen (F7, **OFFEN**, was
+die Vorgabe sein soll).
 
 Grund und Bemerkung können Gesundheitsdaten sein: verschlüsselt gespeichert, nie in einer Benachrichtigung.
 
@@ -137,7 +139,11 @@ Für eine Klasse oder ein Kind, mit Fach und Termin. Lernende haken ab, Eltern s
 - Texte sind in der Datenbank verschlüsselt. Es ist **keine** Ende-zu-Ende-Verschlüsselung: Der Betrieb könnte mit dem
   Schlüssel lesen. Das steht auch in der Hilfe.
 - Für dringende Fälle bleibt das Telefon; die Eingabe sagt das.
-- Version 0.2.0 ohne Dateianhänge, Übersetzung und Sprachnachrichten (**OFFEN**, was davon folgt).
+- **Anhänge:** bis zu drei Bilder oder PDF je Nachricht, zusammen höchstens 10 MB, verschlüsselt abgelegt und nur für Beteiligte.
+  Der Browser verkleinert Fotos; Ort, Gerät und angehängte Videos entfernt der Server. Es gibt keine Prüfung auf Viren. Für die
+  ganze Schule abschaltbar (EMPFOHLEN, F13).
+- Wer nicht mehr zur Klasse gehört, behält erhaltene Mitteilungen, bekommt aber keine Nachträge mehr.
+- Ohne Übersetzung von Nachrichten, Sprachnachrichten und Umfragen (F13).
 
 ### 5.7 Installieren und Benachrichtigen
 
@@ -188,7 +194,7 @@ Beispielkonten. (EMPFOHLEN, F24)
 | Rollen und Rechte aus Core | nicht eingesetzt: Rechte hängen am Bezug zum Kind und stehen in `app/Zugriff/Zugriff.php` (F25) | Offen |
 | `@eduksx/ui` | Seitenrahmen, Navigation, Kopf- und Fusszeile, Karten, Tabellen, Formulare, Hinweise, Rückfragen | Im Test |
 | Eigene Teile | Kindkarte, Notenkachel, Nachrichtenblasen, Unterschriftfeld, Reiter als Links: dafür gibt es keinen Baustein | Im Test |
-| `Sitemap`, `RightsOverview` | verlangt die UI-Richtlinie, in der veröffentlichten Version 0.13.0 fehlen sie (F26) | Offen |
+| Übersicht aller Seiten, «Meine Rechte» | verlangt die UI-Richtlinie. In der Version 0.13.0 fehlen `Sitemap` und `RightsOverview`, darum eigene Teile unter `/sitemap` und «Konto» (F26) | Im Test |
 | `ModuleSwitcher` | erst mit Anbindung an Registry oder Connect, vorher gibt es keine Modulliste (F26) | Offen |
 
 ## 8. Datenschutz
@@ -211,12 +217,32 @@ Vor dem Einschalten muss die Aufbewahrungs- und Anbietepflicht geklärt sein.
 - Freitexte (Bemerkung, Kommentar, Journal, Nachrichten) und das Bild der Unterschrift sind verschlüsselt.
 - Einsicht von Lehrpersonen in ein Kind und Exporte stehen im Sicherheitsprotokoll, ohne Inhalt.
 - «Meine Daten» gibt jeder Person ihre Daten als Datei.
-- **Vor dem Einsatz mit echten Daten:** Datenschutz-Folgenabschätzung und Vorabkontrolle (Issue «Datenschutz: DSFA»).
+- **Vor dem Einsatz mit echten Daten:** Vorabkontrolle klären. Die [Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) liegt als Entwurf vor (#3).
+
+### 8.1 Sicherung
+
+- Täglich um 2.30 Uhr eine verschlüsselte Sicherung von Datenbank, Dokumenten und Anhängen mit den Bausteinen aus `eduksx/core`,
+  aufbewahrt 30 Tage. Vor jeder Aktualisierung entsteht eine zusätzliche.
+- `scripts/portal-sichern.sh` (Windows: `.cmd`) sichert sofort und kopiert auf den eigenen Rechner oder ein Netzlaufwerk, prüft,
+  spielt zurück und baut das Portal auf einem neuen Rechner auf.
+- Der private Schlüssel liegt nur in `docker/wiederherstellung.txt`. Die Datei gehört getrennt von den Kopien aufbewahrt und danach
+  gelöscht. **Ohne sie ist keine Sicherung lesbar.**
+- Nach dem Zurückspielen bleibt gelöscht, was gelöscht wurde. Seither gesperrte Konten, entfernte Beziehungen und eingeschaltete
+  Fristen gelten weiter. Beim Umzug auf einen neuen Rechner geht das nicht, dort ist von Hand zu prüfen.
+
+| Grenze | Folge | Status |
+| --- | --- | --- |
+| Eine Sicherung passt nur zum gleichen Stand der Tabellen | nach einer Aktualisierung mit neuen Tabellen mit dem damaligen Stand zurückspielen | Offen |
+| Der Schlüssel für Push ist nicht in der Sicherung | nach einem Umzug schalten alle ihre Geräte neu ein | Offen |
+| Die Frist der Kopien ausserhalb gilt nur, solange das Skript in denselben Ordner kopiert | Ordner im Betriebskonzept festhalten | Offen |
 
 ## 9. Barrierefreiheit und Sprache
 
 WCAG 2.1 AA, Bedienung ab 320 px Breite, alles mit Tastatur, hell und dunkel. Sprache Deutsch (Schweiz) in kurzen Sätzen.
-Weitere Sprachen für Eltern sind ein klarer Bedarf und als Frage gesammelt (**OFFEN**).
+
+Eltern und Lernende wählen die Bedienung zusätzlich auf Englisch, Albanisch, Portugiesisch oder Italienisch, auch E-Mails und
+Meldungen (EMPFOHLEN, F14). Texte der Schule, Nachweise, Hilfe und Rechtstexte bleiben deutsch, ebenso die Bereiche der Schule.
+Deutsch gilt. Die Übersetzungen sind noch nicht durch Fachleute geprüft (**ZU PRÜFEN**, F27).
 
 ## 10. Entscheide
 
@@ -231,6 +257,10 @@ Weitere Sprachen für Eltern sind ein klarer Bedarf und als Frage gesammelt (**O
 | E7 | Durchschnitt und Klassenvergleich | nein | EMPFOHLEN | Im Test |
 | E8 | Administration sieht Inhalte | nein | EMPFOHLEN | Im Test |
 | E9 | Eine Schule je Installation | ja, wie Betriebsart «eigener Host je Instanz» | EMPFOHLEN | Im Test |
+| E10 | Anhänge im Messenger | Bilder und PDF, abschaltbar | EMPFOHLEN | Im Test |
+| E11 | Sprachen | Deutsch, dazu Englisch, Albanisch, Portugiesisch, Italienisch | EMPFOHLEN | Im Test |
+| E12 | Entscheid über Gesuche | einstellbar: Lehrperson (ab Werk) oder Schulleitung | EMPFOHLEN | Im Test |
+| E13 | Sicherung | täglich, verschlüsselt, 30 Tage, Kopie über das Skript | EMPFOHLEN | Im Test |
 
 ## 11. Issues
 
@@ -246,4 +276,6 @@ Gesammelt in [FRAGEN.md](FRAGEN.md), je mit der umgesetzten Annahme.
 - 2026-12-24: Konzept angelegt nach Recherche in EduKSX-Architektur, Registry, Ident, UI, Core, Sign, Connectors und den
   öffentlichen Beschreibungen der vier Apps.
 - 2026-12-24: 0.2.0 umgesetzt, Datenschutzprüfung P1 mit 9 Auflagen, behoben und im Test ([Register](DATENSCHUTZ-AUFLAGEN.md)).
+- 2026-12-24: Schulleitung, Anhänge, Sprachen, «Meine Rechte» und Sicherung ergänzt (#19–#23), Entwurf der
+  [Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) (#3), Datenschutzprüfung P3.
 - 2026-12-24: Oberfläche auf die Bausteine von `@eduksx/ui` umgestellt, Einmalpasswort-Datei ergänzt (§7.1, §7.2).

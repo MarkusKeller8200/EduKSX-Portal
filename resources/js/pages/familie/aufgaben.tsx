@@ -4,6 +4,7 @@ import { Badge, Leer } from '@/components/bausteine';
 import Kindseite from '@/components/kindseite';
 import { frist } from '@/lib/anzeige';
 import type { Aufgabe, Kind } from '@/types/global';
+import { t } from '@/lib/sprache';
 
 export default function Aufgaben({
     kind,
@@ -35,7 +36,9 @@ export default function Aufgaben({
                         <Checkbox
                             className="haken"
                             checked={a.erledigt}
-                            aria-label={`${a.titel} erledigt`}
+                            aria-label={t(':titel erledigt', {
+                                titel: a.titel,
+                            })}
                             onChange={(e) =>
                                 router.put(
                                     `/kinder/${kind.id}/aufgaben/${a.id}`,
@@ -43,12 +46,12 @@ export default function Aufgaben({
                                     { preserveScroll: true },
                                 )
                             }
-                            label={'erledigt'}
+                            label={t('erledigt')}
                         />
                     ) : a.erledigt ? (
-                        <Badge cls="erfolg" sym="✓" text="erledigt" />
+                        <Badge cls="erfolg" sym="✓" text={t('erledigt')} />
                     ) : (
-                        <Badge cls="neutral" sym="○" text="offen" />
+                        <Badge cls="neutral" sym="○" text={t('offen')} />
                     )}
                 </li>
             ))}
@@ -59,12 +62,14 @@ export default function Aufgaben({
             {offen.length ? (
                 liste(offen)
             ) : (
-                <Leer>Keine anstehenden Aufgaben.</Leer>
+                <Leer>{t('Keine anstehenden Aufgaben.')}</Leer>
             )}
             {vorbei.length ? (
                 <details className="mt-4">
                     <summary className="mb-2 cursor-pointer font-medium">
-                        {`Frühere Aufgaben (${vorbei.length})`}
+                        {t('Frühere Aufgaben (:anzahl)', {
+                            anzahl: vorbei.length,
+                        })}
                     </summary>
                     {liste(vorbei)}
                 </details>

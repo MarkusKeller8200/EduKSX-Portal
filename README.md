@@ -13,9 +13,11 @@ Alle Namen auf den Bildern sind erfunden.
 
 ## Was es kann
 
-- **Eltern:** Absenzen melden, Noten und Prüfungen, Journal, Aufgaben, Dokumente mit dem Finger unterschreiben, Nachrichten.
+- **Eltern:** Absenzen melden, Noten und Prüfungen, Journal, Aufgaben, Dokumente mit dem Finger unterschreiben, Nachrichten mit Bildern und PDF.
+  Bedienung auf Deutsch, Englisch, Albanisch, Portugiesisch oder Italienisch.
 - **Lernende:** dieselben Bereiche für sich selbst, ab Volljährigkeit mit allen Rechten.
 - **Lehrpersonen:** erfassen, Absenzen bestätigen, Dokumente verschicken, Nachrichten an Einzelne und Klassen.
+- **Schulleitung:** entscheidet auf Wunsch der Schule über Gesuche um Dispensation, sieht sonst nichts.
 - **Administration:** Konten, Klassen, Beziehungen, Dienstkonten, Protokoll. Inhalte zu Kindern sieht sie nicht.
 - **App:** auf Handy und Computer installierbar, mit Meldungen ohne Inhalt auf dem Sperrbildschirm.
 - **Schnittstelle:** `/api/v1` für Fachmodule und Connectors, beschrieben unter `/api/docs`.
@@ -39,8 +41,22 @@ der Ausgabe (meist <http://localhost:8080>), Einstellungen in `docker/.env`.
 führt direkt zum Setzen des eigenen Passworts. Danach die Datei löschen; sonst entfernt sie der nächste Lauf. Die Adresse des
 ersten Kontos lässt sich mit `PORTAL_ADMIN_EMAIL=…` vor dem Aufruf bestimmen.
 
-Beispielkonten im Demobetrieb: `eltern@`, `lernende@`, `lehrperson@` und `admin@portal.example`, Passwort `portal-demo-2026`.
+Beispielkonten im Demobetrieb: `eltern@`, `lernende@`, `lehrperson@`, `schulleitung@` und `admin@portal.example`, Passwort `portal-demo-2026`.
 Meldungen auf das Gerät und die Installation als App verlangen HTTPS oder `localhost`.
+
+## Sichern und zurückspielen
+
+Jede Nacht entsteht eine verschlüsselte Sicherung im Docker-Volume, aufbewahrt 30 Tage. Für eine Kopie ausserhalb:
+
+```bash
+bash scripts/portal-sichern.sh --nach /pfad/zum/netzlaufwerk    # sofort sichern und kopieren
+bash scripts/portal-sichern.sh --pruefen                        # ist die neuste lesbar und vollständig?
+bash scripts/portal-sichern.sh --zurueckspielen                 # heutigen Stand ersetzen, nach «ja»
+bash scripts/portal-sichern.sh --neuer-rechner <ordner> --schluessel <datei>
+```
+
+Unter Windows genügt ein Doppelklick auf `scripts/portal-sichern.cmd`. **Wichtig:** `docker/wiederherstellung.txt` getrennt von den
+Kopien aufbewahren, z. B. im Passwortmanager, und danach löschen. Ohne diese Datei ist keine Sicherung lesbar.
 
 ## Entwickeln
 

@@ -190,7 +190,10 @@ final class AnmeldungTest extends TestCase
         $this->artisan('portal:demo')->assertFailed();   // nie in eine Datenbank mit Konten
         User::query()->delete();
         $this->artisan('portal:demo')->assertSuccessful();
-        $this->get('/anmelden')->assertInertia(fn (AssertableInertia $p) => $p->has('demo', 4));
+        User::query()->where('role', 'principal')->delete();   // eine laufende Demo aus einer früheren Version
+        $this->artisan('portal:demo')->assertSuccessful();
+        $this->get('/anmelden')->assertInertia(fn (AssertableInertia $p) => $p->has('demo', 5)->where('demo.3.name', 'Schulleitung'));
+        $this->assertTrue(User::query()->where('role', 'principal')->exists());
     }
 
     private function passkey(User $user): string

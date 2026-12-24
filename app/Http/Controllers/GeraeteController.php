@@ -54,7 +54,7 @@ final class GeraeteController extends Controller
         }
         $hash = hash('sha256', $data['endpoint']);
         if ($user->pushSubscriptions()->where('endpoint_hash', '<>', $hash)->count() >= self::MAX) {
-            throw ValidationException::withMessages(['endpoint' => 'Mehr als '.self::MAX.' Geräte sind nicht möglich. Bitte zuerst eines entfernen.']);
+            throw ValidationException::withMessages(['endpoint' => __('Mehr als :zahl Geräte sind nicht möglich. Bitte zuerst eines entfernen.', ['zahl' => self::MAX])]);
         }
         // Ein Gerät gehört immer der Person, die es zuletzt eingeschaltet hat
         $device = PushSubscription::query()->updateOrCreate(['endpoint_hash' => $hash], ['user_id' => $user->id, 'endpoint_encrypted' => $data['endpoint'], 'label' => $data['label'], 'created_at' => now(), 'failures' => 0]);

@@ -13,6 +13,7 @@ import {
     ViewWidthToggle,
 } from '@eduksx/ui';
 import { router } from '@inertiajs/react';
+import { t } from '@/lib/sprache';
 
 /**
  * Werkzeuge der Kopfzeile in der Reihenfolge der UI-Guideline §4: Suche, Ansicht, Farbschema, Kontrast, Erscheinungsbild.
@@ -35,15 +36,15 @@ export default function Kopfwerkzeuge({
     const treffer: CommandItem[] = [
         ...seiten.map((s, i) => ({
             id: s.href,
-            group: 'Seiten',
+            group: t('Seiten'),
             label: s.label,
             suggested: i < 6,
             onSelect: () => router.visit(s.href),
         })),
         {
             id: 'kontrast',
-            group: 'Einstellungen',
-            label: kontrast ? 'Kontrast normal' : 'Kontrast erhöhen',
+            group: t('Einstellungen'),
+            label: kontrast ? t('Kontrast normal') : t('Kontrast erhöhen'),
             onSelect: () => setKontrast(!kontrast),
         },
         APPEARANCE_COMMAND,
@@ -59,7 +60,7 @@ export default function Kopfwerkzeuge({
             <ColorSchemeToggle
                 value={schema}
                 onChange={setSchema}
-                label="Farbschema"
+                label={t('Farbschema')}
             />
             <ContrastToggle value={kontrast} onChange={setKontrast} />
             <AppearanceButton />

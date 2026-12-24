@@ -7,6 +7,7 @@ import {
     istApple,
     istInstalliert,
 } from '@/lib/app';
+import { t } from '@/lib/sprache';
 
 const MERKER = 'eduksx:portal:installhinweis';
 
@@ -29,30 +30,30 @@ export default function Einrichten() {
     return (
         <aside
             className="mb-4 flex items-start gap-3 rounded-xl border bg-card p-4"
-            aria-label="App installieren"
+            aria-label={t('App installieren')}
         >
             <Smartphone aria-hidden="true" className="mt-1 size-6 flex-none" />
             <div className="min-w-0 flex-1">
-                <p className="font-semibold">Portal als App</p>
+                <p className="font-semibold">{t('Portal als App')}</p>
                 {ereignis ? (
                     <Button
                         size="lg"
                         className="mt-2"
                         onClick={() => void installieren()}
                     >
-                        Installieren
+                        {t('Installieren')}
                     </Button>
                 ) : (
                     <p>
-                        In Safari auf «Teilen» tippen und «Zum Home-Bildschirm»
-                        wählen. Erst danach sind Meldungen auf diesem Gerät
-                        möglich.
+                        {t(
+                            'In Safari auf «Teilen» tippen und «Zum Home-Bildschirm» wählen. Erst danach sind Meldungen auf diesem Gerät möglich.',
+                        )}
                     </p>
                 )}
             </div>
             <Button
                 variant="outline"
-                aria-label="Hinweis schliessen"
+                aria-label={t('Hinweis schliessen')}
                 onClick={() => {
                     try {
                         localStorage.setItem(MERKER, 'zu');

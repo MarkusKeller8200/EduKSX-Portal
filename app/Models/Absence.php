@@ -26,6 +26,8 @@ class Absence extends Grundlage
 
     public const KINDS = ['illness' => 'Krankheit', 'appointment' => 'Arzttermin', 'free_day' => 'Jokertag', 'leave_request' => 'Gesuch um Dispensation', 'other' => 'Anderes'];
 
+    public const LEAVE_REQUEST = 'leave_request';
+
     public const DAY_PARTS = ['full_day' => 'ganzer Tag', 'morning' => 'Vormittag', 'afternoon' => 'Nachmittag'];
 
     public const STATUSES = ['reported' => 'gemeldet', 'confirmed' => 'bestätigt', 'rejected' => 'abgelehnt', 'withdrawn' => 'zurückgezogen'];

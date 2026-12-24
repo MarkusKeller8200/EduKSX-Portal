@@ -12,11 +12,13 @@ use App\Http\Controllers\Auth\PasswortController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DokumentController;
 use App\Http\Controllers\GeraeteController;
+use App\Http\Controllers\GesucheController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\KindController;
 use App\Http\Controllers\Lehrperson;
 use App\Http\Controllers\MitteilungenController;
 use App\Http\Controllers\NachrichtenController;
+use App\Http\Controllers\SpracheController;
 use App\Http\Controllers\StartController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +36,8 @@ Route::controller(InfoController::class)->group(function (): void {
     Route::get('/entwickler', 'entwickler')->name('entwickler');
 });
 Route::view('/api/docs', 'api-docs')->name('api.docs');
+
+Route::post('/sprache', SpracheController::class)->middleware('throttle:30,1')->name('sprache');
 
 // Installierte App ohne Netz: Der Service Worker legt nur diese Seite und Programmdateien ab
 Route::view('/offline', 'offline')->name('offline');
@@ -151,6 +155,7 @@ Route::middleware(['auth', 'zweiter-faktor', 'rolle:guardian,student,teacher'])-
         Route::get('/', 'index')->name('nachrichten');
         Route::get('/neu', 'create')->name('nachrichten.neu');
         Route::get('/{unterhaltung}', 'show')->name('nachrichten.unterhaltung');
+        Route::get('/{unterhaltung}/anhaenge/{anhang}', 'file')->whereUuid('anhang')->name('nachrichten.anhang');
         Route::middleware('throttle:nachrichten')->group(function (): void {
             Route::post('/', 'store')->name('nachrichten.senden');
             Route::post('/{unterhaltung}', 'reply')->name('nachrichten.antworten');
@@ -164,6 +169,11 @@ Route::controller(DokumentController::class)->prefix('dokumente')->middleware(['
     Route::get('/{anfrage}/datei', 'file')->name('dokument.datei');
     Route::get('/{anfrage}/nachweis', 'proof')->name('dokument.nachweis');
     Route::post('/{anfrage}', 'answer')->middleware('throttle:schreiben')->name('dokument.antworten');
+});
+
+Route::controller(GesucheController::class)->prefix('schulleitung/gesuche')->middleware(['auth', 'zweiter-faktor', 'can:leave_requests.decide'])->whereUuid('absenz')->group(function (): void {
+    Route::get('/', 'index')->name('gesuche');
+    Route::put('/{absenz}', 'decide')->name('gesuche.entscheiden');
 });
 
 Route::prefix('lehrperson')->middleware(['auth', 'zweiter-faktor', 'can:class_records.edit'])->name('lehrperson.')->group(function (): void {

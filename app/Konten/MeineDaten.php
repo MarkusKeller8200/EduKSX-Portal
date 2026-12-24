@@ -47,7 +47,7 @@ final class MeineDaten
         $visible = fn (): Builder => ($withContent ? Zugriff::students($user) : Student::query())->select('students.id');
         $sections = [
             'account' => ['Konto', collect([(object) [
-                ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),
+                ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'locale', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),
                 'has_password' => $user->password !== '', 'remaining_recovery_codes' => count($user->two_factor_recovery_codes ?? []),
             ]])],
             'passkeys' => ['Passkeys', DB::table('auth_passkeys')->where('account_id', $id)->get(['label', 'transports', 'created_on', 'last_used_on'])],
@@ -59,7 +59,7 @@ final class MeineDaten
             'reported_absences' => ['Gemeldete Absenzen', Absence::query()->where('reported_by_id', $id)->whereIn('student_id', $visible())->with('student')->orderBy('starts_on')->get()->toBase()->map(self::absence(...))],
             'acknowledgements' => ['Kenntnisnahmen', DB::table('acknowledgements')->where('user_id', $id)->get(['assessment_id', 'journal_entry_id', 'acknowledged_at'])],
             'signatures' => ['Unterschriften', Signature::query()->where('user_id', $id)->get()->toBase()->map(fn (Signature $s): stdClass => (object) [...$s->only(['decision', 'method', 'signer_name', 'document_sha256']), 'signed_at' => $s->signed_at->toIso8601String(), 'image' => $s->image_encrypted])],
-            'sent_messages' => ['Geschriebene Nachrichten', Message::query()->where('sender_id', $id)->orderBy('sent_at')->get()->toBase()->map(fn (Message $m): stdClass => (object) ['conversation_id' => $m->conversation_id, 'sent_at' => $m->sent_at->toIso8601String(), 'text' => $m->body_encrypted])],
+            'sent_messages' => ['Geschriebene Nachrichten', Message::query()->where('sender_id', $id)->with('attachments')->orderBy('sent_at')->get()->toBase()->map(fn (Message $m): stdClass => (object) ['conversation_id' => $m->conversation_id, 'sent_at' => $m->sent_at->toIso8601String(), 'text' => $m->body_encrypted, 'attachments' => $m->attachments->pluck('file_name_encrypted')->all()])],
             'conversations' => ['Beteiligt an Unterhaltungen', DB::table('conversation_participants')->where('user_id', $id)->get(['conversation_id', 'last_read_at'])],
             'notices' => ['Mitteilungen', DB::table('notices')->where('user_id', $id)->orderBy('created_at')->get(['kind', 'created_at', 'read_at'])],
             'push_devices' => ['Geräte für Push-Meldungen (die Adresse selbst steht nicht hier)', DB::table('push_subscriptions')->where('user_id', $id)->get(['label', 'created_at', 'last_success_at'])],

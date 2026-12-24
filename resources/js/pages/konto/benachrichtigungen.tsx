@@ -12,6 +12,7 @@ import {
     pushEinschalten,
     pushMoeglich,
 } from '@/lib/app';
+import { t } from '@/lib/sprache';
 
 type Geraet = { id: string; name: string; seit: string; dieses: boolean };
 
@@ -38,20 +39,24 @@ export default function Benachrichtigungen({
     });
     return (
         <div className="lesetext">
-            <Head title="Benachrichtigungen" />
+            <Head title={t('Benachrichtigungen')} />
             <Kopf
-                titel="Benachrichtigungen"
-                unter="Auf dem Sperrbildschirm steht nur, dass es etwas Neues gibt, nie der Inhalt."
+                titel={t('Benachrichtigungen')}
+                unter={t(
+                    'Auf dem Sperrbildschirm steht nur, dass es etwas Neues gibt, nie der Inhalt.',
+                )}
             />
             {push && schluessel ? (
                 <Geraete schluessel={schluessel} geraete={geraete} />
             ) : (
                 <Alert>
-                    Meldungen auf das Gerät sind an dieser Schule ausgeschaltet.
+                    {t(
+                        'Meldungen auf das Gerät sind an dieser Schule ausgeschaltet.',
+                    )}
                 </Alert>
             )}
             <Card className="mb-4 px-5">
-                <h2>Wie und wann</h2>
+                <h2>{t('Wie und wann')}</h2>
                 <form
                     className="formular"
                     noValidate
@@ -65,7 +70,7 @@ export default function Benachrichtigungen({
                     <div>
                         {push ? (
                             <Haken
-                                name="Meldungen auf meine Geräte"
+                                name={t('Meldungen auf meine Geräte')}
                                 an={form.data.notify_push}
                                 aendern={(an) =>
                                     form.setData('notify_push', an)
@@ -73,32 +78,35 @@ export default function Benachrichtigungen({
                             />
                         ) : null}
                         <Haken
-                            name="Hinweis per E-Mail, ohne Inhalt"
+                            name={t('Hinweis per E-Mail, ohne Inhalt')}
                             an={form.data.notify_mail}
                             aendern={(an) => form.setData('notify_mail', an)}
                         />
                     </div>
                     <fieldset>
-                        <legend className="mb-1 font-medium">Ruhezeit</legend>
+                        <legend className="mb-1 font-medium">
+                            {t('Ruhezeit')}
+                        </legend>
                         <div className="zeile">
                             <Eingabe
                                 type="time"
-                                name="Von"
+                                name={t('Von')}
                                 wert={form.data.quiet_from}
                                 aendern={(w) => form.setData('quiet_from', w)}
                                 fehler={form.errors.quiet_from}
                             />
                             <Eingabe
                                 type="time"
-                                name="Bis"
+                                name={t('Bis')}
                                 wert={form.data.quiet_until}
                                 aendern={(w) => form.setData('quiet_until', w)}
                                 fehler={form.errors.quiet_until}
                             />
                         </div>
                         <p className="small muted mt-1">
-                            In dieser Zeit bleibt das Gerät still. Leer heisst
-                            keine Ruhezeit.
+                            {t(
+                                'In dieser Zeit bleibt das Gerät still. Leer heisst keine Ruhezeit.',
+                            )}
                         </p>
                     </fieldset>
                     <div>
@@ -107,7 +115,7 @@ export default function Benachrichtigungen({
                             size="lg"
                             disabled={form.processing}
                         >
-                            Speichern
+                            {t('Speichern')}
                         </Button>
                     </div>
                 </form>
@@ -145,14 +153,16 @@ function Geraete({
             setFehler(
                 e instanceof Error && e.name === 'Error'
                     ? e.message
-                    : 'Dieses Gerät liess sich nicht anmelden. Bitte später nochmals versuchen.',
+                    : t(
+                          'Dieses Gerät liess sich nicht anmelden. Bitte später nochmals versuchen.',
+                      ),
             );
             setLaeuft(false);
         }
     };
     return (
         <Card className="mb-4 px-5">
-            <h2>Meldungen auf dieses Gerät</h2>
+            <h2>{t('Meldungen auf dieses Gerät')}</h2>
             {geraete.length ? (
                 <ul className="mb-3">
                     {geraete.map((g) => (
@@ -163,15 +173,17 @@ function Geraete({
                             <span>
                                 {g.name}
                                 {g.dieses ? (
-                                    <strong> (dieses Gerät)</strong>
+                                    <strong> {t('(dieses Gerät)')}</strong>
                                 ) : null}
                                 <span className="small muted block">
-                                    {`seit ${datum(g.seit)}`}
+                                    {t('seit :seit', { seit: datum(g.seit) })}
                                 </span>
                             </span>
                             <Button
                                 variant="outline"
-                                aria-label={`${g.name} entfernen`}
+                                aria-label={t(':name entfernen', {
+                                    name: g.name,
+                                })}
                                 onClick={() => {
                                     if (g.dieses) {
                                         void pushAusschalten().catch(
@@ -184,7 +196,7 @@ function Geraete({
                                     );
                                 }}
                             >
-                                Entfernen
+                                {t('Entfernen')}
                             </Button>
                         </li>
                     ))}
@@ -198,7 +210,7 @@ function Geraete({
                             disabled={laeuft}
                             onClick={() => void einschalten()}
                         >
-                            Auf diesem Gerät einschalten
+                            {t('Auf diesem Gerät einschalten')}
                         </Button>
                     )}
                     {geraete.length ? (
@@ -213,15 +225,19 @@ function Geraete({
                                 )
                             }
                         >
-                            Testmeldung senden
+                            {t('Testmeldung senden')}
                         </Button>
                     ) : null}
                 </div>
             ) : (
                 <p>
                     {istApple() && !istInstalliert()
-                        ? 'Auf iPhone und iPad braucht es dafür die App: in Safari auf «Teilen» tippen, «Zum Home-Bildschirm» wählen und das Portal von dort öffnen.'
-                        : 'Dieser Browser unterstützt keine Meldungen, oder die Verbindung ist nicht verschlüsselt (https).'}
+                        ? t(
+                              'Auf iPhone und iPad braucht es dafür die App: in Safari auf «Teilen» tippen, «Zum Home-Bildschirm» wählen und das Portal von dort öffnen.',
+                          )
+                        : t(
+                              'Dieser Browser unterstützt keine Meldungen, oder die Verbindung ist nicht verschlüsselt (https).',
+                          )}
                 </p>
             )}
             {fehler ? (

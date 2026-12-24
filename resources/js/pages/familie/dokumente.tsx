@@ -2,6 +2,7 @@ import { ChevronRight } from '@eduksx/ui/lucide';
 import { Head, Link } from '@inertiajs/react';
 import { Kopf, Leer, Stand } from '@/components/bausteine';
 import { frist } from '@/lib/anzeige';
+import { t } from '@/lib/sprache';
 
 export type Anfrage = {
     id: string;
@@ -19,8 +20,11 @@ export type Anfrage = {
 export default function Dokumente({ anfragen }: { anfragen: Anfrage[] }) {
     return (
         <>
-            <Head title="Dokumente" />
-            <Kopf titel="Dokumente" unter="Zum Lesen und Unterschreiben" />
+            <Head title={t('Dokumente')} />
+            <Kopf
+                titel={t('Dokumente')}
+                unter={t('Zum Lesen und Unterschreiben')}
+            />
             {anfragen.length ? (
                 <ul className="liste">
                     {anfragen.map((a) => (
@@ -45,8 +49,9 @@ export default function Dokumente({ anfragen }: { anfragen: Anfrage[] }) {
                                     </span>
                                     {a.status === 'open' && a.eigene ? (
                                         <span className="small">
-                                            Sie haben unterschrieben, es fehlt
-                                            noch eine weitere Person.
+                                            {t(
+                                                'Sie haben unterschrieben, es fehlt noch eine weitere Person.',
+                                            )}
                                         </span>
                                     ) : null}
                                 </span>
@@ -57,7 +62,7 @@ export default function Dokumente({ anfragen }: { anfragen: Anfrage[] }) {
                     ))}
                 </ul>
             ) : (
-                <Leer>Zurzeit gibt es nichts zu unterschreiben.</Leer>
+                <Leer>{t('Zurzeit gibt es nichts zu unterschreiben.')}</Leer>
             )}
         </>
     );

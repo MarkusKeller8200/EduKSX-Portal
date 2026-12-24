@@ -1,9 +1,16 @@
 import { Alert, Button } from '@eduksx/ui';
 import { Head, Link, useForm, usePoll } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
+import {
+    type Anhang,
+    Anhangliste,
+    Dateiwahl,
+    dateifehler,
+} from '@/components/anhaenge';
 import { Kopf } from '@/components/bausteine';
 import { Textfeld } from '@/components/formular';
 import { anzahl, zeitpunkt } from '@/lib/anzeige';
+import { t } from '@/lib/sprache';
 
 type Nachricht = {
     id: string;
@@ -11,6 +18,7 @@ type Nachricht = {
     von: string;
     text: string;
     am: string;
+    anhaenge: Anhang[];
 };
 
 export default function Unterhaltung({
@@ -18,6 +26,7 @@ export default function Unterhaltung({
     nachrichten,
     darfAntworten,
     gelesen,
+    anhaenge,
 }: {
     kopf: {
         id: string;
@@ -29,8 +38,11 @@ export default function Unterhaltung({
     nachrichten: Nachricht[];
     darfAntworten: boolean;
     gelesen: { gelesen: number; von: number } | null;
+    /** Dateien anhängen ist eingeschaltet */
+    anhaenge: boolean;
 }) {
-    const form = useForm({ body: '' });
+    const form = useForm({ body: '', dateien: [] as File[] });
+    const fehler = form.errors as Record<string, string | undefined>;
     const ende = useRef<HTMLDivElement>(null);
     // Neue Antworten erscheinen ohne Neuladen; im Hintergrund fragt der Browser seltener
     usePoll(20_000, { only: ['nachrichten', 'gelesen', 'offen'] });
@@ -41,25 +53,31 @@ export default function Unterhaltung({
         <div className="lesetext">
             <Head title={kopf.betreff} />
             <Link href="/nachrichten" className="textlink">
-                Alle Nachrichten
+                {t('Alle Nachrichten')}
             </Link>
             <Kopf
                 titel={kopf.betreff}
                 unter={[kopf.mit, kopf.kind].filter(Boolean).join(', ')}
             />
-            <div className="verlauf" role="log" aria-label="Verlauf">
+            <div className="verlauf" role="log" aria-label={t('Verlauf')}>
                 {nachrichten.map((n) => (
                     <div
                         key={n.id}
                         className={n.eigene ? 'blase eigene' : 'blase'}
                     >
                         <div className="small font-semibold">
-                            {n.eigene ? 'Sie' : n.von}
+                            {n.eigene ? t('Sie') : n.von}
                             <span className="ml-2 font-normal">
                                 {zeitpunkt(n.am)}
                             </span>
                         </div>
                         {n.text}
+                        {n.anhaenge.length ? (
+                            <Anhangliste
+                                adresse={`/nachrichten/${kopf.id}`}
+                                anhaenge={n.anhaenge}
+                            />
+                        ) : null}
                     </div>
                 ))}
             </div>
@@ -67,9 +85,16 @@ export default function Unterhaltung({
                 <p className="small muted mb-3">
                     {gelesen.von === 1
                         ? gelesen.gelesen
-                            ? 'Gelesen'
-                            : 'Noch nicht gelesen'
-                        : `Gelesen von ${gelesen.gelesen} der ${anzahl(gelesen.von, 'Person', 'Personen')}`}
+                            ? t('Gelesen')
+                            : t('Noch nicht gelesen')
+                        : t('Gelesen von :gelesen der :personen', {
+                              gelesen: gelesen.gelesen,
+                              personen: anzahl(
+                                  gelesen.von,
+                                  'Person',
+                                  'Personen',
+                              ),
+                          })}
                 </p>
             ) : null}
             {darfAntworten ? (
@@ -85,13 +110,20 @@ export default function Unterhaltung({
                     }}
                 >
                     <Textfeld
-                        name="Antwort"
+                        name={t('Antwort')}
                         wert={form.data.body}
                         aendern={(w) => form.setData('body', w)}
                         fehler={form.errors.body}
                         rows={3}
                         maxLength={5000}
                     />
+                    {anhaenge ? (
+                        <Dateiwahl
+                            dateien={form.data.dateien}
+                            aendern={(d) => form.setData('dateien', d)}
+                            fehler={dateifehler(fehler)}
+                        />
+                    ) : null}
                     <Button
                         type="submit"
                         size="lg"
@@ -99,14 +131,18 @@ export default function Unterhaltung({
                             form.processing || form.data.body.trim() === ''
                         }
                     >
-                        Senden
+                        {t('Senden')}
                     </Button>
                 </form>
             ) : (
                 <Alert>
                     {kopf.art === 'direct'
-                        ? 'Diese Person liest hier nicht mehr mit. Bitte beginnen Sie eine neue Nachricht.'
-                        : 'Auf diese Mitteilung kann nicht geantwortet werden.'}
+                        ? t(
+                              'Diese Person liest hier nicht mehr mit. Bitte beginnen Sie eine neue Nachricht.',
+                          )
+                        : t(
+                              'Auf diese Mitteilung kann nicht geantwortet werden.',
+                          )}
                 </Alert>
             )}
             <div ref={ende} />

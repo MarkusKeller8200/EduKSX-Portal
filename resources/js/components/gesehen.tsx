@@ -1,6 +1,7 @@
 import { Button } from '@eduksx/ui';
 import { router, usePage } from '@inertiajs/react';
 import { Badge } from '@/components/bausteine';
+import { t } from '@/lib/sprache';
 
 /** «Gesehen»: Familien bestätigen, Lehrpersonen sehen, wer bestätigt hat. */
 export default function Gesehen({
@@ -19,22 +20,24 @@ export default function Gesehen({
         return (
             <p className="small muted">
                 {gesehenVon.length
-                    ? `Gesehen von ${gesehenVon.join(', ')}`
-                    : 'Noch von niemandem als gesehen bestätigt'}
+                    ? t('Gesehen von :gesehenvon', {
+                          gesehenvon: gesehenVon.join(', '),
+                      })
+                    : t('Noch von niemandem als gesehen bestätigt')}
             </p>
         );
     }
     return gesehen ? (
-        <Badge cls="erfolg" sym="✓" text="gesehen" />
+        <Badge cls="erfolg" sym="✓" text={t('gesehen')} />
     ) : (
         <Button
             variant="outline"
-            aria-label={`${titel} als gesehen bestätigen`}
+            aria-label={t(':titel als gesehen bestätigen', { titel: titel })}
             onClick={() =>
                 router.post(`${adresse}/gesehen`, {}, { preserveScroll: true })
             }
         >
-            Als gesehen bestätigen
+            {t('Als gesehen bestätigen')}
         </Button>
     );
 }

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Datenkatalog;
 use Carbon\CarbonImmutable;
 use EduKSX\Core\Auth\PasswordRules;
+use EduKSX\Core\Erasure\ErasureRegister;
 use EduKSX\Core\Http\SearchIndex;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -50,15 +51,19 @@ class AppServiceProvider extends ServiceProvider
         SearchIndex::when(fn (): bool => (bool) config('portal.search_engines'));
 
         Datenkatalog::register();
+        // Gelöschte Personen bleiben gelöscht, auch wenn eine ältere Sicherung zurückkommt
+        ErasureRegister::targets('account', ['users.id', 'auth_passkeys.account_id']);
+        ErasureRegister::targets('student', ['students.id']);
 
         // Rechte je Rolle; welches Kind eine Person sieht, prüft App\Zugriff\Zugriff
         Gate::define('class_records.edit', fn (User $user): bool => $user->isTeacher() && $user->meetsFactorPolicy());
+        Gate::define('leave_requests.decide', fn (User $user): bool => $user->isPrincipal() && $user->meetsFactorPolicy());
         Gate::define('administration.access', fn (User $user): bool => $user->isAdmin() && $user->meetsFactorPolicy());
 
-        ResetPassword::toMailUsing(fn (User $user, string $token): MailMessage => (new MailMessage)->subject('EduKSX-Portal: Passwort zurücksetzen')->greeting('Guten Tag')
-            ->line('Für dieses Konto wurde ein neues Passwort verlangt. Der Link gilt 60 Minuten.')
-            ->action('Neues Passwort setzen', route('passwort.setzen', ['token' => $token, 'email' => $user->email]))
-            ->line('Haben Sie das nicht verlangt, ist nichts zu tun.')->salutation('EduKSX-Portal'));
+        ResetPassword::toMailUsing(fn (User $user, string $token): MailMessage => (new MailMessage)->subject(__('EduKSX-Portal: Passwort zurücksetzen'))->greeting(__('Guten Tag'))
+            ->line(__('Für dieses Konto wurde ein neues Passwort verlangt. Der Link gilt 60 Minuten.'))
+            ->action(__('Neues Passwort setzen'), route('passwort.setzen', ['token' => $token, 'email' => $user->email]))
+            ->line(__('Haben Sie das nicht verlangt, ist nichts zu tun.'))->salutation('EduKSX-Portal'));
 
         $ip = fn (Request $request): string => hash('xxh128', (string) config('app.key').$request->ip());
         $person = fn (Request $request): string => hash('xxh128', (string) config('app.key').($request->user()?->getAuthIdentifier() ?? $request->session()->getId()));

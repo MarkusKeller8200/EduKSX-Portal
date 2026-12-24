@@ -64,7 +64,7 @@ final class PasskeyController extends Controller
         $user = $this->owner($request);
         $data = $request->validate(['antwort' => ['required', 'string', 'max:20000'], 'name' => ['required', 'string', 'max:40']]);
         if (Passkeys::count($user->id) >= self::MAX) {
-            throw ValidationException::withMessages(['passkey' => 'Mehr als '.self::MAX.' Passkeys sind nicht möglich. Bitte zuerst einen entfernen.']);
+            throw ValidationException::withMessages(['passkey' => __('Mehr als :zahl Passkeys sind nicht möglich. Bitte zuerst einen entfernen.', ['zahl' => self::MAX])]);
         }
         $this->attempt(fn () => Passkeys::register($request, $user->id, $data['antwort'], $data['name']));
 

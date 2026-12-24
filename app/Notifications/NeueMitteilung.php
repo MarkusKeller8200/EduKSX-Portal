@@ -16,9 +16,9 @@ final class NeueMitteilung extends Notification
 
     public function toMail(): MailMessage
     {
-        return (new MailMessage)->subject('Neue Mitteilung der Schule')->greeting('Guten Tag')
-            ->line('Im Portal der Schule liegt eine neue Mitteilung für Sie. Aus Gründen des Datenschutzes steht der Inhalt nur im Portal.')
-            ->action('Portal öffnen', route('mitteilungen'))
-            ->line('E-Mails lassen sich im Portal unter «Benachrichtigungen» abschalten.')->salutation('EduKSX-Portal');
+        return (new MailMessage)->subject(__('Neue Mitteilung der Schule'))->greeting(__('Guten Tag'))
+            ->line(__('Im Portal der Schule liegt eine neue Mitteilung für Sie. Aus Gründen des Datenschutzes steht der Inhalt nur im Portal.'))
+            ->action(__('Portal öffnen'), route('mitteilungen'))
+            ->line(__('E-Mails lassen sich im Portal unter «Benachrichtigungen» abschalten.'))->salutation('EduKSX-Portal');
     }
 }

@@ -1,7 +1,7 @@
 # EduKSX-Portal – Projektstand
 
-> Stand 2026-12-24 (03:12): 0.2.0 ist umgesetzt und als Pull Request im Beta-Test. Es läuft lokal in Docker mit erfundenen Daten.
-> Als Nächstes: testen, Fragen in [FRAGEN.md](FRAGEN.md) beantworten, Datenschutz-Folgenabschätzung (#3).
+> Stand 2026-12-24 (23:00): 0.2.0 ist umgesetzt und im Beta-Test, die Ergänzungen #19–#23 liegen als Pull Request vor. Es läuft lokal in Docker mit erfundenen Daten.
+> Als Nächstes: testen, Fragen in [FRAGEN.md](FRAGEN.md) beantworten, Entwurf der Datenschutz-Folgenabschätzung (#3) prüfen lassen.
 
 ## Umgesetzt
 
@@ -21,19 +21,25 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | Skript und Docker «eduksx-portal» | #14 | Im Test | 0.2.0 |
 | Erste Anmeldung mit Einmalpasswort-Datei | #5, #14 | Im Test | 0.2.0 |
 | Oberfläche aus `@eduksx/ui` | #12 | Im Test | 0.2.0 |
+| Sicherung und Zurückspielen | #19 | Im Test | 0.2.0 |
+| «Meine Rechte» im Konto | #20 | Im Test | 0.2.0 |
+| Gesuche an die Schulleitung | #21 | Im Test | 0.2.0 |
+| Anhänge im Messenger | #22 | Im Test | 0.2.0 |
+| Sprachen für Eltern und Lernende | #23 | Im Test | 0.2.0 |
 
 ## Offen bzw. geplant
 
 | Punkt | Status |
 | --- | --- |
-| Datenschutz-Folgenabschätzung und Vorabkontrolle (#3), vorher keine echten Daten | Offen |
+| [Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) prüfen lassen und Vorabkontrolle klären (#3), vorher keine echten Daten | In Arbeit |
 | Anbindung EduKSX-Sign, Ident, Connect, Registry: warten auf diese Module | Offen |
-| Sicherung der Daten | Offen |
+| Übersetzungen durch Fachleute prüfen (F27) | Offen |
 | Abschliessende Datenschutzprüfung vor dem Echtbetrieb | Offen |
 
 ## Technik
 
 - Laravel 13, Inertia 3, React 19, PostgreSQL 18, `eduksx/core`, `@eduksx/ui`.
 - Wer was sieht, steht nur in `app/Zugriff/Zugriff.php`; Abläufe in `app/Dienste/`; Seiten in `resources/js/pages/`.
-- Der Container `eduksx-portal-zeitplan` verschickt Meldungen und löscht nach Fristen.
+- Der Container `eduksx-portal-zeitplan` verschickt Meldungen löscht nach Fristen und sichert täglich.
+- Texte der Oberfläche stehen als `t('Deutsch')`; Übersetzungen in `lang/`, fehlende zeigt `php scripts/uebersetzung-schluessel.php --fehlend`.
 - Prüfen: `composer ci:check`; der Job `container` in der CI baut und startet das Image.

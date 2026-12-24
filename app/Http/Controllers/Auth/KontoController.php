@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Konten\Einladung;
 use App\Konten\MeineDaten;
+use App\Konten\MeineRechte;
 use App\Konten\ZweiterFaktor;
 use App\Models\User;
 use EduKSX\Core\Auth\LocalLogin;
@@ -30,8 +31,9 @@ final class KontoController extends Controller
         $user = self::user($request);
 
         return Inertia::render('konto/konto', [
-            'konto' => ['name' => $user->name, 'email' => $user->email, 'rolle' => User::ROLES[$user->role], 'zweiFaktor' => $user->hasTwoFactor()],
+            'konto' => ['name' => $user->name, 'email' => $user->email, 'rolle' => __(User::ROLES[$user->role]), 'zweiFaktor' => $user->hasTwoFactor()],
             'passkeys' => Passkeys::forOwner($user->id),
+            'rechte' => MeineRechte::for($user),
         ]);
     }
 

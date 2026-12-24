@@ -29,6 +29,7 @@ class Notice extends Model
     public const KINDS = [
         'message' => ['Neue Nachricht', '/nachrichten/{ziel}'],
         'absence_reported' => ['Neue Absenzmeldung', '/lehrperson/absenzen'],
+        'leave_requested' => ['Neues Gesuch um Dispensation', '/schulleitung/gesuche'],
         'absence_decided' => ['Absenz bearbeitet', '/kinder/{kind}/absenzen'],
         'assessment' => ['Neues Resultat', '/kinder/{kind}/resultate'],
         'journal' => ['Neuer Journaleintrag', '/kinder/{kind}/journal'],
@@ -60,7 +61,7 @@ class Notice extends Model
 
     public function text(): string
     {
-        return self::KINDS[$this->kind][0] ?? 'Mitteilung';
+        return (string) __(self::KINDS[$this->kind][0] ?? 'Mitteilung');
     }
 
     public function url(): string

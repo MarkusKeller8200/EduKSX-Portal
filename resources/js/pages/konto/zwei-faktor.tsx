@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
 import { type Passkey, PasskeyVerwaltung } from '@/components/passkeys';
 import QrCode from '@/components/qr-code';
+import { t } from '@/lib/sprache';
 
 export default function ZweiFaktor({
     eingerichtet,
@@ -29,15 +30,15 @@ export default function ZweiFaktor({
     const form = useForm({ code: '' });
     return (
         <div>
-            <Head title="Zweiter Faktor" />
-            <h1>Zweiter Faktor</h1>
+            <Head title={t('Zweiter Faktor')} />
+            <h1>{t('Zweiter Faktor')}</h1>
             {codes ? (
                 <Alert variant="warning">
-                    <h2>Wiederherstellungscodes</h2>
+                    <h2>{t('Wiederherstellungscodes')}</h2>
                     <p>
-                        Jetzt ausdrucken oder im Passwort-Manager ablegen. Jeder
-                        Code gilt einmal, falls das Handy fehlt. Sie werden nur
-                        dieses eine Mal gezeigt.
+                        {t(
+                            'Jetzt ausdrucken oder im Passwort-Manager ablegen. Jeder Code gilt einmal, falls das Handy fehlt. Sie werden nur dieses eine Mal gezeigt.',
+                        )}
                     </p>
                     <ul className="grid grid-cols-2 gap-1">
                         {codes.map((c) => (
@@ -51,7 +52,7 @@ export default function ZweiFaktor({
                             className={buttonClasses({ size: 'lg' })}
                             href={ziel}
                         >
-                            Weiter
+                            {t('Weiter')}
                         </Link>
                     </p>
                 </Alert>
@@ -60,35 +61,43 @@ export default function ZweiFaktor({
                 <>
                     <p className="my-3">
                         {pflicht
-                            ? 'Ihr Konto sieht Angaben vieler Lernender und braucht darum einen zweiten Schritt beim Anmelden. '
+                            ? t(
+                                  'Ihr Konto sieht Angaben vieler Lernender und braucht darum einen zweiten Schritt beim Anmelden. ',
+                              )
                             : ''}
-                        Am einfachsten ist ein Passkey. Als Alternative geht
-                        eine Authenticator-App.
+                        {t(
+                            'Am einfachsten ist ein Passkey. Als Alternative geht eine Authenticator-App.',
+                        )}
                     </p>
                     <PasskeyVerwaltung passkeys={passkeys} />
-                    <h2>Oder mit einer Authenticator-App</h2>
+                    <h2>{t('Oder mit einer Authenticator-App')}</h2>
                 </>
             )}
             {eingerichtet ? (
-                <p>{`Der zweite Faktor ist eingerichtet. Noch ${verbleibend} Wiederherstellungscodes sind gültig.`}</p>
+                <p>
+                    {t(
+                        'Der zweite Faktor ist eingerichtet. Noch :verbleibend Wiederherstellungscodes sind gültig.',
+                        { verbleibend: verbleibend },
+                    )}
+                </p>
             ) : (
                 <>
                     <p>
                         {pflicht && nurApp
-                            ? 'Dieses Konto braucht einen zweiten Faktor. '
+                            ? t('Dieses Konto braucht einen zweiten Faktor. ')
                             : ''}
-                        Mit einer Authenticator-App, zum Beispiel Microsoft
-                        Authenticator, Google Authenticator oder einem
-                        Passwort-Manager, diesen Code scannen:
+                        {t(
+                            'Mit einer Authenticator-App, zum Beispiel Microsoft Authenticator, Google Authenticator oder einem Passwort-Manager, diesen Code scannen:',
+                        )}
                     </p>
                     {uri ? (
                         <QrCode
                             value={uri}
-                            label="QR-Code für die Authenticator-App"
+                            label={t('QR-Code für die Authenticator-App')}
                         />
                     ) : null}
                     <p>
-                        Oder den Schlüssel von Hand eingeben:{' '}
+                        {t('Oder den Schlüssel von Hand eingeben:')}{' '}
                         <code>{schluessel}</code>
                     </p>
                 </>
@@ -109,8 +118,10 @@ export default function ZweiFaktor({
                 <Feld
                     name={
                         eingerichtet
-                            ? 'Neue Wiederherstellungscodes: aktueller Code aus der App'
-                            : 'Code aus der App'
+                            ? t(
+                                  'Neue Wiederherstellungscodes: aktueller Code aus der App',
+                              )
+                            : t('Code aus der App')
                     }
                     fehler={form.errors.code}
                 >
@@ -133,7 +144,9 @@ export default function ZweiFaktor({
                         variant={eingerichtet ? 'outline' : 'default'}
                         disabled={form.processing}
                     >
-                        {eingerichtet ? 'Neue Codes erzeugen' : 'Einrichten'}
+                        {eingerichtet
+                            ? t('Neue Codes erzeugen')
+                            : t('Einrichten')}
                     </Button>
                 </div>
             </form>

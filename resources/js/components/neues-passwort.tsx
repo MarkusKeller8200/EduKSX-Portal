@@ -1,5 +1,6 @@
 import { Input } from '@eduksx/ui';
 import { Feld } from '@/components/formular';
+import { t } from '@/lib/sprache';
 
 type Werte = { password: string; password_confirmation: string };
 
@@ -15,9 +16,11 @@ export default function NeuesPasswort({
     return (
         <>
             <Feld
-                name="Neues Passwort"
+                name={t('Neues Passwort')}
                 fehler={fehler.password}
-                hinweis="Lang ist besser als kompliziert, zum Beispiel vier zufällige Wörter. Passwort-Manager sind willkommen."
+                hinweis={t(
+                    'Lang ist besser als kompliziert, zum Beispiel vier zufällige Wörter. Passwort-Manager sind willkommen.',
+                )}
             >
                 {(m) => (
                     <Input
@@ -30,7 +33,7 @@ export default function NeuesPasswort({
                     />
                 )}
             </Feld>
-            <Feld name="Neues Passwort wiederholen">
+            <Feld name={t('Neues Passwort wiederholen')}>
                 {(m) => (
                     <Input
                         {...m}

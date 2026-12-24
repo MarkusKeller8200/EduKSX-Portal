@@ -1,8 +1,10 @@
 import { Button, Checkbox, Input } from '@eduksx/ui';
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { Dateiwahl, dateifehler } from '@/components/anhaenge';
 import { Kopf, Leer } from '@/components/bausteine';
 import { Auswahl, Eingabe, Textfeld, Wahl } from '@/components/formular';
+import { t } from '@/lib/sprache';
 
 type Kontakt = {
     key: string;
@@ -16,10 +18,13 @@ export default function Neu({
     kontakte,
     klassen,
     an,
+    anhaenge,
 }: {
     kontakte: Kontakt[];
     klassen: { id: string; name: string }[];
     an: string | null;
+    /** Dateien anhängen ist eingeschaltet */
+    anhaenge: boolean;
 }) {
     const [anKlasse, setAnKlasse] = useState(false);
     const [suche, setSuche] = useState('');
@@ -29,6 +34,7 @@ export default function Neu({
         gruppe: 'guardians',
         betreff: '',
         body: '',
+        dateien: [] as File[],
     });
     const fehler = form.errors as Record<string, string | undefined>;
     const sichtbar = kontakte.filter((k) =>
@@ -39,11 +45,11 @@ export default function Neu({
     );
     return (
         <div className="lesetext">
-            <Head title="Neue Nachricht" />
-            <Kopf titel="Neue Nachricht" />
+            <Head title={t('Neue Nachricht')} />
+            <Kopf titel={t('Neue Nachricht')} />
             {kontakte.length === 0 && klassen.length === 0 ? (
                 <Leer>
-                    Zurzeit gibt es niemanden, dem Sie schreiben können.
+                    {t('Zurzeit gibt es niemanden, dem Sie schreiben können.')}
                 </Leer>
             ) : (
                 <form
@@ -62,12 +68,12 @@ export default function Neu({
                 >
                     {klassen.length ? (
                         <Wahl
-                            name="An"
+                            name={t('An')}
                             wert={anKlasse ? 'klasse' : 'personen'}
                             aendern={(w) => setAnKlasse(w === 'klasse')}
                             optionen={[
-                                ['personen', 'einzelne Personen'],
-                                ['klasse', 'eine ganze Klasse'],
+                                ['personen', t('einzelne Personen')],
+                                ['klasse', t('eine ganze Klasse')],
                             ]}
                         />
                     ) : null}
@@ -75,44 +81,47 @@ export default function Neu({
                         <>
                             <div className="zeile">
                                 <Auswahl
-                                    name="Klasse"
+                                    name={t('Klasse')}
                                     wert={form.data.klasse}
                                     aendern={(w) => form.setData('klasse', w)}
                                     fehler={fehler.klasse}
-                                    leer="bitte wählen"
+                                    leer={t('bitte wählen')}
                                     optionen={klassen.map((k) => [
                                         k.id,
                                         k.name,
                                     ])}
                                 />
                                 <Auswahl
-                                    name="Gruppe"
+                                    name={t('Gruppe')}
                                     wert={form.data.gruppe}
                                     aendern={(w) => form.setData('gruppe', w)}
                                     fehler={fehler.gruppe}
                                     optionen={[
-                                        ['guardians', 'Eltern'],
-                                        ['students', 'Lernende'],
-                                        ['all', 'Eltern und Lernende'],
+                                        ['guardians', t('Eltern')],
+                                        ['students', t('Lernende')],
+                                        ['all', t('Eltern und Lernende')],
                                     ]}
                                 />
                             </div>
                             <p className="small muted">
-                                Antworten gehen nur an Sie. Die Empfänger:innen
-                                sehen einander nicht.
+                                {t(
+                                    'Antworten gehen nur an Sie. Die Empfänger:innen sehen einander nicht.',
+                                )}
                             </p>
                         </>
                     ) : (
                         <fieldset>
                             <legend className="font-medium">
-                                Empfänger:innen
+                                {t('Empfänger:innen')}
                             </legend>
                             {kontakte.length > 8 ? (
                                 <div className="eingabe my-2">
                                     <Input
                                         type="search"
-                                        aria-label="Personen filtern"
-                                        placeholder="Name, Kind oder Klasse"
+                                        aria-label={t('Personen filtern')}
+                                        placeholder={t(
+                                            'Name, Kind oder Klasse',
+                                        )}
                                         value={suche}
                                         onChange={(e) =>
                                             setSuche(e.target.value)
@@ -163,22 +172,29 @@ export default function Neu({
                         </fieldset>
                     )}
                     <Eingabe
-                        name="Betreff"
+                        name={t('Betreff')}
                         wert={form.data.betreff}
                         aendern={(w) => form.setData('betreff', w)}
                         fehler={fehler.betreff}
-                        maxLength={160}
+                        maxLength={120}
                     />
                     <Textfeld
-                        name="Nachricht"
+                        name={t('Nachricht')}
                         wert={form.data.body}
                         aendern={(w) => form.setData('body', w)}
                         fehler={fehler.body}
                         rows={7}
                         maxLength={5000}
                     />
+                    {anhaenge ? (
+                        <Dateiwahl
+                            dateien={form.data.dateien}
+                            aendern={(d) => form.setData('dateien', d)}
+                            fehler={dateifehler(fehler)}
+                        />
+                    ) : null}
                     <Button type="submit" size="lg" disabled={form.processing}>
-                        Senden
+                        {t('Senden')}
                     </Button>
                 </form>
             )}

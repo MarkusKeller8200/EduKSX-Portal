@@ -23,8 +23,12 @@ x-portal: &portal
         DB_DATABASE: portal
         DB_USERNAME: portal
         DB_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt in docker/.env}
+        EDUKSX_BACKUP_PATH: /var/lib/portal/sicherungen
+        EDUKSX_ERASURE_PATH: /var/lib/portal/loeschregister
     volumes:
         - portal-storage:/var/www/html/storage
+        # Verschlüsselte Sicherungen und Löschregister; Kopie auf den Rechner: scripts/portal-sichern.sh
+        - portal-sicherungen:/var/lib/portal
 
 services:
     app:
@@ -36,7 +40,7 @@ services:
         ports:
             - '127.0.0.1:${PORTAL_PORT:-8080}:80'
 
-    # Mitteilungen verschicken (jede Minute) und Löschfristen anwenden (nachts)
+    # Mitteilungen verschicken (jede Minute), sichern und Löschfristen anwenden (nachts)
     zeitplan:
         <<: *portal
         container_name: eduksx-portal-zeitplan
@@ -77,4 +81,5 @@ services:
 
 volumes:
     portal-storage:
+    portal-sicherungen:
     portal-datenbank:

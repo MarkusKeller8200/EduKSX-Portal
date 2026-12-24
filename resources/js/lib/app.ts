@@ -1,4 +1,5 @@
 /** Installierte App und Push auf dem Gerät */
+import { t } from '@/lib/sprache';
 
 type InstallEreignis = Event & {
     prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -19,8 +20,23 @@ export function appStarten(): void {
         melden();
     });
     if ('serviceWorker' in navigator && window.isSecureContext) {
-        navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+        navigator.serviceWorker
+            .register('/sw.js')
+            .then(() => pushtextMerken())
+            .catch(() => undefined);
     }
+}
+
+/** Der Service Worker kennt die Übersetzungen nicht; er liest den Text für Meldungen aus seinem Speicher. */
+async function pushtextMerken(): Promise<void> {
+    const speicher = await caches.open('portal-ohne-netz-1');
+    await speicher.put(
+        '/push-text',
+        Response.json({
+            text: t('Es gibt etwas Neues von der Schule.'),
+            sprache: document.documentElement.lang,
+        }),
+    );
 }
 
 export const installStand = {
@@ -72,7 +88,9 @@ function gleich(a: ArrayBuffer | null, b: Uint8Array): boolean {
 export async function pushEinschalten(schluessel: string): Promise<string> {
     if ((await Notification.requestPermission()) !== 'granted') {
         throw new Error(
-            'Der Browser lässt keine Meldungen zu. Bitte in den Einstellungen des Browsers für diese Seite erlauben.',
+            t(
+                'Der Browser lässt keine Meldungen zu. Bitte in den Einstellungen des Browsers für diese Seite erlauben.',
+            ),
         );
     }
     const dienst = await navigator.serviceWorker.ready;

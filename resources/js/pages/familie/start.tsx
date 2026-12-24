@@ -13,6 +13,7 @@ import { Kindmarke, Leer, Stand, Zaehler } from '@/components/bausteine';
 import Einrichten from '@/components/einrichten';
 import { anzahl, frist, kindfarbe, zeitraum } from '@/lib/anzeige';
 import type { Absenz, Aufgabe, Kind } from '@/types/global';
+import { t } from '@/lib/sprache';
 
 type Karte = Kind & {
     darfMelden: boolean;
@@ -41,13 +42,15 @@ export default function Start({
     const selbst = auth.user?.role === 'student';
     return (
         <>
-            <Head title="Start" />
-            <h1 className="mb-4">{`Guten Tag, ${auth.user?.name.split(' ')[0]}`}</h1>
+            <Head title={t('Start')} />
+            <h1 className="mb-4">
+                {t('Guten Tag, :name', { name: auth.user?.name.split(' ')[0] })}
+            </h1>
             <Einrichten />
             {zuErledigen.length || ungelesen ? (
                 <section aria-labelledby="erledigen">
                     <h2 id="erledigen" className="mb-2">
-                        Zu erledigen
+                        {t('Zu erledigen')}
                     </h2>
                     <ul className="liste">
                         {zuErledigen.map((z) => (
@@ -55,10 +58,18 @@ export default function Start({
                                 <Link href={z.url} className="eintrag">
                                     <FileSignature aria-hidden="true" />
                                     <span className="text">
-                                        <span className="titel block">{`${z.titel} unterschreiben`}</span>
+                                        <span className="titel block">
+                                            {t(':titel unterschreiben', {
+                                                titel: z.titel,
+                                            })}
+                                        </span>
                                         <span className="small muted">
                                             {[
-                                                selbst ? '' : `für ${z.kind}`,
+                                                selbst
+                                                    ? ''
+                                                    : t('für :kind', {
+                                                          kind: z.kind,
+                                                      }),
                                                 z.bis ? frist(z.bis) : '',
                                             ]
                                                 .filter(Boolean)
@@ -76,8 +87,8 @@ export default function Start({
                                     <span className="text titel">
                                         {anzahl(
                                             ungelesen,
-                                            'ungelesene Unterhaltung',
-                                            'ungelesene Unterhaltungen',
+                                            t('ungelesene Unterhaltung'),
+                                            t('ungelesene Unterhaltungen'),
                                         )}
                                     </span>
                                     <ChevronRight aria-hidden="true" />
@@ -89,8 +100,9 @@ export default function Start({
             ) : null}
             {kinder.length ? null : (
                 <Leer>
-                    Noch ist kein Kind mit Ihrem Konto verbunden. Bitte wenden
-                    Sie sich an die Schulverwaltung.
+                    {t(
+                        'Noch ist kein Kind mit Ihrem Konto verbunden. Bitte wenden Sie sich an die Schulverwaltung.',
+                    )}
                 </Leer>
             )}
             {kinder.map((k) => (
@@ -103,7 +115,9 @@ export default function Start({
                         <Kindmarke id={k.id} name={k.vorname} />
                         <div className="min-w-0 flex-1">
                             <h2 id={`kind-${k.id}`}>{k.name}</h2>
-                            <p className="small">{k.klasse ?? 'ohne Klasse'}</p>
+                            <p className="small">
+                                {k.klasse ?? t('ohne Klasse')}
+                            </p>
                         </div>
                     </header>
                     <div className="grid gap-3 p-4">
@@ -130,13 +144,18 @@ export default function Start({
                                     </li>
                                 ))}
                                 {k.weitereAufgaben ? (
-                                    <li className="small muted">{`und ${k.weitereAufgaben} weitere`}</li>
+                                    <li className="small muted">
+                                        {t('und :anzahl weitere', {
+                                            anzahl: k.weitereAufgaben,
+                                        })}
+                                    </li>
                                 ) : null}
                             </ul>
                         ) : (
                             <p className="muted">
-                                Keine offenen Aufgaben in den nächsten sieben
-                                Tagen.
+                                {t(
+                                    'Keine offenen Aufgaben in den nächsten sieben Tagen.',
+                                )}
                             </p>
                         )}
                         {k.darfMelden ? (
@@ -145,31 +164,33 @@ export default function Start({
                                 className={buttonClasses({ size: 'lg' })}
                             >
                                 <CalendarX aria-hidden="true" />
-                                Absenz melden
+                                {t('Absenz melden')}
                             </Link>
                         ) : null}
                     </div>
                     <nav
                         className="bereiche"
-                        aria-label={`Bereiche von ${k.vorname}`}
+                        aria-label={t('Bereiche von :vorname', {
+                            vorname: k.vorname,
+                        })}
                     >
                         <Link href={`/kinder/${k.id}/absenzen`}>
                             <CalendarX aria-hidden="true" />
-                            Absenzen
+                            {t('Absenzen')}
                         </Link>
                         <Link href={`/kinder/${k.id}/resultate`}>
                             <ChartNoAxesColumn aria-hidden="true" />
-                            Noten
-                            <Zaehler zahl={k.resultate} was="neu" />
+                            {t('Noten')}
+                            <Zaehler zahl={k.resultate} was={t('neu')} />
                         </Link>
                         <Link href={`/kinder/${k.id}/journal`}>
                             <NotebookPen aria-hidden="true" />
-                            Journal
-                            <Zaehler zahl={k.journal} was="neu" />
+                            {t('Journal')}
+                            <Zaehler zahl={k.journal} was={t('neu')} />
                         </Link>
                         <Link href={`/kinder/${k.id}/aufgaben`}>
                             <ClipboardList aria-hidden="true" />
-                            Aufgaben
+                            {t('Aufgaben')}
                         </Link>
                     </nav>
                 </section>

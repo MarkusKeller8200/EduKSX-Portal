@@ -29,7 +29,7 @@ final class StartController extends Controller
         }
 
         return match ($user->role) {
-            'admin' => redirect('/admin'),
+            'admin', 'principal' => redirect($user->home()),
             'teacher' => $this->teacher($user),
             default => $this->family($user),
         };

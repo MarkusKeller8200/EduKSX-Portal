@@ -10,7 +10,7 @@ cd /var/www/html
 
 # storage/ ist ein Volume: Ordner sicherstellen
 mkdir -p storage/app/private storage/app/public storage/framework/cache/data \
-    storage/framework/sessions storage/framework/views storage/logs
+    storage/framework/sessions storage/framework/views storage/logs /var/lib/portal/sicherungen
 
 # Geheimnisse aus Dateien: NAME_FILE=/pfad setzt NAME auf den Inhalt der Datei. Der Wert erscheint nie in der Ausgabe.
 # Nur Namen der Anwendung: SSL_CERT_FILE oder COMPOSE_FILE meinen etwas anderes.
@@ -56,9 +56,13 @@ if [ "$einrichten" = ja ]; then
     php artisan migrate --force --no-ansi
     # ohne Demobetrieb dürfen Beispielkonten mit bekanntem Passwort nicht offen bleiben
     php artisan portal:demo --sperren --no-ansi
+    # Löschregister: hält fest, was nach einer Rückspielung wieder verschwinden muss; behält einen bestehenden Stichtag
+    if [ -n "${EDUKSX_ERASURE_KEY:-}" ]; then
+        php artisan eduksx:loeschregister --einrichten --no-ansi
+    fi
 fi
 
-chown -R www-data:www-data storage bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache /var/lib/portal
 
 # Das erste Konto legt scripts/portal-aktualisieren.sh an (portal:einmalpasswort). Von Hand:
 #   docker exec -it -u www-data eduksx-portal php artisan portal:konto adresse@schule.example "Vorname Name" --rolle=admin

@@ -6,6 +6,8 @@ import {
     MessageCircle,
 } from '@eduksx/ui/lucide';
 import { Head, Link } from '@inertiajs/react';
+import Sprachwahl from '@/components/sprachwahl';
+import { t } from '@/lib/sprache';
 
 const TEILE = [
     [CalendarX, 'Absenzen melden', 'Krankheit, Arzttermin, Jokertag'],
@@ -17,18 +19,19 @@ const TEILE = [
 export default function Willkommen() {
     return (
         <div className="schmal">
-            <Head title="Willkommen" />
-            <h1>Portal für Eltern und Lernende</h1>
+            <Head title={t('Willkommen')} />
+            <Sprachwahl />
+            <h1>{t('Portal für Eltern und Lernende')}</h1>
             <p className="muted mt-2">
-                Der Draht zur Schule, auf dem Handy und am Computer.
+                {t('Der Draht zur Schule, auf dem Handy und am Computer.')}
             </p>
             <ul className="liste mt-6">
                 {TEILE.map(([Symbol, titel, text]) => (
                     <li key={titel} className="eintrag">
                         <Symbol aria-hidden="true" />
                         <span className="text">
-                            <span className="titel block">{titel}</span>
-                            <span className="small muted">{text}</span>
+                            <span className="titel block">{t(titel)}</span>
+                            <span className="small muted">{t(text)}</span>
                         </span>
                     </li>
                 ))}
@@ -37,11 +40,12 @@ export default function Willkommen() {
                 href="/anmelden"
                 className={buttonClasses({ size: 'lg', className: 'w-full' })}
             >
-                Anmelden
+                {t('Anmelden')}
             </Link>
             <p className="small muted mt-4">
-                Den Zugang erhalten Sie von Ihrer Schule als persönliche
-                Einladung.
+                {t(
+                    'Den Zugang erhalten Sie von Ihrer Schule als persönliche Einladung.',
+                )}
             </p>
         </div>
     );

@@ -24,18 +24,24 @@ final class Anzeige
     public static function absence(Absence $a, ?User $viewer = null): array
     {
         return [
-            'id' => $a->id, 'art' => $a->kind, 'artText' => Absence::KINDS[$a->kind], 'von' => $a->starts_on->toDateString(), 'bis' => $a->ends_on->toDateString(),
-            'teil' => Absence::DAY_PARTS[$a->day_part], 'bemerkung' => $a->note_encrypted, 'status' => $a->status, 'statusText' => Absence::STATUSES[$a->status],
+            'id' => $a->id, 'art' => $a->kind, 'artText' => __(Absence::KINDS[$a->kind]), 'von' => $a->starts_on->toDateString(), 'bis' => $a->ends_on->toDateString(),
+            'teil' => __(Absence::DAY_PARTS[$a->day_part]), 'bemerkung' => $a->note_encrypted, 'status' => $a->status, 'statusText' => __(Absence::STATUSES[$a->status]),
             'antwort' => $a->decision_note_encrypted, 'gemeldetAm' => $a->getAttribute('created_at')?->toIso8601String(),
-            'gemeldetVon' => $viewer?->isTeacher() ? $a->reportedBy?->name : null,
+            'gemeldetVon' => $viewer?->isTeacher() || $viewer?->isPrincipal() ? $a->reportedBy?->name : null,
         ];
+    }
+
+    /** @return array<string, mixed> Absenz in einer Liste über mehrere Lernende */
+    public static function absenceRow(Absence $a, User $viewer): array
+    {
+        return [...self::absence($a, $viewer), 'kind' => $a->student->name(), 'kindId' => $a->student_id, 'klasse' => $a->student->schoolClass?->name];
     }
 
     /** @return array<string, mixed> */
     public static function assessment(Assessment $a, User $viewer): array
     {
         return [
-            'id' => $a->id, 'art' => Assessment::KINDS[$a->kind], 'fach' => $a->subject, 'titel' => $a->title, 'am' => $a->assessed_on->toDateString(), 'note' => $a->grade(), 'punkte' => $a->points,
+            'id' => $a->id, 'art' => __(Assessment::KINDS[$a->kind]), 'fach' => $a->subject, 'titel' => $a->title, 'am' => $a->assessed_on->toDateString(), 'note' => $a->grade(), 'punkte' => $a->points,
             'kommentar' => $a->comment_encrypted, 'veroeffentlicht' => $a->published_at !== null, ...self::seen($a, $viewer),
         ];
     }
@@ -44,7 +50,7 @@ final class Anzeige
     public static function journal(JournalEntry $j, User $viewer): array
     {
         return [
-            'id' => $j->id, 'art' => $j->category, 'artText' => JournalEntry::CATEGORIES[$j->category], 'titel' => $j->title, 'text' => $j->body_encrypted, 'am' => $j->occurred_on->toDateString(),
+            'id' => $j->id, 'art' => $j->category, 'artText' => __(JournalEntry::CATEGORIES[$j->category]), 'titel' => $j->title, 'text' => $j->body_encrypted, 'am' => $j->occurred_on->toDateString(),
             'von' => $j->author_name, 'fuerKind' => $j->is_visible_to_student, ...self::seen($j, $viewer),
         ];
     }
@@ -65,7 +71,7 @@ final class Anzeige
 
         return [
             'id' => $r->id, 'titel' => $r->document->title, 'beschreibung' => $r->document->description, 'frist' => $r->document->due_on?->toDateString(), 'kind' => $r->student->name(),
-            'status' => $r->status, 'statusText' => SignatureRequest::STATUSES[$r->status], 'eigene' => $own?->decision, 'stufe' => $r->document->signature_level, 'alle' => $r->document->signer_rule === 'all',
+            'status' => $r->status, 'statusText' => __(SignatureRequest::STATUSES[$r->status]), 'eigene' => $own?->decision, 'stufe' => $r->document->signature_level, 'alle' => $r->document->signer_rule === 'all',
         ];
     }
 

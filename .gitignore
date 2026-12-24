@@ -27,4 +27,6 @@ Homestead.yaml
 Thumbs.db
 /docker/.env
 /docker/einmalpasswort.txt
+/docker/wiederherstellung.txt
+/docker/sicherungen
 /.github/blueprint/__pycache__

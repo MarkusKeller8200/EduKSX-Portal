@@ -2,7 +2,7 @@ export type Auth = {
     user: { id: string; name: string; email: string; role: Rolle } | null;
     can: { administration: boolean; erfassen: boolean };
 };
-export type Rolle = 'guardian' | 'student' | 'teacher' | 'admin';
+export type Rolle = 'guardian' | 'student' | 'teacher' | 'principal' | 'admin';
 
 export type AppVersion = {
     version: string;
@@ -57,6 +57,9 @@ declare module '@inertiajs/core' {
                 pages: string;
                 support: string;
             };
+            /** Sprache der Bedienung; leere Auswahl: nur Deutsch */
+            sprache: string;
+            sprachen: Record<string, string>;
             /** Demobetrieb mit erfundenen Daten */
             demo: boolean;
             offen: { nachrichten: number; mitteilungen: number };

@@ -1,15 +1,18 @@
 import { Button, Input } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
+import { t } from '@/lib/sprache';
 
 /** Zweiter Schritt der Anmeldung */
 export default function Code({ konto }: { konto: string }) {
     const form = useForm({ code: '' });
     return (
         <div className="schmal">
-            <Head title="Code eingeben" />
-            <h1>Code eingeben</h1>
-            <p className="muted">{`Anmeldung als ${konto}`}</p>
+            <Head title={t('Code eingeben')} />
+            <h1>{t('Code eingeben')}</h1>
+            <p className="muted">
+                {t('Anmeldung als :konto', { konto: konto })}
+            </p>
             <form
                 className="formular mt-4"
                 noValidate
@@ -21,9 +24,11 @@ export default function Code({ konto }: { konto: string }) {
                 }}
             >
                 <Feld
-                    name="Code"
+                    name={t('Code')}
                     fehler={form.errors.code}
-                    hinweis="Aus der Authenticator-App oder ein Wiederherstellungscode"
+                    hinweis={t(
+                        'Aus der Authenticator-App oder ein Wiederherstellungscode',
+                    )}
                 >
                     {(m) => (
                         <Input
@@ -39,9 +44,11 @@ export default function Code({ konto }: { konto: string }) {
                     )}
                 </Feld>
                 <Button type="submit" size="lg" disabled={form.processing}>
-                    Weiter
+                    {t('Weiter')}
                 </Button>
-                <Link href="/anmelden">Mit einem anderen Konto anmelden</Link>
+                <Link href="/anmelden">
+                    {t('Mit einem anderen Konto anmelden')}
+                </Link>
             </form>
         </div>
     );

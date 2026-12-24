@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import Titel from '@/components/titel';
 import type { Rolle } from '@/types/global';
+import { t } from '@/lib/sprache';
 
 type Seite = [adresse: string, titel: string, ausserhalb?: boolean];
 
@@ -22,6 +23,11 @@ const UNTERRICHT: Seite[] = [
     ['/lehrperson/journal', 'Journal'],
     ['/lehrperson/aufgaben', 'Aufgaben'],
     ['/lehrperson/dokumente', 'Dokumente zum Unterschreiben'],
+];
+const SCHULLEITUNG: Seite[] = [
+    ['/schulleitung/gesuche', 'Gesuche um Dispensation'],
+    ['/mitteilungen', 'Mitteilungen'],
+    ['/konto/benachrichtigungen', 'Benachrichtigungen einstellen'],
 ];
 const ADMIN: Seite[] = [
     ['/admin', 'Übersicht'],
@@ -59,6 +65,7 @@ const NACH_ROLLE: Record<Rolle, [string, Seite[]][]> = {
         ['Unterricht', UNTERRICHT],
         ['Austausch', AUSTAUSCH],
     ],
+    principal: [['Schulleitung', SCHULLEITUNG]],
     admin: [['Administration', ADMIN]],
 };
 
@@ -67,23 +74,23 @@ export default function Sitemap() {
     const { user } = usePage().props.auth;
     const teile: [string, Seite[]][] = [
         ...(user ? NACH_ROLLE[user.role] : []),
-        ['Konto', user ? KONTO : [['/anmelden', 'Anmelden']]],
-        ['Information', INFORMATION],
+        [t('Konto'), user ? KONTO : [['/anmelden', t('Anmelden')]]],
+        [t('Information'), INFORMATION],
     ];
     return (
         <article className="lesetext">
-            <Titel>Sitemap</Titel>
-            <h1>Sitemap</h1>
+            <Titel>{t('Sitemap')}</Titel>
+            <h1>{t('Sitemap')}</h1>
             {teile.map(([titel, seiten]) => (
                 <section key={titel}>
-                    <h2>{titel}</h2>
+                    <h2>{t(titel)}</h2>
                     <ul>
                         {seiten.map(([adresse, name, ausserhalb]) => (
                             <li key={adresse}>
                                 {ausserhalb ? (
-                                    <a href={adresse}>{name}</a>
+                                    <a href={adresse}>{t(name)}</a>
                                 ) : (
-                                    <Link href={adresse}>{name}</Link>
+                                    <Link href={adresse}>{t(name)}</Link>
                                 )}
                             </li>
                         ))}

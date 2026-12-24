@@ -56,7 +56,7 @@ final class Datenkatalog
             'users' => ['art' => TableKind::Helper, 'text' => ['Konto', 'Portal', 'Einladung durch die Administration oder Lieferung eines Moduls'], 'spalten' => [
                 'internal' => [
                     'id' => 'Schlüssel', 'role' => ['Rolle', 'bestimmt die Rechte', User::ROLES], 'is_active' => 'Aktiv', 'two_factor_confirmed_at' => 'Zweiter Faktor seit', 'two_factor_last_step' => 'Letzter Zeitschritt des Codes',
-                    'notify_push' => 'Push gewünscht', 'notify_mail' => 'E-Mail gewünscht', 'quiet_from' => 'Ruhezeit ab', 'quiet_until' => 'Ruhezeit bis', 'created_at' => 'Erstellt am', 'updated_at' => 'Geändert am',
+                    'locale' => 'Sprache der Bedienung', 'notify_push' => 'Push gewünscht', 'notify_mail' => 'E-Mail gewünscht', 'quiet_from' => 'Ruhezeit ab', 'quiet_until' => 'Ruhezeit bis', 'created_at' => 'Erstellt am', 'updated_at' => 'Geändert am',
                 ],
                 'personal' => ['name' => 'Name', 'email' => 'E-Mail', 'last_login_at' => 'Letzte Anmeldung'],
                 'secret' => ['password' => 'Passwort (Hash)', 'one_time_password_until' => 'Einmalpasswort gültig bis', 'two_factor_secret' => 'Schlüssel des zweiten Faktors', 'two_factor_recovery_codes' => 'Wiederherstellungscodes (Hash)', 'remember_token' => 'Merker der Anmeldung'],
@@ -121,10 +121,14 @@ final class Datenkatalog
                 'sensitive' => ['subject_encrypted' => 'Betreff (verschlüsselt)'],
             ]],
             'conversation_participants' => ['art' => TableKind::Link, 'text' => ['Beteiligte Person', 'Unterhaltung', 'Messenger'], 'spalten' => [
-                'internal' => ['conversation_id' => 'Unterhaltung', 'user_id' => 'Person'], 'personal' => ['last_read_at' => 'Gelesen bis'],
+                'internal' => ['conversation_id' => 'Unterhaltung', 'user_id' => 'Person'], 'personal' => ['last_read_at' => 'Gelesen bis', 'ends_at' => 'Teilnahme bis'],
             ]],
             'messages' => ['art' => TableKind::Helper, 'text' => ['Nachricht', 'Unterhaltung', 'Messenger, unveränderlich'], 'spalten' => [
                 'internal' => ['id' => 'Schlüssel', 'conversation_id' => 'Unterhaltung', 'sender_id' => 'Von', 'sent_at' => 'Gesendet am'], 'sensitive' => ['body_encrypted' => 'Text (verschlüsselt)'],
+            ]],
+            'message_attachments' => ['art' => TableKind::Helper, 'text' => ['Anhang einer Nachricht', 'Nachricht', 'Bild oder PDF, Datei verschlüsselt in der Ablage'], 'spalten' => [
+                'internal' => ['id' => 'Schlüssel', 'message_id' => 'Nachricht', 'media_type' => ['Dateiart', 'aus dem Inhalt bestimmt', ['application/pdf' => 'PDF', 'image/jpeg' => 'Foto', 'image/png' => 'Bild']], 'file_size' => 'Grösse in Bytes', 'storage_path' => 'Ort in der Ablage', 'created_at' => 'Erstellt am'],
+                'sensitive' => ['file_name_encrypted' => 'Dateiname (verschlüsselt)'],
             ]],
             'notices' => ['art' => TableKind::Helper, 'text' => ['Mitteilung im Portal', 'Person', 'nur Art und Ziel, nie der Inhalt'], 'spalten' => [
                 'internal' => ['id' => 'Schlüssel', 'user_id' => 'Person', ...$target, 'kind' => 'Art', 'target_id' => 'Ziel', 'created_at' => 'Erstellt am', 'read_at' => 'Gelesen am', 'sent_at' => 'Zugestellt am'],

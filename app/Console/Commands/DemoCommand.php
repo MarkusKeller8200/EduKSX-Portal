@@ -35,6 +35,7 @@ class DemoCommand extends Command
         }
         if (User::query()->where('email', Demodaten::LOGINS[0]['email'])->exists()) {
             (clone $examples)->where('is_active', false)->get()->each(fn (User $u): bool => $u->update(['is_active' => true]));
+            $demo->complete();
             $this->info('Die Demodaten sind schon da.');
 
             return self::SUCCESS;
