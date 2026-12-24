@@ -23,8 +23,9 @@ KENNUNG='????????-????-????-????-????????????'
 # Git Bash würde aus «container:/pfad» einen Windows-Pfad machen; Pfade auf dem Rechner sind darum immer relativ
 kopieren() { MSYS_NO_PATHCONV=1 docker cp -q "$1" "$2" > /dev/null; }
 
-# Kennungen, neuste zuerst
-kennungen() { docker exec "$NAME" sh -c "cd $ABLAGE/sicherungen && ls -t -- *.dateien.json 2> /dev/null" | tr -d '\r' | sed 's/\.dateien\.json$//' || true; }
+# Neuste Sicherung in einem Ordner (Befehl für sh, dort und im Container). Kennungen sind nach Zeit geordnet, die Zeit der Dateien
+# geht beim Kopieren verloren. Der Stand, den ein Zurückspielen gerade ersetzt hat, zählt nicht: Den wählt man ausdrücklich.
+NEUSTE='for f in *.dateien.json; do id="${f%.dateien.json}"; [ ! -f "$id.manifest.json" ] || grep -Eq "\"trigger\": *\"pre_restore\"" "$id.manifest.json" || echo "$id"; done | sort | tail -n 1'
 
 schluesselzeile() { sed -n "s/^$1: //p" "$schluessel" | tail -n 1 | tr -d '\r'; }
 
@@ -84,7 +85,7 @@ neuer_rechner() {
     schluessel_da
     [ ! -e .env ] || abbruch "Hier gibt es schon ein Portal (docker/.env). Zum Ersetzen der Daten: --zurueckspielen."
     ! docker volume inspect "${NAME}_portal-datenbank" > /dev/null 2>&1 || abbruch "Hier gibt es schon Daten eines Portals (Volume ${NAME}_portal-datenbank)."
-    id="$(cd "$quelle" && ls -t -- *.dateien.json 2> /dev/null | head -n 1 | sed 's/\.dateien\.json$//')"
+    id="$(cd "$quelle" && sh -c "$NEUSTE")"
     [ -n "$id" ] && [ -d "$quelle/loeschregister" ] || abbruch "In $quelle liegt keine Kopie von portal-sichern."
     port="${PORTAL_PORT:-$(freier_port)}" || abbruch "Kein freier Port zwischen 8080 und 8099. Bitte PORTAL_PORT setzen."
     for name in Anwendung "Öffentlicher Schlüssel" Löschregister; do
@@ -147,7 +148,7 @@ sichern_main() {
         *)
             laeuft
             schluessel_da
-            id="${id:-$(kennungen | head -n 1)}"
+            id="${id:-$(docker exec "$NAME" sh -c "cd $ABLAGE/sicherungen && $NEUSTE" | tr -d '\r')}"
             [ -n "$id" ] || abbruch "Es gibt noch keine Sicherung."
             if [ "$aufgabe" = pruefen ]; then
                 wiederherstellen "$id" --probelauf

@@ -21,27 +21,38 @@ final class Demodaten
 {
     public const PASSWORD = 'portal-demo-2026';
 
+    private const PRINCIPAL = ['name' => 'Schulleitung', 'email' => 'schulleitung@portal.example'];
+
     /** Beispielkonten der Anmeldeseite im Demobetrieb */
     public const LOGINS = [
         ['name' => 'Eltern', 'email' => 'eltern@portal.example'],
         ['name' => 'Lernende', 'email' => 'lernende@portal.example'],
         ['name' => 'Lehrperson', 'email' => 'lehrperson@portal.example'],
+        self::PRINCIPAL,
         ['name' => 'Administration', 'email' => 'admin@portal.example'],
     ];
 
     /** @return list<string> Adressen aller Beispielkonten */
     public static function emails(): array
     {
-        return [...array_column(self::LOGINS, 'email'), 'lehrperson2@portal.example', 'eltern2@portal.example', 'schulleitung@portal.example', ...array_map(fn (int $i): string => "eltern{$i}@demo.example", range(0, 4))];
+        return [...array_column(self::LOGINS, 'email'), 'lehrperson2@portal.example', 'eltern2@portal.example', ...array_map(fn (int $i): string => "eltern{$i}@demo.example", range(0, 4))];
     }
 
     public function __construct(private readonly Absenzen $absences, private readonly Nachrichten $messages, private readonly Unterschriften $signatures) {}
+
+    /** Beispielkonten, die erst eine spätere Version kennt, auch in einer schon laufenden Demo */
+    public function complete(): void
+    {
+        if (! User::query()->where('email', self::PRINCIPAL['email'])->exists()) {
+            $this->account('Sam Leitung', self::PRINCIPAL['email'], 'principal');
+        }
+    }
 
     public function create(): void
     {
         DB::transaction(function (): void {
             $this->account('Admin Beispiel', 'admin@portal.example', 'admin');
-            $this->account('Sam Leitung', 'schulleitung@portal.example', 'principal');
+            $this->complete();
             $teacher = $this->account('Lea Beispiel', 'lehrperson@portal.example', 'teacher');
             $second = $this->account('Urs Vorlage', 'lehrperson2@portal.example', 'teacher');
             $parent = $this->account('Kim Muster', 'eltern@portal.example', 'guardian');
