@@ -32,4 +32,10 @@ Stand: 2026-12-24. Umgesetzt ist jeweils die Annahme; eine andere Antwort wird a
 | --- | --- | --- | --- |
 | F15 | Repository öffentlich, Lizenz AGPL-3.0, Inhaber Markus Keller wie bei den anderen Modulen? | ja | Offen |
 | F16 | Adresse der Instanz und Umgebungen dev, test, prod? | noch keine; nur lokales Docker | Offen |
-| F17 | Einstellungen des Repositorys (Regeln für `main`, Umgebungen, Pages, Dependabot): Aus dieser Umgebung nicht setzbar. Mit dem Workflow «Einstellungen anwenden» oder lokal? | offen, Anleitung in der Übergabe | Offen |
+| F17 | Der erste Stand von `main` kam ohne Pull Request ins leere Repository (Blueprint). Ist das so in Ordnung? | ja, ab jetzt gelten die Regeln für `main` | Offen |
+| F18 | Wie lange bleibt man in der App angemeldet? | 8 Stunden ohne Nutzung, höchstens 12 Stunden; das heisst täglich neu anmelden, mit Passkey ein Fingerdruck | Offen |
+| F19 | Braucht es einen Import von Klassen und Konten aus CSV? | nicht in 0.2.0; von Hand oder über die Schnittstelle | Offen |
+| F20 | Soll die Schnittstelle gleichzeitige Änderungen abweisen (`If-Match`)? | nein, der letzte Stand gilt | Offen |
+| F21 | Was geschieht mit Konten von Eltern, deren Kind ausgetreten ist? | bleiben ohne Zugriff auf Inhalte, bis die Administration sie sperrt | Offen |
+| F22 | Sollen auch Aufrufe von Listen ins Protokoll? | nein, nur einzelne Kinder und Dokumente | Offen |
+| F23 | Wohin und wie oft wird gesichert? | noch keine Sicherung; vor echten Daten nötig | Offen |

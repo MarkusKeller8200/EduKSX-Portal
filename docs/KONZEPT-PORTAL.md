@@ -48,8 +48,8 @@ zum Inhalt, und jeder Weg geht auch ohne Handy-App.
 
 | Modul | Aufgabe gegenüber dem Portal | Stand der Anbindung | Status |
 | --- | --- | --- | --- |
-| **Core** (`eduksx/core`) | Anmeldung, Passkeys, zweiter Faktor, Dienstkonten, Einstellungen, Sicherheitsprotokoll, Fehlerformat, Steckbrief | verwendet | In Arbeit |
-| **UI** (`@eduksx/ui`) | Kopf- und Fusszeile, Farben, Bausteine, Barrierefreiheit | verwendet | In Arbeit |
+| **Core** (`eduksx/core`) | Anmeldung, Passkeys, zweiter Faktor, Dienstkonten, Einstellungen, Sicherheitsprotokoll, Fehlerformat, Steckbrief | verwendet | Im Test |
+| **UI** (`@eduksx/ui`) | Kopf- und Fusszeile, Farben, Bausteine, Barrierefreiheit | verwendet | Im Test |
 | **Ident** | Anmeldung über OIDC, Rollen `guardian` und `student` | Lernende und Erziehungsberechtigte lassen sich in Ident noch nicht einladen (EL7); bis dahin lokale Konten | Offen |
 | **Connect** | führt Personen, Sorgerecht, Auskunftsrecht, Sperrvermerke | Portal nimmt Kinder und Beziehungen über die Schnittstelle an, bis `connect` liefert | Offen |
 | **Registry** | führt Klassen und Übertritte | die Schnittstelle von Registry deckt heute nur den Übertritt ab; Klassen kommen über die Schnittstelle des Portals | Offen |
@@ -117,7 +117,7 @@ Für eine Klasse oder ein Kind, mit Fach und Termin. Lernende haken ab, Eltern s
 
 | Stufe | Weg | Einsatz | Status |
 | --- | --- | --- | --- |
-| Einfach (EES) | mit Finger, Stift oder Maus zeichnen, **oder** Namen eintippen | Kenntnisnahme, Einwilligung Ausflug, Prüfung gesehen | In Arbeit |
+| Einfach (EES) | mit Finger, Stift oder Maus zeichnen, **oder** Namen eintippen | Kenntnisnahme, Einwilligung Ausflug, Prüfung gesehen | Im Test |
 | Fortgeschritten, qualifiziert (FES, QES) | EduKSX-Sign | wo Schriftform verlangt ist | Offen (Sign SG9) |
 
 - Unterschrieben wird genau die angezeigte Datei: Ihre Prüfsumme (SHA-256) steht in der Unterschrift und wird beim
@@ -203,15 +203,15 @@ Weitere Sprachen für Eltern sind ein klarer Bedarf und als Frage gesammelt (**O
 
 | Nr. | Frage | Entscheid | Stufe | Status |
 | --- | --- | --- | --- | --- |
-| E1 | Eigene App im Store oder PWA | PWA | BESCHLOSSEN 24.12.2026 | In Arbeit |
-| E2 | Unterschrift | Finger oder EduKSX-Sign | BESCHLOSSEN 24.12.2026 | In Arbeit |
-| E3 | Name im Docker | `eduksx-portal` | BESCHLOSSEN 24.12.2026 | In Arbeit |
-| E4 | Datenbank | nur PostgreSQL 18 | BESCHLOSSEN (ST6, ST7) | In Arbeit |
-| E5 | Push mit oder ohne Inhalt | ohne | EMPFOHLEN | In Arbeit |
-| E6 | Erfassung durch Lehrpersonen im Portal | ja, abschaltbar, bis ein Fachmodul führt | EMPFOHLEN | In Arbeit |
-| E7 | Durchschnitt und Klassenvergleich | nein | EMPFOHLEN | In Arbeit |
-| E8 | Administration sieht Inhalte | nein | EMPFOHLEN | In Arbeit |
-| E9 | Eine Schule je Installation | ja, wie Betriebsart «eigener Host je Instanz» | EMPFOHLEN | In Arbeit |
+| E1 | Eigene App im Store oder PWA | PWA | BESCHLOSSEN 24.12.2026 | Im Test |
+| E2 | Unterschrift | Finger oder EduKSX-Sign | BESCHLOSSEN 24.12.2026 | Im Test |
+| E3 | Name im Docker | `eduksx-portal` | BESCHLOSSEN 24.12.2026 | Im Test |
+| E4 | Datenbank | nur PostgreSQL 18 | BESCHLOSSEN (ST6, ST7) | Im Test |
+| E5 | Push mit oder ohne Inhalt | ohne | EMPFOHLEN | Im Test |
+| E6 | Erfassung durch Lehrpersonen im Portal | ja, abschaltbar, bis ein Fachmodul führt | EMPFOHLEN | Im Test |
+| E7 | Durchschnitt und Klassenvergleich | nein | EMPFOHLEN | Im Test |
+| E8 | Administration sieht Inhalte | nein | EMPFOHLEN | Im Test |
+| E9 | Eine Schule je Installation | ja, wie Betriebsart «eigener Host je Instanz» | EMPFOHLEN | Im Test |
 
 ## 11. Issues
 
@@ -226,3 +226,4 @@ Gesammelt in [FRAGEN.md](FRAGEN.md), je mit der umgesetzten Annahme.
 
 - 2026-12-24: Konzept angelegt nach Recherche in EduKSX-Architektur, Registry, Ident, UI, Core, Sign, Connectors und den
   öffentlichen Beschreibungen der vier Apps.
+- 2026-12-24: 0.2.0 umgesetzt, Datenschutzprüfung P1 mit 9 Auflagen, behoben und im Test ([Register](DATENSCHUTZ-AUFLAGEN.md)).
