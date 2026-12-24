@@ -1,0 +1,554 @@
+/* EduKSX-Portal: Gestaltung auf den Tokens von @eduksx/ui. Zuerst Handy, ab 64rem mit Seitenleiste. */
+@layer components {
+    h1 {
+        font-size: var(--typo-h1-size);
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+    }
+    h2 {
+        font-size: var(--typo-h3-size);
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    h3 {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    :focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 2px;
+    }
+    main:focus {
+        outline: none;
+    }
+    main a:not([class]),
+    .textlink {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    /* Platz für die Leiste am Handy, damit sie den Fuss nicht verdeckt (Breite wie «desk» in @eduksx/ui) */
+    .mit-leiste:has([data-slot='dock']) {
+        padding-bottom: calc(3.6rem + env(safe-area-inset-bottom));
+    }
+    @variant desk {
+        .mit-leiste:has([data-slot='dock']) {
+            padding-bottom: 0;
+        }
+    }
+    .sprunglink {
+        position: absolute;
+        z-index: 50;
+        top: -4rem;
+        left: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius);
+        background: var(--foreground);
+        color: var(--background);
+    }
+    .sprunglink:focus {
+        top: 0.5rem;
+    }
+    .hinweis-band {
+        padding: 0.4rem 1rem;
+        background: var(--warning-soft);
+        color: var(--foreground);
+        font-size: 0.875rem;
+        text-align: center;
+    }
+
+    /* Seiten */
+    .seitenkopf {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+    .schmal {
+        width: 100%;
+        max-width: 27rem;
+        margin-inline: auto;
+    }
+    body > .schmal {
+        padding: 2.5rem 1rem;
+    }
+    .kachel {
+        display: block;
+        margin: 0;
+        color: inherit;
+    }
+    .kachel:hover {
+        border-color: var(--input);
+    }
+    .kachel .titel {
+        font-weight: 600;
+    }
+    .kachel .zahl {
+        font-size: 1.75rem;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+    }
+    .aktionen {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .muted {
+        color: var(--muted-foreground);
+    }
+    .small {
+        font-size: 0.875rem;
+    }
+    .nowrap {
+        white-space: nowrap;
+    }
+    .fakten {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.4rem 1.25rem;
+    }
+    .fakten dt {
+        color: var(--muted-foreground);
+    }
+    .fakten dd {
+        overflow-wrap: anywhere;
+    }
+    .lesetext {
+        max-width: 44rem;
+    }
+    .lesetext h2 {
+        margin: 1.75rem 0 0.5rem;
+    }
+    .lesetext h3 {
+        margin: 1.25rem 0 0.35rem;
+    }
+    .lesetext p,
+    .lesetext ul,
+    .lesetext ol {
+        margin-bottom: 0.75rem;
+    }
+    .lesetext ul {
+        padding-left: 1.25rem;
+        list-style: disc;
+    }
+    .lesetext ol {
+        padding-left: 1.25rem;
+        list-style: decimal;
+    }
+    .lesetext :is([data-slot='card'], [data-slot='alert']) h2,
+    .lesetext h2:first-child {
+        margin-top: 0;
+    }
+    .lesetext
+        :is(
+            .seitenkopf,
+            .eintrag,
+            [data-slot='page-header'],
+            [data-slot='alert']
+        )
+        :is(h1, p) {
+        margin-bottom: 0;
+    }
+    .lesetext > h1 {
+        margin-bottom: 1rem;
+    }
+    .lesetext table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    /* Formulare */
+    .formular {
+        display: grid;
+        gap: 1rem;
+    }
+    .zeile {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    }
+    .feld {
+        min-width: 0;
+    }
+    .zeile {
+        align-items: end;
+    }
+    :not(.formular, [data-slot='card']) > [data-slot='alert'] {
+        margin-bottom: 1rem;
+    }
+    @media (pointer: coarse) {
+        .wahl label,
+        .haken label {
+            padding-block: 0.5rem;
+        }
+        .wahl input {
+            margin-top: 0.65rem;
+        }
+    }
+    .fehlertext {
+        color: var(--destructive-foreground);
+        font-size: 0.9rem;
+    }
+    .haken {
+        min-height: 2.5rem;
+        align-items: center;
+    }
+
+    /* Tabellen */
+    .tabelle-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) + 0.25rem);
+        background: var(--card);
+    }
+    .tabelle-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.925rem;
+    }
+    :is(.tabelle-wrap, .lesetext) :is(th, td) {
+        padding: 0.6rem 0.8rem;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+    }
+    .tabelle-wrap tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+    .tabelle-wrap thead th {
+        color: var(--muted-foreground);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .zahlrechts {
+        text-align: right !important;
+        font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 40rem) {
+        /* Zeilen werden zu Blöcken, die Spaltentitel stehen am Feld */
+        .stapelt :is(table, tbody, tr, th, td) {
+            display: block;
+        }
+        .stapelt thead {
+            display: none;
+        }
+        .stapelt tr {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .stapelt :is(th, td) {
+            padding: 0.25rem 0.9rem;
+            border: 0;
+        }
+        .stapelt.paarweise tr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        .stapelt.paarweise :is(th, td:last-child) {
+            grid-column: 1 / -1;
+        }
+        .stapelt td[data-titel]::before {
+            display: block;
+            color: var(--muted-foreground);
+            content: attr(data-titel);
+            font-size: 0.8rem;
+        }
+    }
+
+    /* Reiter */
+    .reiter {
+        display: flex;
+        gap: 0.25rem;
+        margin-bottom: 1.25rem;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--border);
+        scrollbar-width: none;
+    }
+    .reiterlink {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem clamp(0.5rem, 2.4vw, 0.85rem);
+        border-bottom: 3px solid transparent;
+        color: var(--muted-foreground);
+        font-weight: 550;
+        white-space: nowrap;
+    }
+    .reiterlink:hover {
+        color: var(--foreground);
+    }
+    .reiterlink:focus-visible {
+        outline-offset: -3px;
+    }
+    .reiterlink:is([aria-current='page'], [aria-current='true']) {
+        border-color: var(--primary);
+        color: var(--foreground);
+    }
+
+    /* Listen: ganze Zeile antippbar */
+    .liste {
+        overflow: hidden;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) + 0.25rem);
+        background: var(--card);
+    }
+    .liste > li + li {
+        border-top: 1px solid var(--border);
+    }
+    .eintrag {
+        display: flex;
+        width: 100%;
+        min-height: 3.5rem;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.7rem 1rem;
+        text-align: left;
+    }
+    :is(a, button).eintrag:hover {
+        background: var(--muted);
+    }
+    :is(a, button).eintrag:focus-visible {
+        outline-offset: -3px;
+    }
+    .eintrag > .text {
+        min-width: 0;
+        flex: 1;
+    }
+    .eintrag.flex-wrap > .text {
+        flex: 1 1 12rem;
+    }
+    .eintrag .titel {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+    .eintrag.neu .titel::before {
+        display: inline-block;
+        width: 0.55rem;
+        height: 0.55rem;
+        margin-right: 0.45rem;
+        border-radius: 50%;
+        background: var(--info);
+        content: '';
+    }
+    .eintrag > svg {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex: none;
+        color: var(--muted-foreground);
+    }
+
+    /* Kind: eine Farbe je Kind, dazu immer Name und Anfangsbuchstabe */
+    .kindfarbe-0 {
+        --kind: var(--value-sky-soft);
+        --kind-rand: var(--value-sky-border);
+        --kind-text: var(--value-sky-foreground);
+    }
+    .kindfarbe-1 {
+        --kind: var(--value-violet-soft);
+        --kind-rand: var(--value-violet-border);
+        --kind-text: var(--value-violet-foreground);
+    }
+    .kindfarbe-2 {
+        --kind: var(--value-emerald-soft);
+        --kind-rand: var(--value-emerald-border);
+        --kind-text: var(--value-emerald-foreground);
+    }
+    .kindfarbe-3 {
+        --kind: var(--value-rose-soft);
+        --kind-rand: var(--value-rose-border);
+        --kind-text: var(--value-rose-foreground);
+    }
+    .kindfarbe-4 {
+        --kind: var(--value-amber-soft);
+        --kind-rand: var(--value-amber-border);
+        --kind-text: var(--value-amber-foreground);
+    }
+    .kindmarke {
+        display: grid;
+        width: 2.75rem;
+        height: 2.75rem;
+        flex: none;
+        place-items: center;
+        border: 1px solid var(--kind-rand);
+        border-radius: 50%;
+        background: var(--kind);
+        color: var(--kind-text);
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+    .kindkarte {
+        margin-bottom: 1rem;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) + 0.25rem);
+        background: var(--card);
+        padding: 0;
+        overflow: hidden;
+    }
+    .kindkarte > header {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.9rem 1.1rem;
+        border-bottom: 1px solid var(--kind-rand);
+        background: var(--kind);
+        color: var(--kind-text);
+    }
+    .kindkarte .kindmarke {
+        background: var(--card);
+    }
+    .bereiche {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1px solid var(--border);
+    }
+    main .bereiche a {
+        color: inherit;
+        text-decoration: none;
+        position: relative;
+        display: grid;
+        min-height: 4rem;
+        place-content: center;
+        justify-items: center;
+        gap: 0.2rem;
+        padding: 0.5rem 0.25rem;
+        font-size: 0.8rem;
+        font-weight: 550;
+    }
+    main .bereiche a + a {
+        border-left: 1px solid var(--border);
+    }
+    main .bereiche a:hover {
+        background: var(--muted);
+    }
+    main .bereiche a:focus-visible {
+        outline-offset: -3px;
+    }
+    .bereiche svg {
+        width: 1.35rem;
+        height: 1.35rem;
+        color: var(--muted-foreground);
+    }
+    .bereiche [data-slot='count-badge'] {
+        position: absolute;
+        top: 0.35rem;
+        left: calc(50% + 0.45rem);
+    }
+
+    /* Note */
+    .note {
+        display: grid;
+        min-width: 3.25rem;
+        height: 3.25rem;
+        flex: none;
+        place-items: center;
+        padding-inline: 0.4rem;
+        border-radius: var(--radius);
+        background: var(--muted);
+        font-size: 1.3rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Unterhaltung */
+    .verlauf {
+        display: grid;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    .blase {
+        max-width: min(34rem, 88%);
+        padding: 0.7rem 0.95rem;
+        border: 1px solid var(--border);
+        border-radius: 1rem 1rem 1rem 0.25rem;
+        background: var(--card);
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+    .blase.eigene {
+        justify-self: end;
+        border-color: transparent;
+        border-radius: 1rem 1rem 0.25rem;
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    /* Unterschrift: Tinte auf Papier, auch im dunklen Schema */
+    .unterschriftfeld {
+        position: relative;
+        border: 1px solid var(--input);
+        border-radius: var(--radius);
+        background: #ffffff;
+    }
+    .unterschriftfeld::after {
+        position: absolute;
+        right: 1.25rem;
+        bottom: 2.25rem;
+        left: 1.25rem;
+        border-bottom: 1px dashed #8a94a6;
+        content: '';
+        pointer-events: none;
+    }
+    .unterschriftfeld canvas {
+        display: block;
+        width: 100%;
+        height: 12rem;
+        cursor: crosshair;
+        touch-action: none;
+    }
+    .unterschriftbild {
+        max-width: 20rem;
+        max-height: 8rem;
+        padding: 0.5rem;
+        border-bottom: 1px solid var(--input);
+        background: #ffffff;
+    }
+    .pdfrahmen {
+        width: 100%;
+        height: min(70vh, 48rem);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: #ffffff;
+    }
+
+    @media print {
+        [data-slot='dock'],
+        [data-slot^='sidebar'],
+        .aktionen,
+        .hinweis-band,
+        header:has([data-slot]),
+        footer {
+            display: none !important;
+        }
+    }
+}
+
+@layer components {
+    .formzeile {
+        display: grid;
+        align-items: end;
+        gap: 0.75rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    }
+}
+
+@layer components {
+    .mehrfachwahl {
+        display: grid;
+        max-height: 16rem;
+        margin-top: 0.25rem;
+        padding: 0.25rem 0.75rem;
+        overflow-y: auto;
+        border: 1px solid var(--input);
+        border-radius: var(--radius);
+        column-gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    }
+}

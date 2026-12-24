@@ -18,6 +18,613 @@
       "use": "Dieses Projekt",
       "license": "AGPL-3.0-or-later",
       "url": "https://github.com/MarkusKeller8200/EduKSX-Portal"
+    },
+    {
+      "id": "npm:@eduksx/ui",
+      "group": "laufzeit",
+      "name": "@eduksx/ui",
+      "use": "Kopf- und Fusszeile, Farben, Bausteine der EduKSX-Oberfläche",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
+      "check": {
+        "type": "npm",
+        "package": "@eduksx/ui"
+      }
+    },
+    {
+      "id": "npm:@fontsource-variable/inter",
+      "group": "laufzeit",
+      "name": "@fontsource-variable/inter",
+      "use": "Schrift Inter, vom eigenen Server",
+      "license": "OFL-1.1",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@fontsource-variable/inter",
+      "check": {
+        "type": "npm",
+        "package": "@fontsource-variable/inter"
+      }
+    },
+    {
+      "id": "npm:@inertiajs/react",
+      "group": "laufzeit",
+      "name": "@inertiajs/react",
+      "use": "Verbindung von Laravel und React",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@inertiajs/react",
+      "check": {
+        "type": "npm",
+        "package": "@inertiajs/react"
+      }
+    },
+    {
+      "id": "npm:@inertiajs/vite",
+      "group": "entwicklung",
+      "name": "@inertiajs/vite",
+      "use": "Inertia im Bau",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@inertiajs/vite",
+      "check": {
+        "type": "npm",
+        "package": "@inertiajs/vite"
+      }
+    },
+    {
+      "id": "npm:@scalar/api-reference",
+      "group": "laufzeit",
+      "name": "@scalar/api-reference",
+      "use": "Ansicht der Schnittstelle unter /api/docs",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@scalar/api-reference",
+      "check": {
+        "type": "npm",
+        "package": "@scalar/api-reference"
+      }
+    },
+    {
+      "id": "npm:@tailwindcss/vite",
+      "group": "entwicklung",
+      "name": "@tailwindcss/vite",
+      "use": "Bau der Stile",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@tailwindcss/vite",
+      "check": {
+        "type": "npm",
+        "package": "@tailwindcss/vite"
+      }
+    },
+    {
+      "id": "npm:@types/qrcode",
+      "group": "entwicklung",
+      "name": "@types/qrcode",
+      "use": "Typen",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@types/qrcode",
+      "check": {
+        "type": "npm",
+        "package": "@types/qrcode"
+      }
+    },
+    {
+      "id": "npm:@types/react",
+      "group": "entwicklung",
+      "name": "@types/react",
+      "use": "Typen",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@types/react",
+      "check": {
+        "type": "npm",
+        "package": "@types/react"
+      }
+    },
+    {
+      "id": "npm:@types/react-dom",
+      "group": "entwicklung",
+      "name": "@types/react-dom",
+      "use": "Typen",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@types/react-dom",
+      "check": {
+        "type": "npm",
+        "package": "@types/react-dom"
+      }
+    },
+    {
+      "id": "npm:@vitejs/plugin-react",
+      "group": "entwicklung",
+      "name": "@vitejs/plugin-react",
+      "use": "React im Bau",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@vitejs/plugin-react",
+      "check": {
+        "type": "npm",
+        "package": "@vitejs/plugin-react"
+      }
+    },
+    {
+      "id": "npm:clsx",
+      "group": "laufzeit",
+      "name": "clsx",
+      "use": "Klassen zusammensetzen",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/clsx",
+      "check": {
+        "type": "npm",
+        "package": "clsx"
+      }
+    },
+    {
+      "id": "npm:laravel-vite-plugin",
+      "group": "entwicklung",
+      "name": "laravel-vite-plugin",
+      "use": "Vite in Laravel",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/laravel-vite-plugin",
+      "check": {
+        "type": "npm",
+        "package": "laravel-vite-plugin"
+      }
+    },
+    {
+      "id": "npm:qrcode",
+      "group": "laufzeit",
+      "name": "qrcode",
+      "use": "QR-Code beim Einrichten des zweiten Faktors",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/qrcode",
+      "check": {
+        "type": "npm",
+        "package": "qrcode"
+      }
+    },
+    {
+      "id": "npm:react",
+      "group": "laufzeit",
+      "name": "react",
+      "use": "Oberfläche",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/react",
+      "check": {
+        "type": "npm",
+        "package": "react"
+      }
+    },
+    {
+      "id": "npm:react-dom",
+      "group": "laufzeit",
+      "name": "react-dom",
+      "use": "Oberfläche",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/react-dom",
+      "check": {
+        "type": "npm",
+        "package": "react-dom"
+      }
+    },
+    {
+      "id": "npm:tailwind-merge",
+      "group": "laufzeit",
+      "name": "tailwind-merge",
+      "use": "Klassen zusammensetzen",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/tailwind-merge",
+      "check": {
+        "type": "npm",
+        "package": "tailwind-merge"
+      }
+    },
+    {
+      "id": "npm:tailwindcss",
+      "group": "entwicklung",
+      "name": "tailwindcss",
+      "use": "Stile",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/tailwindcss",
+      "check": {
+        "type": "npm",
+        "package": "tailwindcss"
+      }
+    },
+    {
+      "id": "npm:typescript",
+      "group": "entwicklung",
+      "name": "typescript",
+      "use": "Typprüfung",
+      "license": "Apache-2.0",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/typescript",
+      "check": {
+        "type": "npm",
+        "package": "typescript"
+      }
+    },
+    {
+      "id": "npm:vite",
+      "group": "entwicklung",
+      "name": "vite",
+      "use": "Bau der Oberfläche",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/vite",
+      "check": {
+        "type": "npm",
+        "package": "vite"
+      }
+    },
+    {
+      "id": "npm:@rolldown/plugin-babel",
+      "group": "entwicklung",
+      "name": "@rolldown/plugin-babel",
+      "use": "React Compiler im Bau",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@rolldown/plugin-babel",
+      "check": {
+        "type": "npm",
+        "package": "@rolldown/plugin-babel"
+      }
+    },
+    {
+      "id": "npm:@types/node",
+      "group": "entwicklung",
+      "name": "@types/node",
+      "use": "Typen",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@types/node",
+      "check": {
+        "type": "npm",
+        "package": "@types/node"
+      }
+    },
+    {
+      "id": "npm:babel-plugin-react-compiler",
+      "group": "entwicklung",
+      "name": "babel-plugin-react-compiler",
+      "use": "React Compiler",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/babel-plugin-react-compiler",
+      "check": {
+        "type": "npm",
+        "package": "babel-plugin-react-compiler"
+      }
+    },
+    {
+      "id": "npm:concurrently",
+      "group": "entwicklung",
+      "name": "concurrently",
+      "use": "Entwicklungsserver",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/concurrently",
+      "check": {
+        "type": "npm",
+        "package": "concurrently"
+      }
+    },
+    {
+      "id": "npm:vite-plus",
+      "group": "entwicklung",
+      "name": "vite-plus",
+      "use": "Formatierung und Prüfung der Oberfläche",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/vite-plus",
+      "check": {
+        "type": "npm",
+        "package": "vite-plus"
+      }
+    },
+    {
+      "id": "npm:@rollup/rollup-linux-x64-gnu",
+      "group": "entwicklung",
+      "name": "@rollup/rollup-linux-x64-gnu",
+      "use": "Bau der Oberfläche auf dieser Plattform (freiwillig)",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@rollup/rollup-linux-x64-gnu",
+      "check": {
+        "type": "npm",
+        "package": "@rollup/rollup-linux-x64-gnu"
+      }
+    },
+    {
+      "id": "npm:@rollup/rollup-win32-x64-msvc",
+      "group": "entwicklung",
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "use": "Bau der Oberfläche auf dieser Plattform (freiwillig)",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@rollup/rollup-win32-x64-msvc",
+      "check": {
+        "type": "npm",
+        "package": "@rollup/rollup-win32-x64-msvc"
+      }
+    },
+    {
+      "id": "npm:@tailwindcss/oxide-linux-x64-gnu",
+      "group": "entwicklung",
+      "name": "@tailwindcss/oxide-linux-x64-gnu",
+      "use": "Bau der Oberfläche auf dieser Plattform (freiwillig)",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@tailwindcss/oxide-linux-x64-gnu",
+      "check": {
+        "type": "npm",
+        "package": "@tailwindcss/oxide-linux-x64-gnu"
+      }
+    },
+    {
+      "id": "npm:@tailwindcss/oxide-win32-x64-msvc",
+      "group": "entwicklung",
+      "name": "@tailwindcss/oxide-win32-x64-msvc",
+      "use": "Bau der Oberfläche auf dieser Plattform (freiwillig)",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@tailwindcss/oxide-win32-x64-msvc",
+      "check": {
+        "type": "npm",
+        "package": "@tailwindcss/oxide-win32-x64-msvc"
+      }
+    },
+    {
+      "id": "npm:lightningcss-linux-x64-gnu",
+      "group": "entwicklung",
+      "name": "lightningcss-linux-x64-gnu",
+      "use": "Bau der Oberfläche auf dieser Plattform (freiwillig)",
+      "license": "MPL-2.0",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/lightningcss-linux-x64-gnu",
+      "check": {
+        "type": "npm",
+        "package": "lightningcss-linux-x64-gnu"
+      }
+    },
+    {
+      "id": "npm:lightningcss-win32-x64-msvc",
+      "group": "entwicklung",
+      "name": "lightningcss-win32-x64-msvc",
+      "use": "Bau der Oberfläche auf dieser Plattform (freiwillig)",
+      "license": "MPL-2.0",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/lightningcss-win32-x64-msvc",
+      "check": {
+        "type": "npm",
+        "package": "lightningcss-win32-x64-msvc"
+      }
+    },
+    {
+      "id": "packagist:eduksx/core",
+      "group": "laufzeit",
+      "name": "eduksx/core",
+      "use": "Anmeldung, Dienstkonten, Protokolle, Einstellungen",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-Core",
+      "check": {
+        "type": "packagist",
+        "package": "eduksx/core"
+      }
+    },
+    {
+      "id": "packagist:inertiajs/inertia-laravel",
+      "group": "laufzeit",
+      "name": "inertiajs/inertia-laravel",
+      "use": "Verbindung von Laravel und React",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/inertiajs/inertia-laravel",
+      "check": {
+        "type": "packagist",
+        "package": "inertiajs/inertia-laravel"
+      }
+    },
+    {
+      "id": "packagist:laravel/framework",
+      "group": "laufzeit",
+      "name": "laravel/framework",
+      "use": "Grundlage der Anwendung",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/laravel/framework",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/framework"
+      }
+    },
+    {
+      "id": "packagist:laravel/tinker",
+      "group": "laufzeit",
+      "name": "laravel/tinker",
+      "use": "Konsole für den Betrieb",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/laravel/tinker",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/tinker"
+      }
+    },
+    {
+      "id": "packagist:web-auth/webauthn-lib",
+      "group": "laufzeit",
+      "name": "web-auth/webauthn-lib",
+      "use": "Passkeys",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/web-auth/webauthn-lib",
+      "check": {
+        "type": "packagist",
+        "package": "web-auth/webauthn-lib"
+      }
+    },
+    {
+      "id": "packagist:fakerphp/faker",
+      "group": "entwicklung",
+      "name": "fakerphp/faker",
+      "use": "Erfundene Testdaten",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/FakerPHP/Faker",
+      "check": {
+        "type": "packagist",
+        "package": "fakerphp/faker"
+      }
+    },
+    {
+      "id": "packagist:larastan/larastan",
+      "group": "entwicklung",
+      "name": "larastan/larastan",
+      "use": "Statische Analyse",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/larastan/larastan",
+      "check": {
+        "type": "packagist",
+        "package": "larastan/larastan"
+      }
+    },
+    {
+      "id": "packagist:laravel/pail",
+      "group": "entwicklung",
+      "name": "laravel/pail",
+      "use": "Protokoll beim Entwickeln",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/laravel/pail",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/pail"
+      }
+    },
+    {
+      "id": "packagist:laravel/pao",
+      "group": "entwicklung",
+      "name": "laravel/pao",
+      "use": "Ausgabe der Werkzeuge für KI-Agenten",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/laravel/pao",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/pao"
+      }
+    },
+    {
+      "id": "packagist:laravel/pint",
+      "group": "entwicklung",
+      "name": "laravel/pint",
+      "use": "Formatierung PHP",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/laravel/pint",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/pint"
+      }
+    },
+    {
+      "id": "packagist:mockery/mockery",
+      "group": "entwicklung",
+      "name": "mockery/mockery",
+      "use": "Tests",
+      "license": "BSD-3-Clause",
+      "vermarkten": "",
+      "url": "https://github.com/mockery/mockery",
+      "check": {
+        "type": "packagist",
+        "package": "mockery/mockery"
+      }
+    },
+    {
+      "id": "packagist:nunomaduro/collision",
+      "group": "entwicklung",
+      "name": "nunomaduro/collision",
+      "use": "Fehleranzeige beim Entwickeln",
+      "license": "MIT",
+      "vermarkten": "",
+      "url": "https://github.com/nunomaduro/collision",
+      "check": {
+        "type": "packagist",
+        "package": "nunomaduro/collision"
+      }
+    },
+    {
+      "id": "packagist:phpunit/phpunit",
+      "group": "entwicklung",
+      "name": "phpunit/phpunit",
+      "use": "Tests",
+      "license": "BSD-3-Clause",
+      "vermarkten": "",
+      "url": "https://github.com/sebastianbergmann/phpunit",
+      "check": {
+        "type": "packagist",
+        "package": "phpunit/phpunit"
+      }
+    },
+    {
+      "id": "postgresql",
+      "group": "laufzeit",
+      "name": "PostgreSQL 18",
+      "use": "Datenbank (Image postgres:18)",
+      "license": "PostgreSQL",
+      "url": "https://www.postgresql.org"
+    },
+    {
+      "id": "php-apache",
+      "group": "laufzeit",
+      "name": "PHP 8.5 mit Apache",
+      "use": "Basis-Image der Laufzeit (php:8.5-apache)",
+      "license": "PHP-3.01, Apache-2.0",
+      "url": "https://hub.docker.com/_/php"
+    },
+    {
+      "id": "push-apple",
+      "group": "dienst",
+      "name": "Apple Push (web.push.apple.com)",
+      "use": "Weckruf für Meldungen, ohne Inhalt; nur mit Zustimmung der Person, für die Schule abschaltbar",
+      "license": "Dienst des Browser-Herstellers",
+      "url": "https://developer.apple.com/documentation/usernotifications"
+    },
+    {
+      "id": "push-google",
+      "group": "dienst",
+      "name": "Firebase Cloud Messaging (fcm.googleapis.com)",
+      "use": "Weckruf für Meldungen, ohne Inhalt; nur mit Zustimmung der Person, für die Schule abschaltbar",
+      "license": "Dienst des Browser-Herstellers",
+      "url": "https://firebase.google.com/docs/cloud-messaging"
+    },
+    {
+      "id": "push-mozilla",
+      "group": "dienst",
+      "name": "Mozilla Autopush",
+      "use": "Weckruf für Meldungen, ohne Inhalt; nur mit Zustimmung der Person, für die Schule abschaltbar",
+      "license": "Dienst des Browser-Herstellers",
+      "url": "https://mozilla-push-service.readthedocs.io"
+    },
+    {
+      "id": "push-microsoft",
+      "group": "dienst",
+      "name": "Windows Push Notification Services",
+      "use": "Weckruf für Meldungen, ohne Inhalt; nur mit Zustimmung der Person, für die Schule abschaltbar",
+      "license": "Dienst des Browser-Herstellers",
+      "url": "https://learn.microsoft.com/windows/apps/design/shell/tiles-and-notifications/windows-push-notification-services--wns--overview"
     }
   ]
 }
