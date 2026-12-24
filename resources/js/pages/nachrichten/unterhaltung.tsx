@@ -1,3 +1,4 @@
+import { Alert, Button } from '@eduksx/ui';
 import { Head, Link, useForm, usePoll } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 import { Kopf } from '@/components/bausteine';
@@ -91,22 +92,22 @@ export default function Unterhaltung({
                         rows={3}
                         maxLength={5000}
                     />
-                    <button
+                    <Button
                         type="submit"
-                        className="btn primaer"
+                        size="lg"
                         disabled={
                             form.processing || form.data.body.trim() === ''
                         }
                     >
                         Senden
-                    </button>
+                    </Button>
                 </form>
             ) : (
-                <p className="meldung">
+                <Alert>
                     {kopf.art === 'direct'
                         ? 'Diese Person liest hier nicht mehr mit. Bitte beginnen Sie eine neue Nachricht.'
                         : 'Auf diese Mitteilung kann nicht geantwortet werden.'}
-                </p>
+                </Alert>
             )}
             <div ref={ende} />
         </div>

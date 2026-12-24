@@ -59,7 +59,7 @@ final class Datenkatalog
                     'notify_push' => 'Push gewünscht', 'notify_mail' => 'E-Mail gewünscht', 'quiet_from' => 'Ruhezeit ab', 'quiet_until' => 'Ruhezeit bis', 'created_at' => 'Erstellt am', 'updated_at' => 'Geändert am',
                 ],
                 'personal' => ['name' => 'Name', 'email' => 'E-Mail', 'last_login_at' => 'Letzte Anmeldung'],
-                'secret' => ['password' => 'Passwort (Hash)', 'two_factor_secret' => 'Schlüssel des zweiten Faktors', 'two_factor_recovery_codes' => 'Wiederherstellungscodes (Hash)', 'remember_token' => 'Merker der Anmeldung'],
+                'secret' => ['password' => 'Passwort (Hash)', 'one_time_password_until' => 'Einmalpasswort gültig bis', 'two_factor_secret' => 'Schlüssel des zweiten Faktors', 'two_factor_recovery_codes' => 'Wiederherstellungscodes (Hash)', 'remember_token' => 'Merker der Anmeldung'],
             ]],
             'invitation_tokens' => ['art' => TableKind::Helper, 'text' => ['Einladung', 'Portal', 'Link zum Setzen des Passworts, 3 Tage gültig'], 'spalten' => [
                 'internal' => ['created_at' => 'Erstellt am'], 'personal' => ['email' => 'E-Mail'], 'secret' => ['token' => 'Einmalschlüssel (Hash)'],

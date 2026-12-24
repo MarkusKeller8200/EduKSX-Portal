@@ -1,3 +1,4 @@
+import { Button, Input } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
 
@@ -25,9 +26,8 @@ export default function Code({ konto }: { konto: string }) {
                     hinweis="Aus der Authenticator-App oder ein Wiederherstellungscode"
                 >
                     {(m) => (
-                        <input
+                        <Input
                             {...m}
-                            type="text"
                             autoComplete="one-time-code"
                             required
                             autoFocus
@@ -38,13 +38,9 @@ export default function Code({ konto }: { konto: string }) {
                         />
                     )}
                 </Feld>
-                <button
-                    type="submit"
-                    className="btn primaer"
-                    disabled={form.processing}
-                >
+                <Button type="submit" size="lg" disabled={form.processing}>
                     Weiter
-                </button>
+                </Button>
                 <Link href="/anmelden">Mit einem anderen Konto anmelden</Link>
             </form>
         </div>

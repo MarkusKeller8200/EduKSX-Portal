@@ -1,3 +1,4 @@
+import { Button } from '@eduksx/ui';
 import { router, usePage } from '@inertiajs/react';
 import { Badge } from '@/components/bausteine';
 
@@ -26,15 +27,14 @@ export default function Gesehen({
     return gesehen ? (
         <Badge cls="erfolg" sym="✓" text="gesehen" />
     ) : (
-        <button
-            type="button"
-            className="btn klein"
+        <Button
+            variant="outline"
             aria-label={`${titel} als gesehen bestätigen`}
             onClick={() =>
                 router.post(`${adresse}/gesehen`, {}, { preserveScroll: true })
             }
         >
             Als gesehen bestätigen
-        </button>
+        </Button>
     );
 }

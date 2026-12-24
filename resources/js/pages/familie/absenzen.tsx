@@ -1,6 +1,7 @@
+import { Button, Card, Input, NativeSelect, Textarea } from '@eduksx/ui';
 import { router, useForm } from '@inertiajs/react';
 import { Leer, Stand } from '@/components/bausteine';
-import { Feld } from '@/components/formular';
+import { Feld, Wahl } from '@/components/formular';
 import Kindseite from '@/components/kindseite';
 import { zeitpunkt, zeitraum } from '@/lib/anzeige';
 import type { Absenz, Kind } from '@/types/global';
@@ -77,9 +78,8 @@ export default function Absenzen({
                             </div>
                             <Stand status={a.status} text={a.statusText} />
                             {darfMelden && a.status === 'reported' ? (
-                                <button
-                                    type="button"
-                                    className="btn klein"
+                                <Button
+                                    variant="outline"
                                     aria-label={`${a.artText}, ${zeitraum(a.von, a.bis)} zurückziehen`}
                                     onClick={() =>
                                         router.delete(
@@ -89,7 +89,7 @@ export default function Absenzen({
                                     }
                                 >
                                     Zurückziehen
-                                </button>
+                                </Button>
                             ) : null}
                         </li>
                     ))}
@@ -125,7 +125,7 @@ function Melden({
     const joker = form.data.kind === 'free_day';
     const rest = Math.max(0, jokertage.erlaubt - jokertage.bezogen);
     return (
-        <section className="karte" id="melden">
+        <Card className="mb-4 px-5" id="melden">
             <h2>Absenz melden</h2>
             <form
                 className="formular"
@@ -138,50 +138,35 @@ function Melden({
                     });
                 }}
             >
-                <fieldset>
-                    <legend className="mb-1 font-medium">Grund</legend>
-                    <div className="wahlgruppe">
-                        {Object.entries(arten).map(([wert, text]) => (
-                            <label key={wert} className="wahl">
-                                <input
-                                    type="radio"
-                                    name="kind"
-                                    value={wert}
-                                    checked={form.data.kind === wert}
-                                    onChange={() =>
-                                        form.setData({
-                                            ...form.data,
-                                            kind: wert,
-                                            ends_on:
-                                                wert === 'free_day'
-                                                    ? form.data.starts_on
-                                                    : form.data.ends_on,
-                                        })
-                                    }
-                                />
-                                {text}
-                            </label>
-                        ))}
-                    </div>
-                    <p className="small muted mt-2" aria-live="polite">
-                        {HINWEIS[form.data.kind]}
-                        {joker
-                            ? ` Im Schuljahr ${jokertage.schuljahr} noch ${rest} von ${jokertage.erlaubt}.`
-                            : ''}
-                    </p>
-                    {form.errors.kind ? (
-                        <p className="fehlertext" role="alert">
-                            {form.errors.kind}
-                        </p>
-                    ) : null}
-                </fieldset>
+                <Wahl
+                    name="Grund"
+                    wert={form.data.kind}
+                    aendern={(kind_) =>
+                        form.setData({
+                            ...form.data,
+                            kind: kind_,
+                            ends_on:
+                                kind_ === 'free_day'
+                                    ? form.data.starts_on
+                                    : form.data.ends_on,
+                        })
+                    }
+                    optionen={Object.entries(arten)}
+                    fehler={form.errors.kind}
+                />
+                <p className="small muted" aria-live="polite">
+                    {HINWEIS[form.data.kind]}
+                    {joker
+                        ? ` Im Schuljahr ${jokertage.schuljahr} noch ${rest} von ${jokertage.erlaubt}.`
+                        : ''}
+                </p>
                 <div className="zeile">
                     <Feld
                         name={joker ? 'Tag' : 'Von'}
                         fehler={form.errors.starts_on}
                     >
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
                                 type="date"
                                 required
@@ -203,7 +188,7 @@ function Melden({
                     {joker ? null : (
                         <Feld name="Bis" fehler={form.errors.ends_on}>
                             {(m) => (
-                                <input
+                                <Input
                                     {...m}
                                     type="date"
                                     required
@@ -219,7 +204,7 @@ function Melden({
                     {einTag ? (
                         <Feld name="Umfang" fehler={form.errors.day_part}>
                             {(m) => (
-                                <select
+                                <NativeSelect
                                     {...m}
                                     value={form.data.day_part}
                                     onChange={(e) =>
@@ -233,7 +218,7 @@ function Melden({
                                             </option>
                                         ),
                                     )}
-                                </select>
+                                </NativeSelect>
                             )}
                         </Feld>
                     ) : null}
@@ -249,7 +234,7 @@ function Melden({
                         hinweis="Nur für die Lehrpersonen Ihres Kindes. Eine Diagnose braucht es nicht."
                     >
                         {(m) => (
-                            <textarea
+                            <Textarea
                                 {...m}
                                 rows={3}
                                 maxLength={1000}
@@ -261,16 +246,16 @@ function Melden({
                         )}
                     </Feld>
                 )}
-                <button
+                <Button
                     type="submit"
-                    className="btn primaer"
+                    size="lg"
                     disabled={form.processing || (joker && rest === 0)}
                 >
                     {form.data.kind === 'leave_request'
                         ? 'Gesuch einreichen'
                         : 'Melden'}
-                </button>
+                </Button>
             </form>
-        </section>
+        </Card>
     );
 }

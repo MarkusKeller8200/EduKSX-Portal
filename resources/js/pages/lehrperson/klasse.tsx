@@ -1,3 +1,4 @@
+import { buttonClasses } from '@eduksx/ui';
 import { Head, Link } from '@inertiajs/react';
 import { Badge, Kindmarke, Kopf, Leer } from '@/components/bausteine';
 import { anzahl } from '@/lib/anzeige';
@@ -18,7 +19,10 @@ export default function Klasse({
                 unter={anzahl(lernende.length, 'lernende Person', 'Lernende')}
                 aktionen={
                     <Link
-                        className="btn"
+                        className={buttonClasses({
+                            variant: 'outline',
+                            size: 'lg',
+                        })}
                         href={`/lehrperson/resultate/erfassen?klasse=${klasse.id}`}
                     >
                         Resultate erfassen
@@ -63,7 +67,9 @@ export default function Klasse({
                                 ).map(([adresse, titel]) => (
                                     <Link
                                         key={titel}
-                                        className="btn klein"
+                                        className={buttonClasses({
+                                            variant: 'outline',
+                                        })}
                                         href={adresse}
                                         aria-label={`${titel}: ${k.name}`}
                                     >

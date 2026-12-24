@@ -1,3 +1,4 @@
+import { Button, buttonClasses } from '@eduksx/ui';
 import { Head, Link, router } from '@inertiajs/react';
 import { Kopf, Leer } from '@/components/bausteine';
 import { zeitpunkt } from '@/lib/anzeige';
@@ -21,17 +22,23 @@ export default function Mitteilungen({
                 aktionen={
                     <>
                         {mitteilungen.some((m) => !m.gelesen) ? (
-                            <button
-                                type="button"
-                                className="btn"
+                            <Button
+                                variant="outline"
+                                size="lg"
                                 onClick={() =>
                                     router.post('/mitteilungen/gelesen')
                                 }
                             >
                                 Alle als gelesen markieren
-                            </button>
+                            </Button>
                         ) : null}
-                        <Link className="btn" href="/konto/benachrichtigungen">
+                        <Link
+                            className={buttonClasses({
+                                variant: 'outline',
+                                size: 'lg',
+                            })}
+                            href="/konto/benachrichtigungen"
+                        >
                             Einstellen
                         </Link>
                     </>

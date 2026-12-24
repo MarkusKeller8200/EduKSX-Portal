@@ -60,6 +60,6 @@ fi
 
 chown -R www-data:www-data storage bootstrap/cache
 
-# Erstes Konto einmalig anlegen:
+# Das erste Konto legt scripts/portal-aktualisieren.sh an (portal:einmalpasswort). Von Hand:
 #   docker exec -it -u www-data eduksx-portal php artisan portal:konto adresse@schule.example "Vorname Name" --rolle=admin
 exec "$@"

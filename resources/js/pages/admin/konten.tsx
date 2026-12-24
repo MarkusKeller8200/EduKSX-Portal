@@ -1,8 +1,21 @@
+import {
+    Button,
+    Card,
+    Checkbox,
+    Input,
+    NativeSelect,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+    buttonClasses,
+} from '@eduksx/ui';
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { Badge, Kopf } from '@/components/bausteine';
 import { Einmalig, Feld } from '@/components/formular';
-import Tabellenrahmen from '@/components/tabellenrahmen';
+import Tabelle from '@/components/tabelle';
 
 type Konto = {
     id: string;
@@ -32,13 +45,9 @@ export default function Konten({
                 titel="Konten"
                 unter="Lehrpersonen und Administration brauchen einen zweiten Faktor. Welches Kind jemand sieht, steht unter Lernende."
                 aktionen={
-                    <button
-                        type="button"
-                        className="btn primaer"
-                        onClick={() => setOffen('neu')}
-                    >
+                    <Button size="lg" onClick={() => setOffen('neu')}>
                         Konto anlegen
-                    </button>
+                    </Button>
                 }
             />
             {link ? (
@@ -55,67 +64,60 @@ export default function Konten({
                     fertig={() => setOffen(null)}
                 />
             ) : null}
-            <Tabellenrahmen className="stapelt mt-4">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>E-Mail</th>
-                            <th>Rolle</th>
-                            <th>Status</th>
-                            <th>Zuletzt angemeldet</th>
-                            <th>
-                                <span className="sr-only">Aktionen</span>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {konten.map((k) => (
-                            <tr key={k.id}>
-                                <td>{k.name}</td>
-                                <td>{k.email}</td>
-                                <td>{rollen[k.role]}</td>
-                                <td>
-                                    {k.is_active ? (
-                                        <Badge
-                                            cls="erfolg"
-                                            sym="✓"
-                                            text="aktiv"
-                                        />
-                                    ) : (
-                                        <Badge
-                                            cls="neutral"
-                                            sym="○"
-                                            text="gesperrt"
-                                        />
-                                    )}{' '}
-                                    {k.zweiFaktor ||
-                                    ['guardian', 'student'].includes(
-                                        k.role,
-                                    ) ? null : (
-                                        <Badge
-                                            cls="warnung"
-                                            sym="!"
-                                            text="ohne zweiten Faktor"
-                                        />
-                                    )}
-                                </td>
-                                <td>{k.zuletzt ?? 'nie'}</td>
-                                <td>
-                                    <button
-                                        type="button"
-                                        className="btn klein"
-                                        aria-label={`${k.name} bearbeiten`}
-                                        onClick={() => setOffen(k.id)}
-                                    >
-                                        Bearbeiten
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </Tabellenrahmen>
+            <Tabelle className="stapelt mt-4">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>E-Mail</TableHead>
+                        <TableHead>Rolle</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Zuletzt angemeldet</TableHead>
+                        <TableHead>
+                            <span className="sr-only">Aktionen</span>
+                        </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {konten.map((k) => (
+                        <TableRow key={k.id}>
+                            <TableCell>{k.name}</TableCell>
+                            <TableCell>{k.email}</TableCell>
+                            <TableCell>{rollen[k.role]}</TableCell>
+                            <TableCell>
+                                {k.is_active ? (
+                                    <Badge cls="erfolg" sym="✓" text="aktiv" />
+                                ) : (
+                                    <Badge
+                                        cls="neutral"
+                                        sym="○"
+                                        text="gesperrt"
+                                    />
+                                )}{' '}
+                                {k.zweiFaktor ||
+                                ['guardian', 'student'].includes(
+                                    k.role,
+                                ) ? null : (
+                                    <Badge
+                                        cls="warnung"
+                                        sym="!"
+                                        text="ohne zweiten Faktor"
+                                    />
+                                )}
+                            </TableCell>
+                            <TableCell>{k.zuletzt ?? 'nie'}</TableCell>
+                            <TableCell>
+                                <Button
+                                    variant="outline"
+                                    aria-label={`${k.name} bearbeiten`}
+                                    onClick={() => setOffen(k.id)}
+                                >
+                                    Bearbeiten
+                                </Button>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Tabelle>
         </div>
     );
 }
@@ -137,7 +139,7 @@ function Formular({
     });
     const optionen = { preserveScroll: true, onSuccess: fertig };
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>{konto ? konto.name : 'Neues Konto'}</h2>
             <form
                 className="formular"
@@ -154,9 +156,8 @@ function Formular({
                 <div className="zeile">
                     <Feld name="Name" fehler={form.errors.name}>
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
-                                type="text"
                                 autoFocus
                                 value={form.data.name}
                                 onChange={(e) =>
@@ -167,7 +168,7 @@ function Formular({
                     </Feld>
                     <Feld name="E-Mail" fehler={form.errors.email}>
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
                                 type="email"
                                 value={form.data.email}
@@ -180,7 +181,7 @@ function Formular({
                 </div>
                 <Feld name="Rolle" fehler={form.errors.role}>
                     {(m) => (
-                        <select
+                        <NativeSelect
                             {...m}
                             value={form.data.role}
                             onChange={(e) =>
@@ -192,36 +193,30 @@ function Formular({
                                     {text}
                                 </option>
                             ))}
-                        </select>
+                        </NativeSelect>
                     )}
                 </Feld>
                 {konto ? (
-                    <label className="haken">
-                        <input
-                            type="checkbox"
-                            checked={form.data.is_active}
-                            onChange={(e) =>
-                                form.setData('is_active', e.target.checked)
-                            }
-                        />
-                        Konto ist aktiv
-                    </label>
+                    <Checkbox
+                        className="haken"
+                        checked={form.data.is_active}
+                        onChange={(e) =>
+                            form.setData('is_active', e.target.checked)
+                        }
+                        label={'Konto ist aktiv'}
+                    />
                 ) : null}
                 <div className="aktionen">
-                    <button
-                        type="submit"
-                        className="btn primaer"
-                        disabled={form.processing}
-                    >
+                    <Button type="submit" size="lg" disabled={form.processing}>
                         {konto ? 'Speichern' : 'Anlegen und einladen'}
-                    </button>{' '}
-                    <button type="button" className="btn" onClick={fertig}>
+                    </Button>{' '}
+                    <Button variant="outline" size="lg" onClick={fertig}>
                         Abbrechen
-                    </button>{' '}
+                    </Button>{' '}
                     {konto?.is_active ? (
-                        <button
-                            type="button"
-                            className="btn"
+                        <Button
+                            variant="outline"
+                            size="lg"
                             onClick={() =>
                                 router.post(
                                     `/admin/konten/${konto.id}/einladung`,
@@ -231,11 +226,14 @@ function Formular({
                             }
                         >
                             Neuen Passwort-Link ausstellen
-                        </button>
+                        </Button>
                     ) : null}{' '}
                     {konto ? (
                         <a
-                            className="btn"
+                            className={buttonClasses({
+                                variant: 'outline',
+                                size: 'lg',
+                            })}
                             href={`/admin/konten/${konto.id}/daten`}
                             download
                         >
@@ -243,9 +241,9 @@ function Formular({
                         </a>
                     ) : null}{' '}
                     {konto?.zweiFaktor ? (
-                        <button
-                            type="button"
-                            className="btn gefahr"
+                        <Button
+                            variant="destructive"
+                            size="lg"
                             onClick={() =>
                                 router.delete(
                                     `/admin/konten/${konto.id}/zwei-faktor`,
@@ -254,10 +252,10 @@ function Formular({
                             }
                         >
                             Zweiten Faktor zurücksetzen
-                        </button>
+                        </Button>
                     ) : null}
                 </div>
             </form>
-        </section>
+        </Card>
     );
 }

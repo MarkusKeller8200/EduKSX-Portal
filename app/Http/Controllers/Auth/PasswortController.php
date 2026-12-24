@@ -61,7 +61,7 @@ final class PasswortController extends Controller
         $status = Password::broker($request->boolean('einladung') ? 'einladungen' : 'users')->reset(
             ['email' => Str::lower($data['email']), 'token' => $data['token'], 'password' => $data['password'], 'password_confirmation' => $data['password'], 'is_active' => true],
             function (User $user, string $password): void {
-                $user->forceFill(['password' => $password, 'remember_token' => null])->save();
+                $user->forceFill(['password' => $password, 'remember_token' => null, 'one_time_password_until' => null])->save();
                 Einladung::endSessions($user);
                 LocalLogin::log('password.reset', details: ['account' => $user->id]);
             },

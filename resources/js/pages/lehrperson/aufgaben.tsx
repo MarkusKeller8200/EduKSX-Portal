@@ -1,4 +1,6 @@
+import { Button, Card } from '@eduksx/ui';
 import { Head, router, useForm } from '@inertiajs/react';
+import Rueckfrage from '@/components/rueckfrage';
 import { useState } from 'react';
 import { Kopf, Leer } from '@/components/bausteine';
 import { Auswahl, Eingabe, Textfeld } from '@/components/formular';
@@ -27,13 +29,9 @@ export default function Aufgaben({
             <Kopf
                 titel="Aufgaben"
                 aktionen={
-                    <button
-                        type="button"
-                        className="btn primaer"
-                        onClick={() => setOffen('neu')}
-                    >
+                    <Button size="lg" onClick={() => setOffen('neu')}>
                         Neue Aufgabe
-                    </button>
+                    </Button>
                 }
             />
             {offen === 'neu' || aufgabe ? (
@@ -62,9 +60,8 @@ export default function Aufgaben({
                                 </p>
                             </div>
                             <div className="aktionen">
-                                <button
-                                    type="button"
-                                    className="btn klein"
+                                <Button
+                                    variant="outline"
                                     aria-label={`${a.titel} bearbeiten`}
                                     onClick={() => {
                                         setOffen(a.id);
@@ -72,26 +69,22 @@ export default function Aufgaben({
                                     }}
                                 >
                                     Bearbeiten
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn klein gefahr"
+                                </Button>
+                                <Rueckfrage
+                                    variant="destructive"
                                     aria-label={`${a.titel} löschen`}
-                                    onClick={() => {
-                                        if (
-                                            window.confirm(
-                                                `Aufgabe «${a.titel}» löschen?`,
-                                            )
-                                        ) {
-                                            router.delete(
-                                                `/lehrperson/aufgaben/${a.id}`,
-                                                { preserveScroll: true },
-                                            );
-                                        }
-                                    }}
+                                    frage={`Aufgabe «${a.titel}» löschen?`}
+                                    folge="Die Familien sehen die Aufgabe danach nicht mehr."
+                                    knopf="Löschen"
+                                    tun={() =>
+                                        router.delete(
+                                            `/lehrperson/aufgaben/${a.id}`,
+                                            { preserveScroll: true },
+                                        )
+                                    }
                                 >
                                     Löschen
-                                </button>
+                                </Rueckfrage>
                             </div>
                         </li>
                     ))}
@@ -126,7 +119,7 @@ function Formular({
     const fehler = form.errors as Record<string, string | undefined>;
     const optionen = { preserveScroll: true, onSuccess: fertig };
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>{a ? `Aufgabe für ${a.fuer}` : 'Neue Aufgabe'}</h2>
             <form
                 className="formular"
@@ -194,18 +187,14 @@ function Formular({
                     fehler={form.errors.body}
                 />
                 <div className="aktionen">
-                    <button
-                        type="submit"
-                        className="btn primaer"
-                        disabled={form.processing}
-                    >
+                    <Button type="submit" size="lg" disabled={form.processing}>
                         Speichern
-                    </button>
-                    <button type="button" className="btn" onClick={fertig}>
+                    </Button>
+                    <Button variant="outline" size="lg" onClick={fertig}>
                         Abbrechen
-                    </button>
+                    </Button>
                 </div>
             </form>
-        </section>
+        </Card>
     );
 }

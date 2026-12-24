@@ -1,11 +1,11 @@
 # Übergabe an einen neuen Chat – EduKSX-Portal
 
-Stand: **2026-12-24 (02:55)** – 0.2.0 umgesetzt, Pull Request offen, noch kein Release.
+Stand: **2026-12-24 (03:12)** – 0.2.0 umgesetzt, Pull Request offen, noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe 2026-12-24, 02:55)
+## Start nächster Chat (Übergabe 2026-12-24, 03:12)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 
@@ -13,7 +13,7 @@ danach wird er geschlossen.
 
 - Alles von 0.2.0 liegt auf dem Zweig `claude/project-thread-as67vg` und wird mit dem Pull Request gemergt.
 - `main` enthält nur den Blueprint. Kein Release; das nächste nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (89 Tests, rund 10 Sekunden).
+- Prüfen: `composer ci:check` (91 Tests, rund 10 Sekunden).
 
 **Offene Issues und ihr Status**
 

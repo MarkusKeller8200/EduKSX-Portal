@@ -1,3 +1,4 @@
+import { Button, Input } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
 import { MitPasskeyAnmelden } from '@/components/passkeys';
@@ -30,7 +31,7 @@ export default function Anmelden({
             >
                 <Feld name="E-Mail" fehler={form.errors.email}>
                     {(m) => (
-                        <input
+                        <Input
                             {...m}
                             type="email"
                             autoComplete="username"
@@ -45,7 +46,7 @@ export default function Anmelden({
                 </Feld>
                 <Feld name="Passwort" fehler={form.errors.password}>
                     {(m) => (
-                        <input
+                        <Input
                             {...m}
                             type="password"
                             autoComplete="current-password"
@@ -57,13 +58,14 @@ export default function Anmelden({
                         />
                     )}
                 </Feld>
-                <button
+                <Button
                     type="submit"
-                    className="btn primaer breit"
+                    size="lg"
+                    className="w-full"
                     disabled={form.processing}
                 >
                     Anmelden
-                </button>
+                </Button>
                 {passwortVergessen ? (
                     <Link href="/passwort-vergessen">Passwort vergessen?</Link>
                 ) : (

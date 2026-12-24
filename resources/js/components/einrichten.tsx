@@ -1,3 +1,4 @@
+import { Button } from '@eduksx/ui';
 import { Smartphone, X } from '@eduksx/ui/lucide';
 import { useState, useSyncExternalStore } from 'react';
 import {
@@ -27,20 +28,20 @@ export default function Einrichten() {
     }
     return (
         <aside
-            className="karte flex items-start gap-3"
+            className="mb-4 flex items-start gap-3 rounded-xl border bg-card p-4"
             aria-label="App installieren"
         >
             <Smartphone aria-hidden="true" className="mt-1 size-6 flex-none" />
             <div className="min-w-0 flex-1">
                 <p className="font-semibold">Portal als App</p>
                 {ereignis ? (
-                    <button
-                        type="button"
-                        className="btn primaer mt-2"
+                    <Button
+                        size="lg"
+                        className="mt-2"
                         onClick={() => void installieren()}
                     >
                         Installieren
-                    </button>
+                    </Button>
                 ) : (
                     <p>
                         In Safari auf «Teilen» tippen und «Zum Home-Bildschirm»
@@ -49,9 +50,8 @@ export default function Einrichten() {
                     </p>
                 )}
             </div>
-            <button
-                type="button"
-                className="btn klein"
+            <Button
+                variant="outline"
                 aria-label="Hinweis schliessen"
                 onClick={() => {
                     try {
@@ -63,7 +63,7 @@ export default function Einrichten() {
                 }}
             >
                 <X aria-hidden="true" />
-            </button>
+            </Button>
         </aside>
     );
 }

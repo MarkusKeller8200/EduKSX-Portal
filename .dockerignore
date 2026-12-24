@@ -1,6 +1,7 @@
 .git
 .github
 **/.env
+docker/einmalpasswort.txt
 **/.env.*
 !.env.example
 node_modules

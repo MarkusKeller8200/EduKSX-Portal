@@ -172,6 +172,25 @@ Ein Image, drei Container: Anwendung, Zeitplan, Datenbank. Aufbau und Anmeldung 
 Neue Abhängigkeiten sind keine nötig: Push nach RFC 8030 und 8292 (VAPID) braucht ohne Inhalt nur eine ES256-Signatur aus
 OpenSSL. Versand nur an bekannte Push-Dienste, damit niemand den Server an fremde Adressen schickt.
 
+### 7.1 Erste Anmeldung mit Einmalpasswort
+
+Das Skript legt beim ersten Start das Konto der Administration an und schreibt Adresse, E-Mail und ein zufälliges
+Einmalpasswort nach `docker/einmalpasswort.txt` auf dem eigenen Rechner. Das Einmalpasswort meldet nicht an: Es führt nur zum
+Setzen des eigenen Passworts, gilt 72 Stunden und danach nicht mehr. Ist es benutzt, entfernt der nächste Lauf die Datei; ist
+sie verloren, legt er ein neues an. Die Datei gehört nie ins Repository oder ins Image. Im Demobetrieb stehen darin die
+Beispielkonten. (EMPFOHLEN, F24)
+
+### 7.2 Core und UI
+
+| Baustein | Einsatz im Portal | Status |
+| --- | --- | --- |
+| `eduksx/core` | Sicherheitsprotokoll, zweiter Faktor, Passkeys, Schutz vor Fehlversuchen, Schnittstellen-Token, Datenklassen, Konformitätstests, CI und Release | Im Test |
+| Rollen und Rechte aus Core | nicht eingesetzt: Rechte hängen am Bezug zum Kind und stehen in `app/Zugriff/Zugriff.php` (F25) | Offen |
+| `@eduksx/ui` | Seitenrahmen, Navigation, Kopf- und Fusszeile, Karten, Tabellen, Formulare, Hinweise, Rückfragen | Im Test |
+| Eigene Teile | Kindkarte, Notenkachel, Nachrichtenblasen, Unterschriftfeld, Reiter als Links: dafür gibt es keinen Baustein | Im Test |
+| `Sitemap`, `RightsOverview` | verlangt die UI-Richtlinie, in der veröffentlichten Version 0.13.0 fehlen sie (F26) | Offen |
+| `ModuleSwitcher` | erst mit Anbindung an Registry oder Connect, vorher gibt es keine Modulliste (F26) | Offen |
+
 ## 8. Datenschutz
 
 Rechtsrahmen IDG und IDV Kanton Zürich; verantwortlich ist die Schule. Noten, Journal und Absenzen Minderjähriger gelten
@@ -227,3 +246,4 @@ Gesammelt in [FRAGEN.md](FRAGEN.md), je mit der umgesetzten Annahme.
 - 2026-12-24: Konzept angelegt nach Recherche in EduKSX-Architektur, Registry, Ident, UI, Core, Sign, Connectors und den
   öffentlichen Beschreibungen der vier Apps.
 - 2026-12-24: 0.2.0 umgesetzt, Datenschutzprüfung P1 mit 9 Auflagen, behoben und im Test ([Register](DATENSCHUTZ-AUFLAGEN.md)).
+- 2026-12-24: Oberfläche auf die Bausteine von `@eduksx/ui` umgestellt, Einmalpasswort-Datei ergänzt (§7.1, §7.2).

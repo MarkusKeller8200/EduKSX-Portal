@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\GeraeteController;
+use App\Konten\Einladung;
 use App\Konten\Sitzung;
 use App\Konten\ZweiterFaktor;
 use App\Models\PushSubscription;
@@ -28,7 +29,7 @@ final class AnmeldungController extends Controller
     /** Zeit für den zweiten Schritt */
     private const PENDING_SECONDS = 600;
 
-    public function __construct(private readonly ZweiterFaktor $secondFactor) {}
+    public function __construct(private readonly ZweiterFaktor $secondFactor, private readonly Einladung $invitation) {}
 
     public function create(): Response
     {
@@ -53,6 +54,14 @@ final class AnmeldungController extends Controller
             throw ValidationException::withMessages(['email' => 'E-Mail oder Passwort stimmt nicht.']);
         }
         LoginThrottle::clear($email, $request->ip());
+        if ($user->one_time_password_until !== null) {
+            // Das Einmalpasswort meldet nicht an, es führt nur zum Setzen des eigenen Passworts
+            if ($user->one_time_password_until->isPast()) {
+                throw ValidationException::withMessages(['email' => 'Das Einmalpasswort ist abgelaufen. Ein neues entsteht beim nächsten Lauf des Installationsskripts.']);
+            }
+
+            return redirect()->to($this->invitation->link($user));
+        }
         if ($user->hasTwoFactor()) {
             $request->session()->regenerate();
             $request->session()->put('anmeldung', ['id' => $user->id, 'am' => now()->getTimestamp()]);

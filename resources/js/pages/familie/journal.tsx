@@ -1,3 +1,4 @@
+import { Card } from '@eduksx/ui';
 import { usePage } from '@inertiajs/react';
 import { Badge, Leer } from '@/components/bausteine';
 import Gesehen from '@/components/gesehen';
@@ -32,7 +33,7 @@ export default function Journal({
         <Kindseite kind={kind} geschwister={geschwister} bereich="journal">
             {eintraege.length ? (
                 eintraege.map((e) => (
-                    <article key={e.id} className="karte">
+                    <Card key={e.id} className="mb-4 px-5">
                         <h2 className="flex flex-wrap items-center gap-2">
                             {e.titel}
                             <Badge
@@ -70,7 +71,7 @@ export default function Journal({
                             gesehen={e.gesehen}
                             gesehenVon={e.gesehenVon}
                         />
-                    </article>
+                    </Card>
                 ))
             ) : (
                 <Leer>Noch keine Einträge im Journal.</Leer>

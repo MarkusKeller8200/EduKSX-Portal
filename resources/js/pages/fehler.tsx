@@ -1,3 +1,4 @@
+import { buttonClasses } from '@eduksx/ui';
 import { Link, usePage } from '@inertiajs/react';
 import { Kopf } from '@/components/bausteine';
 import Titel from '@/components/titel';
@@ -20,14 +21,26 @@ export default function Fehler({
             <Titel>{titel}</Titel>
             <Kopf titel={titel} unter={text} />
             <p className="flex flex-wrap gap-2">
-                <Link className="btn primaer" href="/">
+                <Link className={buttonClasses({ size: 'lg' })} href="/">
                     Zur Startseite
                 </Link>
-                <Link className="btn" href="/suche">
+                <Link
+                    className={buttonClasses({
+                        variant: 'outline',
+                        size: 'lg',
+                    })}
+                    href="/suche"
+                >
                     Suchen
                 </Link>
                 {status === 403 && auth.user ? (
-                    <Link className="btn" href="/konto">
+                    <Link
+                        className={buttonClasses({
+                            variant: 'outline',
+                            size: 'lg',
+                        })}
+                        href="/konto"
+                    >
                         Mein Konto
                     </Link>
                 ) : null}

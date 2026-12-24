@@ -1,7 +1,16 @@
+import {
+    Alert,
+    Button,
+    Card,
+    Checkbox,
+    Input,
+    buttonClasses,
+} from '@eduksx/ui';
 import { Download } from '@eduksx/ui/lucide';
 import { Head, Link, useForm } from '@inertiajs/react';
+import Rueckfrage from '@/components/rueckfrage';
 import { Fakten, Kopf, Stand } from '@/components/bausteine';
-import { Feld } from '@/components/formular';
+import { Feld, Wahl } from '@/components/formular';
 import Unterschriftfeld from '@/components/unterschriftfeld';
 import { frist } from '@/lib/anzeige';
 import type { Anfrage } from '@/pages/familie/dokumente';
@@ -53,33 +62,37 @@ export default function Dokument({
                     href={`${adresse}/datei`}
                     target="_blank"
                     rel="noopener"
-                    className="btn breit sm:w-auto"
+                    className={buttonClasses({
+                        variant: 'outline',
+                        size: 'lg',
+                        className: 'w-full sm:w-auto',
+                    })}
                 >
                     <Download aria-hidden="true" />
                     PDF öffnen
                 </a>
             </p>
             {a.eigene ? (
-                <p className="meldung">
+                <Alert>
                     {a.eigene === 'signed'
                         ? 'Sie haben dieses Dokument unterschrieben. '
                         : 'Sie haben die Unterschrift abgelehnt. '}
                     <Link href={`${adresse}/nachweis`}>Nachweis ansehen</Link>
-                </p>
+                </Alert>
             ) : a.status === 'open' ? (
                 a.stufe === 'simple' ? (
                     <Unterschreiben adresse={adresse} name={name} />
                 ) : (
-                    <p className="meldung warnung">
+                    <Alert variant="warning">
                         Dieses Dokument braucht eine Unterschrift mit
                         EduKSX-Sign. Die Schule meldet sich, sobald das möglich
                         ist.
-                    </p>
+                    </Alert>
                 )
             ) : (
-                <p className="meldung">
+                <Alert>
                     Diese Anfrage ist abgeschlossen. Sie müssen nichts mehr tun.
-                </p>
+                </Alert>
             )}
         </>
     );
@@ -110,7 +123,7 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
         form.post(adresse, { preserveScroll: true });
     };
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>Unterschreiben</h2>
             <form
                 className="formular"
@@ -120,33 +133,17 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                     senden('signed');
                 }}
             >
-                <fieldset>
-                    <legend className="mb-1 font-medium">
-                        Wie möchten Sie unterschreiben?
-                    </legend>
-                    <div className="wahlgruppe">
-                        {[
-                            ['drawn', 'Mit dem Finger oder Stift'],
-                            ['typed', 'Namen eintippen'],
-                        ].map(([wert, text]) => (
-                            <label key={wert} className="wahl">
-                                <input
-                                    type="radio"
-                                    name="weg"
-                                    checked={form.data.weg === wert}
-                                    onChange={() =>
-                                        form.setData({
-                                            ...form.data,
-                                            weg: wert,
-                                            bild: null,
-                                        })
-                                    }
-                                />
-                                {text}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
+                <Wahl
+                    name="Wie möchten Sie unterschreiben?"
+                    wert={form.data.weg}
+                    aendern={(weg) =>
+                        form.setData({ ...form.data, weg, bild: null })
+                    }
+                    optionen={[
+                        ['drawn', 'Mit dem Finger oder Stift'],
+                        ['typed', 'Namen eintippen'],
+                    ]}
+                />
                 {tippen ? (
                     <Feld
                         name="Ihr Name"
@@ -154,9 +151,8 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                         hinweis={`Wie im Konto: ${name}`}
                     >
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
-                                type="text"
                                 autoComplete="name"
                                 value={form.data.name}
                                 onChange={(e) =>
@@ -170,25 +166,23 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                         aendern={(bild) => form.setData('bild', bild)}
                     />
                 )}
-                <label className="haken">
-                    <input
-                        type="checkbox"
-                        checked={form.data.gelesen}
-                        onChange={(e) =>
-                            form.setData('gelesen', e.target.checked)
-                        }
-                    />
-                    Ich habe das Dokument gelesen und bin einverstanden.
-                </label>
+                <Checkbox
+                    className="haken"
+                    checked={form.data.gelesen}
+                    onChange={(e) => form.setData('gelesen', e.target.checked)}
+                    label={
+                        'Ich habe das Dokument gelesen und bin einverstanden.'
+                    }
+                />
                 {form.errors.gelesen || form.errors.unterschrift ? (
                     <p className="fehlertext" role="alert">
                         {form.errors.gelesen ?? form.errors.unterschrift}
                     </p>
                 ) : null}
                 <div className="aktionen">
-                    <button
+                    <Button
                         type="submit"
-                        className="btn primaer"
+                        size="lg"
                         disabled={
                             form.processing ||
                             !form.data.gelesen ||
@@ -198,23 +192,18 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                         }
                     >
                         Unterschreiben
-                    </button>
-                    <button
-                        type="button"
-                        className="btn"
+                    </Button>
+                    <Rueckfrage
+                        variant="outline"
+                        size="lg"
                         disabled={form.processing}
-                        onClick={() => {
-                            if (
-                                window.confirm(
-                                    'Unterschrift ablehnen? Die Schule wird informiert.',
-                                )
-                            ) {
-                                senden('declined');
-                            }
-                        }}
+                        frage="Unterschrift ablehnen?"
+                        folge="Die Schule wird informiert. Das lässt sich nicht zurücknehmen."
+                        knopf="Ablehnen"
+                        tun={() => senden('declined')}
                     >
                         Ablehnen
-                    </button>
+                    </Rueckfrage>
                 </div>
                 <p className="small muted">
                     Einfache elektronische Unterschrift. Festgehalten werden
@@ -222,6 +211,6 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                     Dokuments.
                 </p>
             </form>
-        </section>
+        </Card>
     );
 }

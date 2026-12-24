@@ -1,3 +1,4 @@
+import { buttonClasses } from '@eduksx/ui';
 import {
     CalendarX,
     ChartNoAxesColumn,
@@ -95,7 +96,7 @@ export default function Start({
             {kinder.map((k) => (
                 <section
                     key={k.id}
-                    className={`karte kindkarte ${kindfarbe(k.id)}`}
+                    className={`kindkarte ${kindfarbe(k.id)}`}
                     aria-labelledby={`kind-${k.id}`}
                 >
                     <header>
@@ -141,7 +142,7 @@ export default function Start({
                         {k.darfMelden ? (
                             <Link
                                 href={`/kinder/${k.id}/absenzen#melden`}
-                                className="btn primaer"
+                                className={buttonClasses({ size: 'lg' })}
                             >
                                 <CalendarX aria-hidden="true" />
                                 Absenz melden

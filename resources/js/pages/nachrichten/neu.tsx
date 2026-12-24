@@ -1,7 +1,8 @@
+import { Button, Checkbox, Input } from '@eduksx/ui';
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { Kopf, Leer } from '@/components/bausteine';
-import { Auswahl, Eingabe, Textfeld } from '@/components/formular';
+import { Auswahl, Eingabe, Textfeld, Wahl } from '@/components/formular';
 
 type Kontakt = {
     key: string;
@@ -60,24 +61,15 @@ export default function Neu({
                     }}
                 >
                     {klassen.length ? (
-                        <fieldset>
-                            <legend className="mb-1 font-medium">An</legend>
-                            <div className="wahlgruppe">
-                                {[false, true].map((wert) => (
-                                    <label key={String(wert)} className="wahl">
-                                        <input
-                                            type="radio"
-                                            name="ziel"
-                                            checked={anKlasse === wert}
-                                            onChange={() => setAnKlasse(wert)}
-                                        />
-                                        {wert
-                                            ? 'eine ganze Klasse'
-                                            : 'einzelne Personen'}
-                                    </label>
-                                ))}
-                            </div>
-                        </fieldset>
+                        <Wahl
+                            name="An"
+                            wert={anKlasse ? 'klasse' : 'personen'}
+                            aendern={(w) => setAnKlasse(w === 'klasse')}
+                            optionen={[
+                                ['personen', 'einzelne Personen'],
+                                ['klasse', 'eine ganze Klasse'],
+                            ]}
+                        />
                     ) : null}
                     {anKlasse ? (
                         <>
@@ -117,7 +109,7 @@ export default function Neu({
                             </legend>
                             {kontakte.length > 8 ? (
                                 <div className="eingabe my-2">
-                                    <input
+                                    <Input
                                         type="search"
                                         aria-label="Personen filtern"
                                         placeholder="Name, Kind oder Klasse"
@@ -130,36 +122,37 @@ export default function Neu({
                             ) : null}
                             <div className="mehrfachwahl">
                                 {sichtbar.map((k) => (
-                                    <label key={k.key} className="haken">
-                                        <input
-                                            type="checkbox"
-                                            checked={form.data.an.includes(
-                                                k.key,
-                                            )}
-                                            onChange={(e) =>
-                                                form.setData(
-                                                    'an',
-                                                    e.target.checked
-                                                        ? [
-                                                              ...form.data.an,
-                                                              k.key,
-                                                          ]
-                                                        : form.data.an.filter(
-                                                              (x) =>
-                                                                  x !== k.key,
-                                                          ),
-                                                )
-                                            }
-                                        />
-                                        <span className="py-1">
-                                            {k.name}
-                                            <span className="small muted block">
-                                                {[k.rolle, k.kind, k.klasse]
-                                                    .filter(Boolean)
-                                                    .join(', ')}
-                                            </span>
-                                        </span>
-                                    </label>
+                                    <Checkbox
+                                        key={k.key}
+                                        className="haken"
+                                        checked={form.data.an.includes(k.key)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'an',
+                                                e.target.checked
+                                                    ? [...form.data.an, k.key]
+                                                    : form.data.an.filter(
+                                                          (x) => x !== k.key,
+                                                      ),
+                                            )
+                                        }
+                                        label={
+                                            <>
+                                                <span className="py-1">
+                                                    {k.name}
+                                                    <span className="small muted block">
+                                                        {[
+                                                            k.rolle,
+                                                            k.kind,
+                                                            k.klasse,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(', ')}
+                                                    </span>
+                                                </span>
+                                            </>
+                                        }
+                                    />
                                 ))}
                             </div>
                             {fehler.an ? (
@@ -184,13 +177,9 @@ export default function Neu({
                         rows={7}
                         maxLength={5000}
                     />
-                    <button
-                        type="submit"
-                        className="btn primaer"
-                        disabled={form.processing}
-                    >
+                    <Button type="submit" size="lg" disabled={form.processing}>
                         Senden
-                    </button>
+                    </Button>
                 </form>
             )}
         </div>

@@ -1,9 +1,9 @@
+import { CountBadge, type DockAction, type NavGroup } from '@eduksx/ui';
 import {
     Bell,
     CalendarX,
     ChartNoAxesColumn,
     ClipboardList,
-    Ellipsis,
     FileSignature,
     GraduationCap,
     House,
@@ -16,9 +16,7 @@ import {
     UserRound,
     Users,
 } from '@eduksx/ui/lucide';
-import { Link, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import { Zaehler } from '@/components/bausteine';
+import { usePage } from '@inertiajs/react';
 import type { Rolle } from '@/types/global';
 
 type Punkt = [
@@ -62,15 +60,8 @@ const PUNKTE: Record<Rolle, Punkt[]> = {
     ],
 };
 
-/** Auf dem Handy unten fünf Plätze, sonst eine Seitenleiste mit allem. */
-export default function Navigation({ rolle }: { rolle: Rolle }) {
-    const { props, url } = usePage();
-    const pfad = url.split(/[?#]/)[0];
-    const [offenFuer, setOffenFuer] = useState<string | null>(null);
-    const offen = offenFuer === pfad;
-    const punkte = PUNKTE[rolle];
-    const direkt = punkte.length > 5 ? 4 : 5;
-    const aktiv = punkte
+function aktiveAdresse(punkte: Punkt[], pfad: string): string | undefined {
+    return punkte
         .map(([adresse]) => adresse)
         .filter(
             (a) =>
@@ -78,53 +69,43 @@ export default function Navigation({ rolle }: { rolle: Rolle }) {
                 (a !== '/' && a !== '/admin' && pfad.startsWith(`${a}/`)),
         )
         .sort((a, b) => b.length - a.length)[0];
+}
 
-    return (
-        <nav
-            className={offen ? 'leiste offen' : 'leiste'}
-            aria-label="Hauptmenü"
-        >
-            <ul>
-                {punkte.map(([adresse, titel, Symbol, zaehler], i) => (
-                    <li
-                        key={adresse}
-                        className={i >= direkt ? 'weitere' : undefined}
-                    >
-                        <Link
-                            href={adresse}
-                            className="leistenlink"
-                            aria-current={
-                                adresse === aktiv ? 'page' : undefined
-                            }
-                        >
-                            <Symbol aria-hidden="true" />
-                            {titel}
-                            {zaehler ? (
-                                <Zaehler
-                                    zahl={props.offen[zaehler]}
-                                    was="ungelesen"
-                                />
-                            ) : null}
-                        </Link>
-                    </li>
-                ))}
-                {punkte.length > 5 ? (
-                    <li className="mehr">
-                        <button
-                            type="button"
-                            className="leistenlink"
-                            aria-expanded={offen}
-                            data-aktiv={
-                                punkte.findIndex(([a]) => a === aktiv) >= direkt
-                            }
-                            onClick={() => setOffenFuer(offen ? null : pfad)}
-                        >
-                            <Ellipsis aria-hidden="true" />
-                            {offen ? 'Weniger' : 'Mehr'}
-                        </button>
-                    </li>
-                ) : null}
-            </ul>
-        </nav>
+/** Alle Seiten der Rolle, für Seitenleiste, Suche und Leiste unten */
+export function useMenue(rolle: Rolle | undefined) {
+    const { props, url } = usePage();
+    const punkte = rolle ? PUNKTE[rolle] : [];
+    const aktiv = aktiveAdresse(punkte, url.split(/[?#]/)[0]);
+    const anzahl = (z?: 'nachrichten' | 'mitteilungen') =>
+        z ? props.offen[z] : 0;
+    const gruppen: NavGroup[] = punkte.map(
+        ([href, titel, Symbol, zaehler]) => ({
+            id: href,
+            href,
+            label: anzahl(zaehler) ? `${titel} (${anzahl(zaehler)})` : titel,
+            icon: <Symbol aria-hidden="true" />,
+        }),
     );
+    // Unten am Handy höchstens fünf Plätze, der Rest steht im Menü
+    const unten: DockAction[] = punkte
+        .slice(0, punkte.length > 5 ? 4 : 5)
+        .map(([href, titel, Symbol, zaehler]) => ({
+            href,
+            label: titel,
+            current: href === aktiv,
+            icon: (
+                <span className="relative inline-flex">
+                    <Symbol aria-hidden="true" />
+                    {anzahl(zaehler) ? (
+                        <CountBadge
+                            className="absolute -top-2 left-3"
+                            count={anzahl(zaehler)}
+                            label="ungelesen"
+                        />
+                    ) : null}
+                </span>
+            ),
+        }));
+    const seiten = punkte.map(([href, label]) => ({ href, label }));
+    return { aktiv, gruppen, unten, seiten };
 }

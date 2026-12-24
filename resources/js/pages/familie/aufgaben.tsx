@@ -1,3 +1,4 @@
+import { Checkbox } from '@eduksx/ui';
 import { router } from '@inertiajs/react';
 import { Badge, Leer } from '@/components/bausteine';
 import Kindseite from '@/components/kindseite';
@@ -31,21 +32,19 @@ export default function Aufgaben({
                         <p className="small muted">{frist(a.bis)}</p>
                     </div>
                     {darfAbhaken ? (
-                        <label className="haken">
-                            <input
-                                type="checkbox"
-                                checked={a.erledigt}
-                                aria-label={`${a.titel} erledigt`}
-                                onChange={(e) =>
-                                    router.put(
-                                        `/kinder/${kind.id}/aufgaben/${a.id}`,
-                                        { erledigt: e.target.checked },
-                                        { preserveScroll: true },
-                                    )
-                                }
-                            />
-                            erledigt
-                        </label>
+                        <Checkbox
+                            className="haken"
+                            checked={a.erledigt}
+                            aria-label={`${a.titel} erledigt`}
+                            onChange={(e) =>
+                                router.put(
+                                    `/kinder/${kind.id}/aufgaben/${a.id}`,
+                                    { erledigt: e.target.checked },
+                                    { preserveScroll: true },
+                                )
+                            }
+                            label={'erledigt'}
+                        />
                     ) : a.erledigt ? (
                         <Badge cls="erfolg" sym="✓" text="erledigt" />
                     ) : (

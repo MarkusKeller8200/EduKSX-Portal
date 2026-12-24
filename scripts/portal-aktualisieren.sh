@@ -10,7 +10,8 @@
 #   bash … --hier                                den Ordner bauen, wie er ist, ohne Git (Entwicklung, CI)
 #
 # Windows: portal-aktualisieren.cmd doppelklicken (nutzt Git Bash). Mergen braucht GitHub CLI: https://cli.github.com
-# Einstellungen stehen in docker/.env (nie im Repository).
+# Einstellungen stehen in docker/.env, der erste Zugang in docker/einmalpasswort.txt (beide nie im Repository).
+# Adresse des ersten Kontos: PORTAL_ADMIN_EMAIL=… vor den Aufruf setzen (sonst admin@portal.local).
 set -euo pipefail
 
 REPO="MarkusKeller8200/EduKSX-Portal"
@@ -26,8 +27,11 @@ port_belegt() { (exec 3<> "/dev/tcp/127.0.0.1/$1") 2> /dev/null; }
 
 freier_port() {
     local port
+    local vergeben
+    # Auch Ports von Containern meiden, die gerade nicht laufen oder neu starten
+    vergeben=" $(docker ps -aq | xargs -r docker inspect -f '{{range .HostConfig.PortBindings}}{{range .}}{{.HostPort}} {{end}}{{end}}' 2> /dev/null | tr '\n' ' ') "
     for port in $(seq 8080 8099); do
-        port_belegt "$port" || { echo "$port"; return 0; }
+        [[ "$vergeben" == *" $port "* ]] || port_belegt "$port" || { echo "$port"; return 0; }
     done
     return 1
 }
@@ -158,10 +162,35 @@ vorher_merken() {
 
 starten() { PORTAL_IMAGE="$1" dc up -d --remove-orphans --wait --wait-timeout 240; }
 
+# Zugang für die erste Anmeldung in docker/einmalpasswort.txt; ist er benutzt, verschwindet die Datei wieder
+einmalpasswort_datei() {
+    local datei="einmalpasswort.txt" adresse="$1" email="${PORTAL_ADMIN_EMAIL:-admin@portal.local}" antwort neu=""
+    if [ "$(env_wert PORTAL_DEMO)" = true ]; then
+        antwort="$(artisan portal:demo --zugaenge | tr -d '\r')"
+        (umask 077 && printf 'EduKSX-Portal, Demobetrieb mit erfundenen Daten\n\nAdresse: %s/anmelden\n%s\n' "$adresse" "$antwort" > "$datei")
+    else
+        [ -f "$datei" ] || neu="--neu"
+        antwort="$(artisan portal:einmalpasswort --email="$email" ${neu:+"$neu"} | tr -d '\r')" || abbruch "Das Einmalpasswort liess sich nicht anlegen: $antwort"
+        case "$antwort" in
+            keines*) rm -f "$datei"; return 0 ;;
+            offen*) ;;
+            neu*)
+                (umask 077 && {
+                    printf 'EduKSX-Portal, erste Anmeldung der Administration\n\nAdresse: %s/anmelden\n' "$adresse"
+                    sed -n '2s/^/E-Mail: /p; 3s/^/Einmalpasswort: /p; 4s/^/Gültig bis: /p' <<< "$antwort"
+                    printf '\nNach der Anmeldung ein eigenes Passwort setzen. Danach gilt dieses nicht mehr, und die Datei kann weg.\n'
+                } > "$datei")
+                ;;
+            *) abbruch "Unerwartete Antwort beim Einmalpasswort: $antwort" ;;
+        esac
+    fi
+    printf 'Zugang: %s/%s\n' "$PWD" "$datei"
+}
+
 artisan() { docker exec -u www-data "$NAME" php artisan "$@"; }
 
 main() {
-    local zweig="" ordner="" merge="" demo=false hier=false quelle="${BASH_SOURCE[0]:-}" vorher="" veraltet="" stand
+    local zweig="" ordner="" merge="" demo=false hier=false quelle="${BASH_SOURCE[0]:-}" vorher="" veraltet="" stand adresse
     while [ $# -gt 0 ]; do
         case "$1" in
             --merge) merge="${2:?--merge braucht die Nummer eines Pull Requests}"; shift 2 ;;
@@ -230,14 +259,9 @@ main() {
 
     meldung "Fertig: Stand $stand läuft"
     dc ps --format 'table {{.Name}}\t{{.Status}}'
-    printf '\nAdresse: http://localhost:%s\n' "$(dc port app 80 | sed 's/.*://')"
-    if [ "$(env_wert PORTAL_DEMO)" != true ]; then
-        cat <<HINWEIS
-
-Erstes Konto der Administration anlegen (der Link zum Passwort erscheint im Terminal):
-  docker exec -u www-data $NAME php artisan portal:konto adresse@schule.example "Vorname Name"
-HINWEIS
-    fi
+    adresse="http://localhost:$(dc port app 80 | sed 's/.*://')"
+    printf '\nAdresse: %s\n' "$adresse"
+    einmalpasswort_datei "$adresse"
 }
 
 # In einer Zeile mit exit: Das Skript aktualisiert beim Holen auch sich selbst und darf danach nicht weiterlesen

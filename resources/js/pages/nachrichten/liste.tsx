@@ -1,3 +1,4 @@
+import { buttonClasses } from '@eduksx/ui';
 import { MessageCircle } from '@eduksx/ui/lucide';
 import { Head, Link } from '@inertiajs/react';
 import { Kopf, Leer } from '@/components/bausteine';
@@ -27,7 +28,10 @@ export default function Nachrichten({
             <Kopf
                 titel="Nachrichten"
                 aktionen={
-                    <Link href="/nachrichten/neu" className="btn primaer">
+                    <Link
+                        href="/nachrichten/neu"
+                        className={buttonClasses({ size: 'lg' })}
+                    >
                         <MessageCircle aria-hidden="true" />
                         Neue Nachricht
                     </Link>
@@ -70,7 +74,10 @@ export default function Nachrichten({
                 <nav className="aktionen" aria-label="Seiten">
                     {seite > 1 ? (
                         <Link
-                            className="btn"
+                            className={buttonClasses({
+                                variant: 'outline',
+                                size: 'lg',
+                            })}
                             href={`/nachrichten?seite=${seite - 1}`}
                         >
                             Neuere
@@ -78,7 +85,10 @@ export default function Nachrichten({
                     ) : null}
                     {mehr ? (
                         <Link
-                            className="btn"
+                            className={buttonClasses({
+                                variant: 'outline',
+                                size: 'lg',
+                            })}
                             href={`/nachrichten?seite=${seite + 1}`}
                         >
                             Ältere

@@ -1,3 +1,4 @@
+import { Button, Card, Input } from '@eduksx/ui';
 import { ChevronRight } from '@eduksx/ui/lucide';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
@@ -42,13 +43,9 @@ export default function Dokumente({
                 titel="Dokumente"
                 unter="Zum Unterschreiben durch die Familien"
                 aktionen={
-                    <button
-                        type="button"
-                        className="btn primaer"
-                        onClick={() => setOffen(true)}
-                    >
+                    <Button size="lg" onClick={() => setOffen(true)}>
                         Neues Dokument
-                    </button>
+                    </Button>
                 }
             />
             {offen ? (
@@ -141,7 +138,7 @@ function Formular({
         lernende: [],
     });
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>Neues Dokument</h2>
             <form
                 className="formular"
@@ -172,7 +169,7 @@ function Formular({
                     hinweis="Höchstens 10 MB"
                 >
                     {(m) => (
-                        <input
+                        <Input
                             {...m}
                             type="file"
                             accept="application/pdf,.pdf"
@@ -247,18 +244,14 @@ function Formular({
                     />
                 </div>
                 <div className="aktionen">
-                    <button
-                        type="submit"
-                        className="btn primaer"
-                        disabled={form.processing}
-                    >
+                    <Button type="submit" size="lg" disabled={form.processing}>
                         Verschicken
-                    </button>
-                    <button type="button" className="btn" onClick={fertig}>
+                    </Button>
+                    <Button variant="outline" size="lg" onClick={fertig}>
                         Abbrechen
-                    </button>
+                    </Button>
                 </div>
             </form>
-        </section>
+        </Card>
     );
 }

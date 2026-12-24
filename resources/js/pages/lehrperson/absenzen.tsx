@@ -1,3 +1,4 @@
+import { Button, Card } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Kopf, Leer, Stand } from '@/components/bausteine';
 import { Eingabe } from '@/components/formular';
@@ -54,7 +55,7 @@ function Karte({ absenz: a }: { absenz: Zeile }) {
         form.put(`/lehrperson/absenzen/${a.id}`, { preserveScroll: true });
     };
     return (
-        <section className="karte" aria-label={`${a.kind}, ${a.artText}`}>
+        <Card className="mb-4 px-5" aria-label={`${a.kind}, ${a.artText}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     <h2>{a.kind}</h2>
@@ -101,26 +102,26 @@ function Karte({ absenz: a }: { absenz: Zeile }) {
                         maxLength={1000}
                     />
                     <div className="aktionen">
-                        <button
+                        <Button
                             type="submit"
-                            className="btn primaer"
+                            size="lg"
                             disabled={form.processing}
                         >
                             {a.art === 'leave_request'
                                 ? 'Bewilligen'
                                 : 'Bestätigen'}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn"
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="lg"
                             disabled={form.processing}
                             onClick={() => entscheiden('rejected')}
                         >
                             Ablehnen
-                        </button>
+                        </Button>
                     </div>
                 </form>
             ) : null}
-        </section>
+        </Card>
     );
 }

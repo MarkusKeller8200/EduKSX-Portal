@@ -9,6 +9,7 @@ use Database\Factories\UserFactory;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Auth\RecoveryCodes;
 use EduKSX\Core\Auth\Totp;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -42,6 +43,36 @@ final class AnmeldungTest extends TestCase
         $this->post('/anmelden', ['email' => $user->email, 'password' => self::PASSWORD]);
         $this->post('/anmelden/code', ['code' => $plain[0]])->assertRedirect('/');
         $this->assertCount(count($plain) - 1, $user->refresh()->two_factor_recovery_codes ?? []);
+    }
+
+    public function test_einmalpasswort_fuehrt_nur_zum_eigenen_passwort(): void
+    {
+        $lines = fn (array $options = []): array => Artisan::call('portal:einmalpasswort', $options) === 0 ? explode("\n", trim(Artisan::output())) : ['fehler'];
+        $this->assertSame(['fehler'], $lines(['--email' => 'keine Adresse']));
+        [$state, $email, $password] = $lines(['--email' => 'admin@portal.local']);
+        $this->assertSame(['neu', 'admin@portal.local'], [$state, $email]);
+        $this->assertSame(['offen'], $lines());
+        $this->assertStringNotContainsString($password, (string) DB::table('security_events')->pluck('details')->implode(' '));
+
+        $target = $this->post('/anmelden', ['email' => $email, 'password' => $password])->assertRedirectContains('/passwort-setzen/')->headers->get('Location');
+        $this->assertGuest();
+        $new = 'vier-Woerter-die-niemand-errät-7';
+        $this->post('/passwort-setzen', ['token' => basename((string) parse_url((string) $target, PHP_URL_PATH)), 'email' => $email, 'einladung' => true, 'password' => $new, 'password_confirmation' => $new])->assertRedirect('/anmelden');
+        $this->post('/anmelden', ['email' => $email, 'password' => $password])->assertSessionHasErrors('email');
+        $this->post('/anmelden', ['email' => $email, 'password' => $new])->assertSessionHasNoErrors();
+        $this->assertAuthenticated();
+        $this->assertSame(['keines'], $lines(['--neu' => true]));
+    }
+
+    public function test_einmalpasswort_laeuft_ab_und_laesst_sich_ersetzen(): void
+    {
+        Artisan::call('portal:einmalpasswort', ['--email' => 'admin@portal.local']);
+        $password = explode("\n", Artisan::output())[2];
+        $this->travel(73)->hours();
+        $this->post('/anmelden', ['email' => 'admin@portal.local', 'password' => $password])->assertSessionHasErrors('email');
+        Artisan::call('portal:einmalpasswort');
+        $this->assertStringStartsWith('neu', Artisan::output());
+        $this->assertSame(1, User::query()->count());
     }
 
     public function test_viele_fehlversuche_sperren_kurz(): void

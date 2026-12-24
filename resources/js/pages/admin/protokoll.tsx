@@ -1,6 +1,14 @@
+import {
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+    buttonClasses,
+} from '@eduksx/ui';
 import { Head, Link } from '@inertiajs/react';
 import { Kopf } from '@/components/bausteine';
-import Tabellenrahmen from '@/components/tabellenrahmen';
+import Tabelle from '@/components/tabelle';
 
 const ZEIT = new Intl.DateTimeFormat('de-CH', {
     dateStyle: 'short',
@@ -46,54 +54,50 @@ export default function Protokoll({
                     </Link>
                 ))}
             </nav>
-            <Tabellenrahmen>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Zeit</th>
-                            <th>Von</th>
-                            <th>Aktion</th>
-                            <th>
-                                {art === 'inhalte'
-                                    ? 'Eintrag und Felder'
-                                    : 'Angaben'}
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {eintraege.map((e, i) => (
-                            <tr key={i}>
-                                <td className="nowrap">
-                                    {ZEIT.format(
-                                        new Date(
-                                            e.am
-                                                .replace(' ', 'T')
-                                                .replace(
-                                                    /([+-]\d\d)$/,
-                                                    '$1:00',
-                                                ),
-                                        ),
-                                    )}
-                                </td>
-                                <td>{e.von}</td>
-                                <td>
-                                    <code>{e.aktion}</code>
-                                </td>
-                                <td className="small">
-                                    {[e.was, e.angaben]
-                                        .filter(Boolean)
-                                        .join(': ')}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </Tabellenrahmen>
+            <Tabelle>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Zeit</TableHead>
+                        <TableHead>Von</TableHead>
+                        <TableHead>Aktion</TableHead>
+                        <TableHead>
+                            {art === 'inhalte'
+                                ? 'Eintrag und Felder'
+                                : 'Angaben'}
+                        </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {eintraege.map((e, i) => (
+                        <TableRow key={i}>
+                            <TableCell className="nowrap">
+                                {ZEIT.format(
+                                    new Date(
+                                        e.am
+                                            .replace(' ', 'T')
+                                            .replace(/([+-]\d\d)$/, '$1:00'),
+                                    ),
+                                )}
+                            </TableCell>
+                            <TableCell>{e.von}</TableCell>
+                            <TableCell>
+                                <code>{e.aktion}</code>
+                            </TableCell>
+                            <TableCell className="small">
+                                {[e.was, e.angaben].filter(Boolean).join(': ')}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Tabelle>
             {eintraege.length ? null : <p>Noch keine Einträge.</p>}
             <p className="aktionen mt-3">
                 {seite > 1 ? (
                     <Link
-                        className="btn"
+                        className={buttonClasses({
+                            variant: 'outline',
+                            size: 'lg',
+                        })}
                         href={`/admin/protokoll?art=${art}&seite=${seite - 1}`}
                     >
                         Neuere
@@ -101,7 +105,10 @@ export default function Protokoll({
                 ) : null}{' '}
                 {mehr ? (
                     <Link
-                        className="btn"
+                        className={buttonClasses({
+                            variant: 'outline',
+                            size: 'lg',
+                        })}
                         href={`/admin/protokoll?art=${art}&seite=${seite + 1}`}
                     >
                         Ältere

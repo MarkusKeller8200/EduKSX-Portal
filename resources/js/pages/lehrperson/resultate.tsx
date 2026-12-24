@@ -1,3 +1,4 @@
+import { Card, buttonClasses } from '@eduksx/ui';
 import { ChevronRight } from '@eduksx/ui/lucide';
 import { Head, Link } from '@inertiajs/react';
 import { Badge, Kopf, Leer } from '@/components/bausteine';
@@ -36,20 +37,20 @@ export default function Resultate({
             <Head title="Noten und Prüfungen" />
             <Kopf titel="Noten und Prüfungen" />
             {klassen.length ? (
-                <section className="karte">
+                <Card className="mb-4 px-5">
                     <h2>Neu erfassen für</h2>
                     <div className="aktionen">
                         {klassen.map((k) => (
                             <Link
                                 key={k.id}
-                                className="btn primaer"
+                                className={buttonClasses({ size: 'lg' })}
                                 href={`/lehrperson/resultate/erfassen?klasse=${k.id}`}
                             >
                                 {k.name}
                             </Link>
                         ))}
                     </div>
-                </section>
+                </Card>
             ) : null}
             {pruefungen.length ? (
                 <ul className="liste">

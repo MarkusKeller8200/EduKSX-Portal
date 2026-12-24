@@ -1,3 +1,4 @@
+import { Button, Input } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
 
@@ -17,7 +18,7 @@ export default function PasswortVergessen() {
             >
                 <Feld name="E-Mail" fehler={form.errors.email}>
                     {(m) => (
-                        <input
+                        <Input
                             {...m}
                             type="email"
                             autoComplete="username"
@@ -29,13 +30,9 @@ export default function PasswortVergessen() {
                         />
                     )}
                 </Feld>
-                <button
-                    type="submit"
-                    className="btn primaer"
-                    disabled={form.processing}
-                >
+                <Button type="submit" size="lg" disabled={form.processing}>
                     Link anfordern
-                </button>
+                </Button>
                 <Link href="/anmelden">Zurück zur Anmeldung</Link>
             </form>
         </div>

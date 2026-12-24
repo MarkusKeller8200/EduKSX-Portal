@@ -1,7 +1,18 @@
+import {
+    Button,
+    Card,
+    Checkbox,
+    Input,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@eduksx/ui';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Badge, Kopf } from '@/components/bausteine';
 import { Einmalig, Feld } from '@/components/formular';
-import Tabellenrahmen from '@/components/tabellenrahmen';
+import Tabelle from '@/components/tabelle';
 
 type Dienstkonto = {
     id: string;
@@ -49,7 +60,7 @@ export default function Dienstkonten({
                 </Einmalig>
             ) : null}
             {konten.map((k) => (
-                <section key={k.id} className="karte">
+                <Card key={k.id} className="mb-4 px-5">
                     <h2>
                         {k.name}{' '}
                         {k.aktiv ? (
@@ -65,62 +76,60 @@ export default function Dienstkonten({
                         ))}
                     </ul>
                     {k.schluessel.length ? (
-                        <Tabellenrahmen>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Schlüssel</th>
-                                        <th>Anfang</th>
-                                        <th>Gültig bis</th>
-                                        <th>Zuletzt benutzt</th>
-                                        <th>
-                                            <span className="sr-only">
-                                                Aktionen
-                                            </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {k.schluessel.map((s) => (
-                                        <tr key={s.id}>
-                                            <td>{s.name}</td>
-                                            <td>
-                                                <code>{`${s.anfang}…`}</code>
-                                            </td>
-                                            <td>{s.bis}</td>
-                                            <td>{s.zuletzt ?? 'nie'}</td>
-                                            <td>
-                                                {s.gueltig ? (
-                                                    <button
-                                                        type="button"
-                                                        className="btn klein gefahr"
-                                                        onClick={() =>
-                                                            router.delete(
-                                                                `/admin/dienstkonten/schluessel/${s.id}`,
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Widerrufen
-                                                    </button>
-                                                ) : (
-                                                    'ungültig'
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </Tabellenrahmen>
+                        <Tabelle>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Schlüssel</TableHead>
+                                    <TableHead>Anfang</TableHead>
+                                    <TableHead>Gültig bis</TableHead>
+                                    <TableHead>Zuletzt benutzt</TableHead>
+                                    <TableHead>
+                                        <span className="sr-only">
+                                            Aktionen
+                                        </span>
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {k.schluessel.map((s) => (
+                                    <TableRow key={s.id}>
+                                        <TableCell>{s.name}</TableCell>
+                                        <TableCell>
+                                            <code>{`${s.anfang}…`}</code>
+                                        </TableCell>
+                                        <TableCell>{s.bis}</TableCell>
+                                        <TableCell>
+                                            {s.zuletzt ?? 'nie'}
+                                        </TableCell>
+                                        <TableCell>
+                                            {s.gueltig ? (
+                                                <Button
+                                                    variant="destructive"
+                                                    onClick={() =>
+                                                        router.delete(
+                                                            `/admin/dienstkonten/schluessel/${s.id}`,
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        )
+                                                    }
+                                                >
+                                                    Widerrufen
+                                                </Button>
+                                            ) : (
+                                                'ungültig'
+                                            )}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Tabelle>
                     ) : null}
                     {k.aktiv ? (
                         <Schluessel konto={k} maxTage={maxTage} />
                     ) : null}
-                    <button
-                        type="button"
-                        className="btn klein"
+                    <Button
+                        variant="outline"
                         onClick={() =>
                             router.put(
                                 `/admin/dienstkonten/${k.id}`,
@@ -130,10 +139,10 @@ export default function Dienstkonten({
                         }
                     >
                         {k.aktiv ? 'Sperren' : 'Entsperren'}
-                    </button>
-                </section>
+                    </Button>
+                </Card>
             ))}
-            <section className="karte">
+            <Card className="mb-4 px-5">
                 <h2>Dienstkonto anlegen</h2>
                 <form
                     className="formular"
@@ -148,9 +157,8 @@ export default function Dienstkonten({
                 >
                     <Feld name="Name" fehler={form.errors.name}>
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
-                                type="text"
                                 value={form.data.name}
                                 onChange={(e) =>
                                     form.setData('name', e.target.value)
@@ -160,9 +168,8 @@ export default function Dienstkonten({
                     </Feld>
                     <Feld name="Zweck" fehler={form.errors.purpose}>
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
-                                type="text"
                                 value={form.data.purpose}
                                 onChange={(e) =>
                                     form.setData('purpose', e.target.value)
@@ -173,23 +180,22 @@ export default function Dienstkonten({
                     <fieldset>
                         <legend className="font-medium">Rechte</legend>
                         {Object.entries(rechte).map(([wert, text]) => (
-                            <label key={wert} className="haken">
-                                <input
-                                    type="checkbox"
-                                    checked={form.data.scopes.includes(wert)}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'scopes',
-                                            e.target.checked
-                                                ? [...form.data.scopes, wert]
-                                                : form.data.scopes.filter(
-                                                      (s) => s !== wert,
-                                                  ),
-                                        )
-                                    }
-                                />
-                                {text}
-                            </label>
+                            <Checkbox
+                                key={wert}
+                                className="haken"
+                                checked={form.data.scopes.includes(wert)}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'scopes',
+                                        e.target.checked
+                                            ? [...form.data.scopes, wert]
+                                            : form.data.scopes.filter(
+                                                  (s) => s !== wert,
+                                              ),
+                                    )
+                                }
+                                label={text}
+                            />
                         ))}
                         {form.errors.scopes ? (
                             <p className="fehlertext" role="alert">
@@ -198,16 +204,16 @@ export default function Dienstkonten({
                         ) : null}
                     </fieldset>
                     <div>
-                        <button
+                        <Button
                             type="submit"
-                            className="btn primaer"
+                            size="lg"
                             disabled={form.processing}
                         >
                             Anlegen
-                        </button>
+                        </Button>
                     </div>
                 </form>
-            </section>
+            </Card>
         </div>
     );
 }
@@ -233,9 +239,8 @@ function Schluessel({
         >
             <Feld name="Neuer Schlüssel" fehler={form.errors.name}>
                 {(m) => (
-                    <input
+                    <Input
                         {...m}
-                        type="text"
                         placeholder="z. B. Registry 2027"
                         value={form.data.name}
                         onChange={(e) => form.setData('name', e.target.value)}
@@ -244,7 +249,7 @@ function Schluessel({
             </Feld>
             <Feld name="Tage gültig" fehler={form.errors.days}>
                 {(m) => (
-                    <input
+                    <Input
                         {...m}
                         type="number"
                         min={1}
@@ -256,9 +261,14 @@ function Schluessel({
                     />
                 )}
             </Feld>
-            <button type="submit" className="btn" disabled={form.processing}>
+            <Button
+                type="submit"
+                variant="outline"
+                size="lg"
+                disabled={form.processing}
+            >
                 Schlüssel ausstellen
-            </button>
+            </Button>
         </form>
     );
 }

@@ -1,4 +1,6 @@
+import { Button, Card, buttonClasses } from '@eduksx/ui';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import Rueckfrage from '@/components/rueckfrage';
 import { useState } from 'react';
 import { Badge, Kopf, Leer } from '@/components/bausteine';
 import { Auswahl, Eingabe, Haken } from '@/components/formular';
@@ -67,13 +69,9 @@ export default function Lernende({
                 titel="Lernende"
                 unter="Wer darf was: Auskunft und Sorgerecht sind getrennt eingestellt."
                 aktionen={
-                    <button
-                        type="button"
-                        className="btn primaer"
-                        onClick={() => setOffen('neu')}
-                    >
+                    <Button size="lg" onClick={() => setOffen('neu')}>
                         Lernende Person anlegen
-                    </button>
+                    </Button>
                 }
             />
             {offen === 'neu' || person ? (
@@ -108,9 +106,9 @@ export default function Lernende({
                     leer="alle Klassen"
                     optionen={listen.klassen.map((k) => [k.id, k.name])}
                 />
-                <button type="submit" className="btn">
+                <Button type="submit" variant="outline" size="lg">
                     Suchen
-                </button>
+                </Button>
             </form>
             {lernende.length ? (
                 <ul className="liste">
@@ -146,9 +144,8 @@ export default function Lernende({
                                     text="niemand erreichbar"
                                 />
                             )}
-                            <button
-                                type="button"
-                                className="btn klein"
+                            <Button
+                                variant="outline"
                                 aria-label={`${l.first_name} ${l.last_name} bearbeiten`}
                                 onClick={() => {
                                     setOffen(l.id);
@@ -156,7 +153,7 @@ export default function Lernende({
                                 }}
                             >
                                 Bearbeiten
-                            </button>
+                            </Button>
                         </li>
                     ))}
                 </ul>
@@ -166,12 +163,24 @@ export default function Lernende({
             {seite > 1 || mehr ? (
                 <nav className="aktionen" aria-label="Seiten">
                     {seite > 1 ? (
-                        <Link className="btn" href={adresse(seite - 1)}>
+                        <Link
+                            className={buttonClasses({
+                                variant: 'outline',
+                                size: 'lg',
+                            })}
+                            href={adresse(seite - 1)}
+                        >
                             Zurück
                         </Link>
                     ) : null}
                     {mehr ? (
-                        <Link className="btn" href={adresse(seite + 1)}>
+                        <Link
+                            className={buttonClasses({
+                                variant: 'outline',
+                                size: 'lg',
+                            })}
+                            href={adresse(seite + 1)}
+                        >
                             Weiter
                         </Link>
                     ) : null}
@@ -199,7 +208,7 @@ function Formular({
         is_active: p?.is_active ?? true,
     });
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>
                 {p ? `${p.first_name} ${p.last_name}` : 'Neue lernende Person'}
             </h2>
@@ -264,16 +273,12 @@ function Formular({
                     aendern={(an) => form.setData('is_active', an)}
                 />
                 <div className="aktionen">
-                    <button
-                        type="submit"
-                        className="btn primaer"
-                        disabled={form.processing}
-                    >
+                    <Button type="submit" size="lg" disabled={form.processing}>
                         Speichern
-                    </button>
-                    <button type="button" className="btn" onClick={fertig}>
+                    </Button>
+                    <Button variant="outline" size="lg" onClick={fertig}>
                         {p ? 'Schliessen' : 'Abbrechen'}
-                    </button>
+                    </Button>
                 </div>
             </form>
             {p ? (
@@ -298,7 +303,7 @@ function Formular({
                     Bezugspersonen lassen sich nach dem Speichern verbinden.
                 </p>
             )}
-        </section>
+        </Card>
     );
 }
 
@@ -397,31 +402,29 @@ function BeziehungForm({
                 </p>
             ) : null}
             <div className="aktionen">
-                <button
+                <Button
                     type="submit"
-                    className="btn"
+                    variant="outline"
+                    size="lg"
                     disabled={form.processing || form.data.user_id === ''}
                 >
                     {b ? 'Rechte speichern' : 'Verbinden'}
-                </button>
+                </Button>
                 {b ? (
-                    <button
-                        type="button"
-                        className="btn gefahr"
-                        onClick={() => {
-                            if (
-                                window.confirm(
-                                    `${b.name} von ${person.first_name} trennen?`,
-                                )
-                            ) {
-                                router.delete(`${adresse}/${b.id}`, {
-                                    preserveScroll: true,
-                                });
-                            }
-                        }}
+                    <Rueckfrage
+                        variant="destructive"
+                        size="lg"
+                        frage={`${b.name} von ${person.first_name} trennen?`}
+                        folge="Der Zugang zu diesem Kind endet sofort."
+                        knopf="Trennen"
+                        tun={() =>
+                            router.delete(`${adresse}/${b.id}`, {
+                                preserveScroll: true,
+                            })
+                        }
                     >
                         Trennen
-                    </button>
+                    </Rueckfrage>
                 ) : null}
             </div>
         </form>

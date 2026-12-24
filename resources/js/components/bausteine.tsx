@@ -1,8 +1,23 @@
+import {
+    Badge as Marke,
+    type BadgeVariant,
+    CountBadge,
+    EmptyState,
+    PageHeader,
+} from '@eduksx/ui';
 import { Link } from '@inertiajs/react';
 import { Fragment, type ReactNode } from 'react';
 import { kindfarbe } from '@/lib/anzeige';
 
 export type Ton = 'neutral' | 'info' | 'erfolg' | 'warnung' | 'fehler';
+
+const TON: Record<Ton, BadgeVariant> = {
+    neutral: 'outline',
+    info: 'info',
+    erfolg: 'success',
+    warnung: 'warning',
+    fehler: 'destructive',
+};
 
 /** Marke mit Zeichen und Text; die Farbe allein sagt nie etwas aus. */
 export function Badge({
@@ -15,10 +30,10 @@ export function Badge({
     text: ReactNode;
 }) {
     return (
-        <span className={`badge ${cls}`}>
+        <Marke variant={TON[cls]}>
             <span aria-hidden="true">{sym}</span>
             {text}
-        </span>
+        </Marke>
     );
 }
 
@@ -47,13 +62,12 @@ export function Kopf({
     aktionen?: ReactNode;
 }) {
     return (
-        <div className="seitenkopf">
-            <div>
-                <h1>{titel}</h1>
-                {unter ? <p className="muted">{unter}</p> : null}
-            </div>
-            {aktionen ? <div className="aktionen">{aktionen}</div> : null}
-        </div>
+        <PageHeader
+            className="mb-5"
+            title={titel}
+            description={unter}
+            actions={aktionen}
+        />
     );
 }
 
@@ -82,7 +96,10 @@ export function Kennzahl({
     unter: ReactNode;
 }) {
     return (
-        <Link className="karte kachel" href={href}>
+        <Link
+            className="kachel rounded-lg border bg-card p-4 shadow-xs"
+            href={href}
+        >
             <div className="titel">{titel}</div>
             <div className="zahl">{zahl}</div>
             <div className="small muted">{unter}</div>
@@ -91,16 +108,11 @@ export function Kennzahl({
 }
 
 export function Leer({ children }: { children: ReactNode }) {
-    return <p className="leer">{children}</p>;
+    return <EmptyState className="mb-4" title={children} />;
 }
 
 export function Zaehler({ zahl, was }: { zahl: number; was: string }) {
-    return zahl ? (
-        <span className="zaehler">
-            <span aria-hidden="true">{zahl > 99 ? '99+' : zahl}</span>
-            <span className="sr-only">{`, ${zahl} ${was}`}</span>
-        </span>
-    ) : null;
+    return zahl ? <CountBadge count={zahl} label={was} /> : null;
 }
 
 export function Kindmarke({ id, name }: { id: string; name: string }) {

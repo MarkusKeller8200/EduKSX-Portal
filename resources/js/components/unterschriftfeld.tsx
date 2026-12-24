@@ -1,3 +1,4 @@
+import { Button } from '@eduksx/ui';
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
 const TINTE = '#10233f';
@@ -93,14 +94,14 @@ export default function Unterschriftfeld({
                     onPointerCancel={absetzen}
                 />
             </div>
-            <button
-                type="button"
-                className="btn klein mt-2"
+            <Button
+                variant="outline"
+                className="mt-2"
                 disabled={leer}
                 onClick={loeschen}
             >
                 Nochmals
-            </button>
+            </Button>
         </div>
     );
 }

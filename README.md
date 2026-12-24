@@ -35,6 +35,10 @@ Unter Windows genügt ein Doppelklick auf `scripts/portal-aktualisieren.cmd`. Da
 Ordner und holt das Repository dann selbst. Startet die neue Version nicht, läuft die vorherige weiter. Die Adresse steht am Ende
 der Ausgabe (meist <http://localhost:8080>), Einstellungen in `docker/.env`.
 
+**Erste Anmeldung:** Das Skript schreibt den Zugang nach `docker/einmalpasswort.txt`. Das Einmalpasswort gilt 72 Stunden und
+führt direkt zum Setzen des eigenen Passworts. Danach die Datei löschen; sonst entfernt sie der nächste Lauf. Die Adresse des
+ersten Kontos lässt sich mit `PORTAL_ADMIN_EMAIL=…` vor dem Aufruf bestimmen.
+
 Beispielkonten im Demobetrieb: `eltern@`, `lernende@`, `lehrperson@` und `admin@portal.example`, Passwort `portal-demo-2026`.
 Meldungen auf das Gerät und die Installation als App verlangen HTTPS oder `localhost`.
 

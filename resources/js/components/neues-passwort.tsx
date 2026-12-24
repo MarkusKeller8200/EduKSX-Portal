@@ -1,3 +1,4 @@
+import { Input } from '@eduksx/ui';
 import { Feld } from '@/components/formular';
 
 type Werte = { password: string; password_confirmation: string };
@@ -19,7 +20,7 @@ export default function NeuesPasswort({
                 hinweis="Lang ist besser als kompliziert, zum Beispiel vier zufällige Wörter. Passwort-Manager sind willkommen."
             >
                 {(m) => (
-                    <input
+                    <Input
                         {...m}
                         type="password"
                         autoComplete="new-password"
@@ -31,7 +32,7 @@ export default function NeuesPasswort({
             </Feld>
             <Feld name="Neues Passwort wiederholen">
                 {(m) => (
-                    <input
+                    <Input
                         {...m}
                         type="password"
                         autoComplete="new-password"

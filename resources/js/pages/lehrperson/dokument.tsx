@@ -1,4 +1,6 @@
+import { Button, Card, buttonClasses } from '@eduksx/ui';
 import { Head, Link, router } from '@inertiajs/react';
+import Rueckfrage from '@/components/rueckfrage';
 import { Fakten, Kopf, Stand } from '@/components/bausteine';
 import { frist, zeitpunkt } from '@/lib/anzeige';
 
@@ -44,9 +46,8 @@ export default function Dokument({
                 aktionen={
                     offen ? (
                         <>
-                            <button
-                                type="button"
-                                className="btn primaer"
+                            <Button
+                                size="lg"
                                 onClick={() =>
                                     router.post(
                                         `${adresse}/erinnern`,
@@ -56,31 +57,28 @@ export default function Dokument({
                                 }
                             >
                                 Erinnern
-                            </button>
-                            <button
-                                type="button"
-                                className="btn gefahr"
-                                onClick={() => {
-                                    if (
-                                        window.confirm(
-                                            'Offene Anfragen zurückziehen? Bereits geleistete Unterschriften bleiben.',
-                                        )
-                                    ) {
-                                        router.post(
-                                            `${adresse}/zurueckziehen`,
-                                            {},
-                                            { preserveScroll: true },
-                                        );
-                                    }
-                                }}
+                            </Button>
+                            <Rueckfrage
+                                variant="destructive"
+                                size="lg"
+                                frage="Offene Anfragen zurückziehen?"
+                                folge="Bereits geleistete Unterschriften bleiben."
+                                knopf="Zurückziehen"
+                                tun={() =>
+                                    router.post(
+                                        `${adresse}/zurueckziehen`,
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
                             >
                                 Zurückziehen
-                            </button>
+                            </Rueckfrage>
                         </>
                     ) : null
                 }
             />
-            <section className="karte">
+            <Card className="mb-4 px-5">
                 {d.beschreibung ? (
                     <p className="mb-3 whitespace-pre-line">{d.beschreibung}</p>
                 ) : null}
@@ -106,7 +104,7 @@ export default function Dokument({
                         ],
                     ]}
                 />
-            </section>
+            </Card>
             <ul className="liste">
                 {anfragen.map((a) => (
                     <li key={a.id} className="eintrag flex-wrap">
@@ -134,7 +132,9 @@ export default function Dokument({
                         <Stand status={a.status} text={a.statusText} />
                         {a.antworten.length ? (
                             <Link
-                                className="btn klein"
+                                className={buttonClasses({
+                                    variant: 'outline',
+                                })}
                                 href={`${adresse}/nachweis/${a.id}`}
                                 aria-label={`Nachweis für ${a.kind}`}
                             >

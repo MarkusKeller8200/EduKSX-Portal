@@ -16,3 +16,5 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Installierbare Web-App mit Meldungen ohne Inhalt, Ruhezeit und E-Mail (#12)
 - Schnittstelle `/api/v1` für Fachmodule mit Beschreibung nach OpenAPI (#13)
 - Skript `scripts/portal-aktualisieren.sh`: mergen, auschecken, bauen, Docker «eduksx-portal» (#14)
+- Erste Anmeldung mit Einmalpasswort: Das Skript schreibt den Zugang nach `docker/einmalpasswort.txt` (#5, #14)
+- Oberfläche aus den Bausteinen von `@eduksx/ui` (#12)

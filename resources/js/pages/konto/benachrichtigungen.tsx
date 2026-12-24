@@ -1,3 +1,4 @@
+import { Alert, Button, Card } from '@eduksx/ui';
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { Kopf } from '@/components/bausteine';
@@ -45,11 +46,11 @@ export default function Benachrichtigungen({
             {push && schluessel ? (
                 <Geraete schluessel={schluessel} geraete={geraete} />
             ) : (
-                <p className="meldung">
+                <Alert>
                     Meldungen auf das Gerät sind an dieser Schule ausgeschaltet.
-                </p>
+                </Alert>
             )}
-            <section className="karte">
+            <Card className="mb-4 px-5">
                 <h2>Wie und wann</h2>
                 <form
                     className="formular"
@@ -101,16 +102,16 @@ export default function Benachrichtigungen({
                         </p>
                     </fieldset>
                     <div>
-                        <button
+                        <Button
                             type="submit"
-                            className="btn primaer"
+                            size="lg"
                             disabled={form.processing}
                         >
                             Speichern
-                        </button>
+                        </Button>
                     </div>
                 </form>
-            </section>
+            </Card>
         </div>
     );
 }
@@ -150,7 +151,7 @@ function Geraete({
         }
     };
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>Meldungen auf dieses Gerät</h2>
             {geraete.length ? (
                 <ul className="mb-3">
@@ -168,9 +169,8 @@ function Geraete({
                                     {`seit ${datum(g.seit)}`}
                                 </span>
                             </span>
-                            <button
-                                type="button"
-                                className="btn klein"
+                            <Button
+                                variant="outline"
                                 aria-label={`${g.name} entfernen`}
                                 onClick={() => {
                                     if (g.dieses) {
@@ -185,7 +185,7 @@ function Geraete({
                                 }}
                             >
                                 Entfernen
-                            </button>
+                            </Button>
                         </li>
                     ))}
                 </ul>
@@ -193,19 +193,18 @@ function Geraete({
             {moeglich ? (
                 <div className="aktionen">
                     {dieses ? null : (
-                        <button
-                            type="button"
-                            className="btn primaer"
+                        <Button
+                            size="lg"
                             disabled={laeuft}
                             onClick={() => void einschalten()}
                         >
                             Auf diesem Gerät einschalten
-                        </button>
+                        </Button>
                     )}
                     {geraete.length ? (
-                        <button
-                            type="button"
-                            className="btn"
+                        <Button
+                            variant="outline"
+                            size="lg"
                             onClick={() =>
                                 router.post(
                                     '/konto/benachrichtigungen/test',
@@ -215,7 +214,7 @@ function Geraete({
                             }
                         >
                             Testmeldung senden
-                        </button>
+                        </Button>
                     ) : null}
                 </div>
             ) : (
@@ -230,6 +229,6 @@ function Geraete({
                     {fehler}
                 </p>
             ) : null}
-        </section>
+        </Card>
     );
 }

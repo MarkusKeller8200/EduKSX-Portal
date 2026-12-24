@@ -1,6 +1,6 @@
 # EduKSX-Portal – Projektstand
 
-> Stand 2026-12-24 (02:55): 0.2.0 ist umgesetzt und als Pull Request im Beta-Test. Es läuft lokal in Docker mit erfundenen Daten.
+> Stand 2026-12-24 (03:12): 0.2.0 ist umgesetzt und als Pull Request im Beta-Test. Es läuft lokal in Docker mit erfundenen Daten.
 > Als Nächstes: testen, Fragen in [FRAGEN.md](FRAGEN.md) beantworten, Datenschutz-Folgenabschätzung (#3).
 
 ## Umgesetzt
@@ -19,6 +19,8 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | Installierbare Web-App, Benachrichtigungen | #12 | Im Test | 0.2.0 |
 | Schnittstelle `/api/v1` | #13 | Im Test | 0.2.0 |
 | Skript und Docker «eduksx-portal» | #14 | Im Test | 0.2.0 |
+| Erste Anmeldung mit Einmalpasswort-Datei | #5, #14 | Im Test | 0.2.0 |
+| Oberfläche aus `@eduksx/ui` | #12 | Im Test | 0.2.0 |
 
 ## Offen bzw. geplant
 

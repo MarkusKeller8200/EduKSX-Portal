@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_step
  * @property Carbon|null $last_login_at
+ * @property Carbon|null $one_time_password_until
  * @property bool $notify_push
  * @property bool $notify_mail
  * @property string|null $quiet_from
@@ -57,6 +58,7 @@ class User extends Authenticatable
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'one_time_password_until' => 'datetime',
         ];
     }
 

@@ -1,3 +1,4 @@
+import { Button, Alert, Input, buttonClasses } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
 import { type Passkey, PasskeyVerwaltung } from '@/components/passkeys';
@@ -31,7 +32,7 @@ export default function ZweiFaktor({
             <Head title="Zweiter Faktor" />
             <h1>Zweiter Faktor</h1>
             {codes ? (
-                <section className="meldung warnung">
+                <Alert variant="warning">
                     <h2>Wiederherstellungscodes</h2>
                     <p>
                         Jetzt ausdrucken oder im Passwort-Manager ablegen. Jeder
@@ -46,11 +47,14 @@ export default function ZweiFaktor({
                         ))}
                     </ul>
                     <p className="mt-3">
-                        <Link className="btn primaer" href={ziel}>
+                        <Link
+                            className={buttonClasses({ size: 'lg' })}
+                            href={ziel}
+                        >
                             Weiter
                         </Link>
                     </p>
-                </section>
+                </Alert>
             ) : null}
             {nurApp || eingerichtet ? null : (
                 <>
@@ -90,7 +94,7 @@ export default function ZweiFaktor({
                 </>
             )}
             <form
-                className="formular karte mt-4"
+                className="formular mt-4 rounded-xl border bg-card p-5"
                 noValidate
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -111,9 +115,8 @@ export default function ZweiFaktor({
                     fehler={form.errors.code}
                 >
                     {(m) => (
-                        <input
+                        <Input
                             {...m}
-                            type="text"
                             autoComplete="one-time-code"
                             required
                             value={form.data.code}
@@ -124,13 +127,14 @@ export default function ZweiFaktor({
                     )}
                 </Feld>
                 <div>
-                    <button
+                    <Button
                         type="submit"
-                        className={eingerichtet ? 'btn' : 'btn primaer'}
+                        size="lg"
+                        variant={eingerichtet ? 'outline' : 'default'}
                         disabled={form.processing}
                     >
                         {eingerichtet ? 'Neue Codes erzeugen' : 'Einrichten'}
-                    </button>
+                    </Button>
                 </div>
             </form>
         </div>

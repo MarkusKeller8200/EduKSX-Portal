@@ -1,4 +1,6 @@
+import { Button, Card } from '@eduksx/ui';
 import { Head, router, useForm } from '@inertiajs/react';
+import Rueckfrage from '@/components/rueckfrage';
 import { useState } from 'react';
 import { Badge, Kopf, Leer } from '@/components/bausteine';
 import {
@@ -35,13 +37,9 @@ export default function Journal({
             <Kopf
                 titel="Journal"
                 aktionen={
-                    <button
-                        type="button"
-                        className="btn primaer"
-                        onClick={() => setOffen('neu')}
-                    >
+                    <Button size="lg" onClick={() => setOffen('neu')}>
                         Neuer Eintrag
-                    </button>
+                    </Button>
                 }
             />
             {offen === 'neu' || eintrag ? (
@@ -57,7 +55,7 @@ export default function Journal({
             ) : null}
             {eintraege.length ? (
                 eintraege.map((e) => (
-                    <article key={e.id} className="karte">
+                    <Card key={e.id} className="mb-4 px-5">
                         <h2>{e.titel}</h2>
                         <p className="small muted">
                             {`${e.kind}, ${datum(e.am)}, ${e.von}`}
@@ -82,9 +80,8 @@ export default function Journal({
                         </p>
                         {e.eigener ? (
                             <div className="aktionen mt-3">
-                                <button
-                                    type="button"
-                                    className="btn klein"
+                                <Button
+                                    variant="outline"
                                     aria-label={`${e.titel} bearbeiten`}
                                     onClick={() => {
                                         setOffen(e.id);
@@ -92,29 +89,25 @@ export default function Journal({
                                     }}
                                 >
                                     Bearbeiten
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn klein gefahr"
+                                </Button>
+                                <Rueckfrage
+                                    variant="destructive"
                                     aria-label={`${e.titel} löschen`}
-                                    onClick={() => {
-                                        if (
-                                            window.confirm(
-                                                `Eintrag «${e.titel}» löschen?`,
-                                            )
-                                        ) {
-                                            router.delete(
-                                                `/lehrperson/journal/${e.id}`,
-                                                { preserveScroll: true },
-                                            );
-                                        }
-                                    }}
+                                    frage={`Eintrag «${e.titel}» löschen?`}
+                                    folge="Die Familie sieht den Eintrag danach nicht mehr."
+                                    knopf="Löschen"
+                                    tun={() =>
+                                        router.delete(
+                                            `/lehrperson/journal/${e.id}`,
+                                            { preserveScroll: true },
+                                        )
+                                    }
                                 >
                                     Löschen
-                                </button>
+                                </Rueckfrage>
                             </div>
                         ) : null}
-                    </article>
+                    </Card>
                 ))
             ) : (
                 <Leer>Noch keine Einträge.</Leer>
@@ -148,7 +141,7 @@ function Formular({
     });
     const optionen = { preserveScroll: true, onSuccess: fertig };
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>{e ? `Eintrag für ${e.kind}` : 'Neuer Eintrag'}</h2>
             <form
                 className="formular"
@@ -209,18 +202,14 @@ function Formular({
                     aendern={(an) => form.setData('is_visible_to_student', an)}
                 />
                 <div className="aktionen">
-                    <button
-                        type="submit"
-                        className="btn primaer"
-                        disabled={form.processing}
-                    >
+                    <Button type="submit" size="lg" disabled={form.processing}>
                         Speichern
-                    </button>
-                    <button type="button" className="btn" onClick={fertig}>
+                    </Button>
+                    <Button variant="outline" size="lg" onClick={fertig}>
                         Abbrechen
-                    </button>
+                    </Button>
                 </div>
             </form>
-        </section>
+        </Card>
     );
 }

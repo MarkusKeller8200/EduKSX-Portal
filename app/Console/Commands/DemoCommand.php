@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 /** Erfundene Schule anlegen; nur im Demobetrieb und nur in eine leere Datenbank */
 class DemoCommand extends Command
 {
-    protected $signature = 'portal:demo {--sperren : ohne Demobetrieb die Beispielkonten sperren, sonst nichts tun}';
+    protected $signature = 'portal:demo {--sperren : ohne Demobetrieb die Beispielkonten sperren, sonst nichts tun} {--zugaenge : nur die Zugänge der Beispielkonten zeigen}';
 
     protected $description = 'Erfundene Schule mit Beispielkonten anlegen (nur mit PORTAL_DEMO=true)';
 
@@ -28,6 +28,11 @@ class DemoCommand extends Command
 
             return self::FAILURE;
         }
+        if ($this->option('zugaenge')) {
+            $this->logins();
+
+            return self::SUCCESS;
+        }
         if (User::query()->where('email', Demodaten::LOGINS[0]['email'])->exists()) {
             (clone $examples)->where('is_active', false)->get()->each(fn (User $u): bool => $u->update(['is_active' => true]));
             $this->info('Die Demodaten sind schon da.');
@@ -40,11 +45,17 @@ class DemoCommand extends Command
             return self::FAILURE;
         }
         $demo->create();
-        $this->info('Demodaten angelegt. Passwort aller Beispielkonten: '.Demodaten::PASSWORD);
+        $this->info('Demodaten angelegt.');
+        $this->logins();
+
+        return self::SUCCESS;
+    }
+
+    private function logins(): void
+    {
+        $this->line('Passwort aller Beispielkonten: '.Demodaten::PASSWORD);
         foreach (Demodaten::LOGINS as $login) {
             $this->line("  {$login['name']}: {$login['email']}");
         }
-
-        return self::SUCCESS;
     }
 }

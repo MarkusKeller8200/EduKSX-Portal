@@ -1,7 +1,16 @@
+import {
+    Button,
+    Input,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Kopf, Leer } from '@/components/bausteine';
 import { Auswahl, Eingabe } from '@/components/formular';
-import Tabellenrahmen from '@/components/tabellenrahmen';
+import Tabelle from '@/components/tabelle';
 import { anzahl, note } from '@/lib/anzeige';
 
 type Zeile = {
@@ -126,86 +135,81 @@ export default function Erfassen({
                             fehler={fehler.assessed_on}
                         />
                     </div>
-                    <Tabellenrahmen className="stapelt paarweise">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Name</th>
-                                    <th scope="col" className="w-24">
-                                        Note
-                                    </th>
-                                    <th scope="col" className="w-32">
-                                        Punkte
-                                    </th>
-                                    <th scope="col">Kommentar</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {zeilen.map((z, i) => (
-                                    <tr key={z.student_id}>
-                                        <th scope="row">{z.name}</th>
-                                        {(
-                                            [
-                                                ['note', 'Note'],
-                                                ['punkte', 'Punkte'],
-                                                ['kommentar', 'Kommentar'],
-                                            ] as const
-                                        ).map(([feld, titel]) => {
-                                            const f =
-                                                fehler[
-                                                    `eintraege.${i}.${feld}`
-                                                ];
-                                            return (
-                                                <td
-                                                    key={feld}
-                                                    data-titel={titel}
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        inputMode={
-                                                            feld === 'note'
-                                                                ? 'decimal'
-                                                                : undefined
-                                                        }
-                                                        aria-label={`${titel} für ${z.name}`}
-                                                        aria-invalid={
-                                                            f ? true : undefined
-                                                        }
-                                                        aria-describedby={
-                                                            f
-                                                                ? `f-${feld}-${i}`
-                                                                : undefined
-                                                        }
-                                                        value={
-                                                            form.data.eintraege[
-                                                                i
-                                                            ][feld]
-                                                        }
-                                                        onChange={(e) =>
-                                                            setzen(
-                                                                i,
-                                                                feld,
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                    />
-                                                    {f ? (
-                                                        <span
-                                                            id={`f-${feld}-${i}`}
-                                                            className="fehlertext"
-                                                            role="alert"
-                                                        >
-                                                            {f}
-                                                        </span>
-                                                    ) : null}
-                                                </td>
-                                            );
-                                        })}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </Tabellenrahmen>
+                    <Tabelle className="stapelt paarweise">
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead scope="col">Name</TableHead>
+                                <TableHead scope="col" className="w-24">
+                                    Note
+                                </TableHead>
+                                <TableHead scope="col" className="w-32">
+                                    Punkte
+                                </TableHead>
+                                <TableHead scope="col">Kommentar</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {zeilen.map((z, i) => (
+                                <TableRow key={z.student_id}>
+                                    <TableHead scope="row">{z.name}</TableHead>
+                                    {(
+                                        [
+                                            ['note', 'Note'],
+                                            ['punkte', 'Punkte'],
+                                            ['kommentar', 'Kommentar'],
+                                        ] as const
+                                    ).map(([feld, titel]) => {
+                                        const f =
+                                            fehler[`eintraege.${i}.${feld}`];
+                                        return (
+                                            <TableCell
+                                                key={feld}
+                                                data-titel={titel}
+                                            >
+                                                <Input
+                                                    inputMode={
+                                                        feld === 'note'
+                                                            ? 'decimal'
+                                                            : undefined
+                                                    }
+                                                    aria-label={`${titel} für ${z.name}`}
+                                                    aria-invalid={
+                                                        f ? true : undefined
+                                                    }
+                                                    aria-describedby={
+                                                        f
+                                                            ? `f-${feld}-${i}`
+                                                            : undefined
+                                                    }
+                                                    value={
+                                                        form.data.eintraege[i][
+                                                            feld
+                                                        ]
+                                                    }
+                                                    onChange={(e) =>
+                                                        setzen(
+                                                            i,
+                                                            feld,
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                />
+                                                {f ? (
+                                                    <span
+                                                        id={`f-${feld}-${i}`}
+                                                        className="fehlertext"
+                                                        role="alert"
+                                                    >
+                                                        {f}
+                                                    </span>
+                                                ) : null}
+                                            </TableCell>
+                                        );
+                                    })}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Tabelle>
                     <p className="small muted">
                         {noten.length
                             ? `Durchschnitt ${note(noten.reduce((a, b) => a + b, 0) / noten.length)} aus ${anzahl(noten.length, 'Note', 'Noten')}, nur für Sie sichtbar. `
@@ -219,24 +223,24 @@ export default function Erfassen({
                         </p>
                     ) : null}
                     <div className="aktionen">
-                        <button
+                        <Button
                             type="submit"
-                            className="btn primaer"
+                            size="lg"
                             disabled={form.processing}
                         >
                             {veroeffentlicht
                                 ? 'Änderungen speichern'
                                 : 'Veröffentlichen'}
-                        </button>
+                        </Button>
                         {veroeffentlicht ? null : (
-                            <button
-                                type="button"
-                                className="btn"
+                            <Button
+                                variant="outline"
+                                size="lg"
                                 disabled={form.processing}
                                 onClick={() => speichern(false)}
                             >
                                 Als Entwurf speichern
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </form>

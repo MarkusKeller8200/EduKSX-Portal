@@ -1,3 +1,4 @@
+import { Button, Card } from '@eduksx/ui';
 import { Head } from '@inertiajs/react';
 import { Fakten, Kopf, Leer } from '@/components/bausteine';
 import { zeitpunkt } from '@/lib/anzeige';
@@ -29,16 +30,16 @@ export default function Nachweis({
             <Kopf
                 titel="Nachweis der Unterschrift"
                 aktionen={
-                    <button
-                        type="button"
-                        className="btn"
+                    <Button
+                        variant="outline"
+                        size="lg"
                         onClick={() => window.print()}
                     >
                         Drucken
-                    </button>
+                    </Button>
                 }
             />
-            <section className="karte">
+            <Card className="mb-4 px-5">
                 <Fakten
                     paare={[
                         ['Dokument', d.titel],
@@ -48,12 +49,12 @@ export default function Nachweis({
                         ['Prüfsumme (SHA-256)', <code>{d.pruefsumme}</code>],
                     ]}
                 />
-            </section>
+            </Card>
             {unterschriften.length ? null : (
                 <Leer>Noch keine Unterschrift.</Leer>
             )}
             {unterschriften.map((u) => (
-                <section key={`${u.name}${u.am}`} className="karte">
+                <Card key={`${u.name}${u.am}`} className="mb-4 px-5">
                     <h2>{u.name}</h2>
                     {u.bild ? (
                         <img
@@ -81,7 +82,7 @@ export default function Nachweis({
                             ],
                         ]}
                     />
-                </section>
+                </Card>
             ))}
             <p className="small muted">
                 Einfache elektronische Unterschrift. Sie ist einer

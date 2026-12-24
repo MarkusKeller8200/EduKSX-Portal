@@ -39,3 +39,6 @@ Stand: 2026-12-24. Umgesetzt ist jeweils die Annahme; eine andere Antwort wird a
 | F21 | Was geschieht mit Konten von Eltern, deren Kind ausgetreten ist? | bleiben ohne Zugriff auf Inhalte, bis die Administration sie sperrt | Offen |
 | F22 | Sollen auch Aufrufe von Listen ins Protokoll? | nein, nur einzelne Kinder und Dokumente | Offen |
 | F23 | Wohin und wie oft wird gesichert? | noch keine Sicherung; vor echten Daten nötig | Offen |
+| F24 | Was soll die Einmalpasswort-Datei enthalten? | Adresse, E-Mail und Einmalpasswort des ersten Kontos der Administration, 72 Stunden gültig, nur zum Setzen des eigenen Passworts; im Demobetrieb die Beispielkonten | Offen |
+| F25 | Soll das Portal die Rollen und Rechte aus Core übernehmen? | nein, vier feste Rollen und der Bezug zum Kind genügen | Offen |
+| F26 | Was gilt für `Sitemap`, `RightsOverview` und `ModuleSwitcher`, die in EduKSX-UI 0.13.0 fehlen oder eine Modulliste brauchen? | nachrüsten, sobald veröffentlicht bzw. Registry angebunden | Offen |

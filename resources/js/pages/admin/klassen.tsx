@@ -1,3 +1,4 @@
+import { Alert, Button, Card } from '@eduksx/ui';
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { Badge, Kopf, Leer } from '@/components/bausteine';
@@ -36,13 +37,9 @@ export default function Klassen({
                 titel="Klassen"
                 unter="Eine Lehrperson sieht nur die Lernenden ihrer Klassen."
                 aktionen={
-                    <button
-                        type="button"
-                        className="btn primaer"
-                        onClick={() => setOffen('neu')}
-                    >
+                    <Button size="lg" onClick={() => setOffen('neu')}>
                         Klasse anlegen
-                    </button>
+                    </Button>
                 }
             />
             {offen === 'neu' || klasse ? (
@@ -78,9 +75,8 @@ export default function Klassen({
                                     text="abgeschlossen"
                                 />
                             )}
-                            <button
-                                type="button"
-                                className="btn klein"
+                            <Button
+                                variant="outline"
                                 aria-label={`${k.name} bearbeiten`}
                                 onClick={() => {
                                     setOffen(k.id);
@@ -88,7 +84,7 @@ export default function Klassen({
                                 }}
                             >
                                 Bearbeiten
-                            </button>
+                            </Button>
                         </li>
                     ))}
                 </ul>
@@ -118,7 +114,7 @@ function Formular({
     });
     const optionen = { preserveScroll: true, onSuccess: fertig };
     return (
-        <section className="karte">
+        <Card className="mb-4 px-5">
             <h2>{klasse ? klasse.name : 'Neue Klasse'}</h2>
             <form
                 className="formular"
@@ -157,9 +153,7 @@ function Formular({
                         fehler={form.errors.teachers}
                     />
                 ) : (
-                    <p className="meldung">
-                        Zuerst unter Konten eine Lehrperson anlegen.
-                    </p>
+                    <Alert>Zuerst unter Konten eine Lehrperson anlegen.</Alert>
                 )}
                 <Haken
                     name="Klasse ist aktiv"
@@ -167,18 +161,14 @@ function Formular({
                     aendern={(an) => form.setData('is_active', an)}
                 />
                 <div className="aktionen">
-                    <button
-                        type="submit"
-                        className="btn primaer"
-                        disabled={form.processing}
-                    >
+                    <Button type="submit" size="lg" disabled={form.processing}>
                         Speichern
-                    </button>
-                    <button type="button" className="btn" onClick={fertig}>
+                    </Button>
+                    <Button variant="outline" size="lg" onClick={fertig}>
                         Abbrechen
-                    </button>
+                    </Button>
                 </div>
             </form>
-        </section>
+        </Card>
     );
 }

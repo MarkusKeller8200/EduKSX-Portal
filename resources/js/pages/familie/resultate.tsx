@@ -1,3 +1,4 @@
+import { NativeSelect } from '@eduksx/ui';
 import { useState } from 'react';
 import { Badge, Leer } from '@/components/bausteine';
 import Gesehen from '@/components/gesehen';
@@ -38,7 +39,7 @@ export default function Resultate({
             {faecher.length > 1 ? (
                 <label className="suchfeld mb-4 grid max-w-xs gap-1">
                     <span className="font-medium">Fach</span>
-                    <select
+                    <NativeSelect
                         value={fach}
                         onChange={(e) => setFach(e.target.value)}
                     >
@@ -46,7 +47,7 @@ export default function Resultate({
                         {faecher.map((f) => (
                             <option key={f}>{f}</option>
                         ))}
-                    </select>
+                    </NativeSelect>
                 </label>
             ) : null}
             {sichtbar.length ? (

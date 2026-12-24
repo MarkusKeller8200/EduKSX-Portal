@@ -1,3 +1,4 @@
+import { buttonClasses } from '@eduksx/ui';
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { Kindmarke } from '@/components/bausteine';
@@ -50,7 +51,9 @@ export default function Kindseite({
                             <Link
                                 key={g.id}
                                 href={`/kinder/${g.id}/${bereich}`}
-                                className="btn klein"
+                                className={buttonClasses({
+                                    variant: 'outline',
+                                })}
                             >
                                 {`Zu ${g.vorname}`}
                             </Link>

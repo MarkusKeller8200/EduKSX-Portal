@@ -1,3 +1,4 @@
+import { buttonClasses } from '@eduksx/ui';
 import {
     CalendarX,
     ChartNoAxesColumn,
@@ -32,7 +33,10 @@ export default function Willkommen() {
                     </li>
                 ))}
             </ul>
-            <Link href="/anmelden" className="btn primaer breit">
+            <Link
+                href="/anmelden"
+                className={buttonClasses({ size: 'lg', className: 'w-full' })}
+            >
                 Anmelden
             </Link>
             <p className="small muted mt-4">

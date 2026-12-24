@@ -1,7 +1,18 @@
+import {
+    Alert,
+    Button,
+    Card,
+    Input,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@eduksx/ui';
 import { Head, useForm } from '@inertiajs/react';
 import { Kopf } from '@/components/bausteine';
-import { Feld } from '@/components/formular';
-import Tabellenrahmen from '@/components/tabellenrahmen';
+import { Feld, Haken } from '@/components/formular';
+import Tabelle from '@/components/tabelle';
 
 type Einstellung = {
     key: string;
@@ -29,16 +40,12 @@ export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
     const schalter = (key: string) => {
         const e = einstellungen.find((x) => x.key === key)!;
         return (
-            <label className="haken">
-                <input
-                    type="checkbox"
-                    checked={Boolean(form.data.werte[key])}
-                    disabled={e.gesperrt !== null}
-                    onChange={(x) => setzen(key, x.target.checked)}
-                />
-                {e.name}
-                {e.gesperrt ? ` (festgelegt durch ${e.gesperrt})` : ''}
-            </label>
+            <Haken
+                an={Boolean(form.data.werte[key])}
+                gesperrt={e.gesperrt !== null}
+                aendern={(an) => setzen(key, an)}
+                name={`${e.name}${e.gesperrt ? ` (festgelegt durch ${e.gesperrt})` : ''}`}
+            />
         );
     };
     const zahlfelder = (passt: (key: string) => boolean) =>
@@ -55,7 +62,7 @@ export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
                     }
                 >
                     {(m) => (
-                        <input
+                        <Input
                             {...m}
                             type="number"
                             min={e.von ?? undefined}
@@ -80,13 +87,13 @@ export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
                     form.put('/admin/betrieb', { preserveScroll: true });
                 }}
             >
-                <section className="karte">
+                <Card className="mb-4 px-5">
                     <h2>Funktionen</h2>
                     {versand ? null : (
-                        <p className="meldung">
+                        <Alert>
                             Der E-Mail-Versand ist nicht eingerichtet. Hinweise
                             gehen darum nur an die App.
-                        </p>
+                        </Alert>
                     )}
                     {einstellungen
                         .filter(
@@ -100,8 +107,8 @@ export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
                     <div className="zeile mt-3">
                         {zahlfelder((key) => !key.startsWith('loeschfristen.'))}
                     </div>
-                </section>
-                <section className="karte">
+                </Card>
+                <Card className="mb-4 px-5">
                     <h2>Löschfristen</h2>
                     <p className="small muted">
                         Täglich um 3.15 Uhr. Die Fristen sind ein Vorschlag und
@@ -122,41 +129,38 @@ export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
                         Das löscht der nächste Lauf nach den gespeicherten
                         Fristen
                     </h3>
-                    <Tabellenrahmen>
-                        <table className="kompakt">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Was</th>
-                                    <th scope="col">Frist</th>
-                                    <th scope="col">Anzahl</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {loeschen.map((l) => (
-                                    <tr key={l.was}>
-                                        <th scope="row">{l.was}</th>
-                                        <td>{l.frist}</td>
-                                        <td className="zahlrechts">
-                                            {l.anzahl}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </Tabellenrahmen>
-                </section>
+                    <Tabelle>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead scope="col">Was</TableHead>
+                                <TableHead scope="col">Frist</TableHead>
+                                <TableHead scope="col">Anzahl</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loeschen.map((l) => (
+                                <TableRow key={l.was}>
+                                    <TableHead scope="row">{l.was}</TableHead>
+                                    <TableCell>{l.frist}</TableCell>
+                                    <TableCell numeric>{l.anzahl}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Tabelle>
+                </Card>
                 {form.errors.werte ? (
                     <p className="fehlertext" role="alert">
                         {form.errors.werte}
                     </p>
                 ) : null}
-                <button
+                <Button
                     type="submit"
-                    className="btn primaer mt-4"
+                    size="lg"
+                    className="mt-4"
                     disabled={form.processing}
                 >
                     Speichern
-                </button>
+                </Button>
             </form>
         </div>
     );

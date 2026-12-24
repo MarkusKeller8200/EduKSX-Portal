@@ -1,3 +1,4 @@
+import { Card, buttonClasses } from '@eduksx/ui';
 import {
     CalendarX,
     ChartNoAxesColumn,
@@ -41,7 +42,7 @@ export default function Start({
                     unter="von Eltern und Lernenden"
                 />
             </div>
-            <section className="karte">
+            <Card className="mb-4 px-5">
                 <h2>Heute abwesend</h2>
                 {heute.length ? (
                     <ul className="grid gap-1">
@@ -55,7 +56,7 @@ export default function Start({
                 ) : (
                     <p className="muted">Niemand gemeldet.</p>
                 )}
-            </section>
+            </Card>
             <h2 className="mt-6 mb-2">Schnell zu</h2>
             <nav className="grid gap-3 sm:grid-cols-2" aria-label="Schnell zu">
                 {(
@@ -83,7 +84,11 @@ export default function Start({
                     <Link
                         key={adresse}
                         href={adresse}
-                        className="btn justify-start"
+                        className={buttonClasses({
+                            variant: 'outline',
+                            size: 'lg',
+                            className: 'justify-start',
+                        })}
                     >
                         <Symbol aria-hidden="true" />
                         {titel}

@@ -1,17 +1,23 @@
 import {
+    Alert,
+    Button,
+    Checkbox,
+    Field,
+    Input,
+    NativeSelect,
+    RadioGroup,
+    Textarea,
+} from '@eduksx/ui';
+import {
     type InputHTMLAttributes,
     type ReactNode,
     type TextareaHTMLAttributes,
-    useId,
 } from 'react';
 
-type Eigenschaften = {
-    id: string;
-    'aria-invalid'?: true;
-    'aria-describedby'?: string;
-};
+/** Kennung und Verweise setzt `Field` aus @eduksx/ui selbst. */
+type Eigenschaften = Record<string, never>;
 
-/** Beschriftetes Feld mit Hinweis und Fehlermeldung. Das Feld selbst bekommt die passenden Merkmale. */
+/** Beschriftetes Feld mit Hinweis und Fehlermeldung */
 export function Feld({
     name,
     fehler,
@@ -23,32 +29,10 @@ export function Feld({
     hinweis?: ReactNode;
     children: (eigenschaften: Eigenschaften) => ReactNode;
 }) {
-    const id = useId();
-    const beschreibung =
-        [hinweis ? `${id}-hinweis` : '', fehler ? `${id}-fehler` : '']
-            .filter(Boolean)
-            .join(' ') || undefined;
     return (
-        <div className="feld grid gap-1">
-            <label htmlFor={id} className="font-medium">
-                {name}
-            </label>
-            {children({
-                id: id,
-                'aria-invalid': fehler ? true : undefined,
-                'aria-describedby': beschreibung,
-            })}
-            {hinweis ? (
-                <span id={`${id}-hinweis`} className="small muted">
-                    {hinweis}
-                </span>
-            ) : null}
-            {fehler ? (
-                <span id={`${id}-fehler`} className="fehlertext" role="alert">
-                    {fehler}
-                </span>
-            ) : null}
-        </div>
+        <Field label={name} hint={hinweis} error={fehler} className="feld">
+            {children({})}
+        </Field>
     );
 }
 
@@ -63,20 +47,18 @@ export function Einmalig({
     children: ReactNode;
 }) {
     return (
-        <div className="meldung warnung" role="status">
-            <strong>{titel}</strong>
+        <Alert variant="warning" title={titel} announce>
             <p>{children}</p>
             <p>
                 <code className="break-all">{text}</code>{' '}
-                <button
-                    type="button"
-                    className="btn klein"
+                <Button
+                    variant="outline"
                     onClick={() => void navigator.clipboard?.writeText(text)}
                 >
                     Kopieren
-                </button>
+                </Button>
             </p>
-        </div>
+        </Alert>
     );
 }
 
@@ -100,8 +82,7 @@ export function Eingabe({
     return (
         <Feld name={name} fehler={fehler} hinweis={hinweis}>
             {(m) => (
-                <input
-                    type="text"
+                <Input
                     {...rest}
                     {...m}
                     value={wert}
@@ -124,7 +105,7 @@ export function Textfeld({
     return (
         <Feld name={name} fehler={fehler} hinweis={hinweis}>
             {(m) => (
-                <textarea
+                <Textarea
                     rows={4}
                     {...rest}
                     {...m}
@@ -149,7 +130,7 @@ export function Auswahl({
     return (
         <Feld name={name} fehler={fehler} hinweis={hinweis}>
             {(m) => (
-                <select
+                <NativeSelect
                     {...m}
                     value={wert}
                     onChange={(e) => aendern(e.target.value)}
@@ -162,7 +143,7 @@ export function Auswahl({
                             {text}
                         </option>
                     ))}
-                </select>
+                </NativeSelect>
             )}
         </Feld>
     );
@@ -180,15 +161,39 @@ export function Haken({
     gesperrt?: boolean;
 }) {
     return (
-        <label className="haken">
-            <input
-                type="checkbox"
-                checked={an}
-                disabled={gesperrt}
-                onChange={(e) => aendern(e.target.checked)}
-            />
-            <span>{name}</span>
-        </label>
+        <Checkbox
+            className="haken"
+            label={name}
+            checked={an}
+            disabled={gesperrt}
+            onChange={(e) => aendern(e.target.checked)}
+        />
+    );
+}
+
+/** Eine Möglichkeit aus wenigen wählen */
+export function Wahl({
+    name,
+    wert,
+    aendern,
+    optionen,
+    fehler,
+}: {
+    name: string;
+    wert: string;
+    aendern: (wert: string) => void;
+    optionen: [wert: string, text: string][];
+    fehler?: string;
+}) {
+    return (
+        <RadioGroup
+            className="wahl"
+            legend={name}
+            value={wert}
+            onChange={aendern}
+            options={optionen.map(([value, label]) => ({ value, label }))}
+            error={fehler}
+        />
     );
 }
 

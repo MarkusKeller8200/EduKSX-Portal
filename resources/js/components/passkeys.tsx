@@ -1,4 +1,6 @@
+import { Button, Card, Input } from '@eduksx/ui';
 import { router, usePage } from '@inertiajs/react';
+import Rueckfrage from '@/components/rueckfrage';
 import { useState } from 'react';
 import { Feld } from '@/components/formular';
 import {
@@ -52,14 +54,14 @@ export function MitPasskeyAnmelden() {
     return (
         <div className="mt-6 grid gap-2">
             <p className="muted">oder ohne Passwort</p>
-            <button
-                type="button"
-                className="btn"
+            <Button
+                variant="outline"
+                size="lg"
                 disabled={laeuft}
                 onClick={() => void anmelden()}
             >
                 Mit Passkey anmelden
-            </button>
+            </Button>
             {text ? (
                 <p className="fehlertext" role="alert">
                     {text}
@@ -100,7 +102,7 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
         }
     };
     return (
-        <section className="karte" id="passkeys">
+        <Card className="mb-4 px-5" id="passkeys">
             <h2>Passkeys</h2>
             <p className="muted">
                 Mit einem Passkey melden Sie sich ohne Passwort und Code an, zum
@@ -123,25 +125,21 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                                         : 'noch nicht verwendet'}
                                 </span>
                             </span>
-                            <button
-                                type="button"
-                                className="btn"
+                            <Rueckfrage
+                                variant="outline"
+                                size="lg"
                                 aria-label={`Passkey ${p.label} entfernen`}
-                                onClick={() => {
-                                    if (
-                                        window.confirm(
-                                            `Passkey «${p.label}» entfernen?`,
-                                        )
-                                    ) {
-                                        router.delete(
-                                            `/konto/passkeys/${p.id}`,
-                                            { preserveScroll: true },
-                                        );
-                                    }
-                                }}
+                                frage={`Passkey «${p.label}» entfernen?`}
+                                folge="Die Anmeldung mit diesem Gerät geht danach nicht mehr."
+                                knopf="Entfernen"
+                                tun={() =>
+                                    router.delete(`/konto/passkeys/${p.id}`, {
+                                        preserveScroll: true,
+                                    })
+                                }
                             >
                                 Entfernen
-                            </button>
+                            </Rueckfrage>
                         </li>
                     ))}
                 </ul>
@@ -162,9 +160,8 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                         hinweis="Damit Sie das Gerät wiedererkennen, zum Beispiel «Handy» oder «Laptop»."
                     >
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
-                                type="text"
                                 required
                                 maxLength={40}
                                 value={name}
@@ -173,13 +170,14 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                         )}
                     </Feld>
                     <div>
-                        <button
+                        <Button
                             type="submit"
-                            className="btn"
+                            variant="outline"
+                            size="lg"
                             disabled={laeuft || name.trim() === ''}
                         >
                             Passkey einrichten
-                        </button>
+                        </Button>
                     </div>
                 </form>
             ) : (
@@ -192,6 +190,6 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                     {fehler || errors.passkey}
                 </p>
             ) : null}
-        </section>
+        </Card>
     );
 }

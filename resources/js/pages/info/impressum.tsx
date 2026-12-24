@@ -1,3 +1,4 @@
+import { Alert } from '@eduksx/ui';
 import { Link } from '@inertiajs/react';
 import Titel from '@/components/titel';
 
@@ -47,11 +48,11 @@ export default function Impressum({ impressum: i }: { impressum: Angaben }) {
                         ) : null}
                     </dl>
                 ) : (
-                    <p className="meldung warnung">
+                    <Alert variant="warning">
                         Für diese Instanz sind noch keine Angaben hinterlegt.
                         Der Betrieb trägt sie in der Umgebung ein
                         (PORTAL_IMPRESSUM_BETREIBER und weitere).
-                    </p>
+                    </Alert>
                 )}
                 <h2>Hinweise</h2>
                 <p>

@@ -1,3 +1,4 @@
+import { Button, Card, Input, buttonClasses } from '@eduksx/ui';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Badge, Fakten, Kopf } from '@/components/bausteine';
 import { Feld } from '@/components/formular';
@@ -28,13 +29,16 @@ export default function Konto({
                         href="/abmelden"
                         method="post"
                         as="button"
-                        className="btn"
+                        className={buttonClasses({
+                            variant: 'outline',
+                            size: 'lg',
+                        })}
                     >
                         Abmelden
                     </Link>
                 }
             />
-            <section className="karte">
+            <Card className="mb-4 px-5">
                 <Fakten
                     paare={[
                         ['Name', konto.name],
@@ -68,20 +72,26 @@ export default function Konto({
                 <p className="small muted mt-3">
                     Name und E-Mail ändert die Schulverwaltung.
                 </p>
-            </section>
+            </Card>
             {auth.user?.role === 'admin' ? null : (
-                <section className="karte">
+                <Card className="mb-4 px-5">
                     <h2>Benachrichtigungen</h2>
                     <p className="mb-3">
                         Meldungen auf dieses Gerät, E-Mail und Ruhezeit.
                     </p>
-                    <Link className="btn" href="/konto/benachrichtigungen">
+                    <Link
+                        className={buttonClasses({
+                            variant: 'outline',
+                            size: 'lg',
+                        })}
+                        href="/konto/benachrichtigungen"
+                    >
                         Einstellen
                     </Link>
-                </section>
+                </Card>
             )}
             {passkeys ? <PasskeyVerwaltung passkeys={passkeys} /> : null}
-            <section className="karte">
+            <Card className="mb-4 px-5">
                 <h2>Passwort ändern</h2>
                 <form
                     className="formular"
@@ -98,7 +108,7 @@ export default function Konto({
                         fehler={passwort.errors.current_password}
                     >
                         {(m) => (
-                            <input
+                            <Input
                                 {...m}
                                 type="password"
                                 autoComplete="current-password"
@@ -118,26 +128,33 @@ export default function Konto({
                         setzen={(feld, wert) => passwort.setData(feld, wert)}
                     />
                     <div>
-                        <button
+                        <Button
                             type="submit"
-                            className="btn"
+                            variant="outline"
+                            size="lg"
                             disabled={passwort.processing}
                         >
                             Passwort ändern
-                        </button>
+                        </Button>
                     </div>
                 </form>
-            </section>
-            <section className="karte">
+            </Card>
+            <Card className="mb-4 px-5">
                 <h2>Meine Daten</h2>
                 <p>
                     Alles, was das Portal zu Ihrem Konto gespeichert hat, als
                     JSON-Datei. Passwort und Schlüssel sind nicht enthalten.
                 </p>
-                <a className="btn" href="/konto/meine-daten">
+                <a
+                    className={buttonClasses({
+                        variant: 'outline',
+                        size: 'lg',
+                    })}
+                    href="/konto/meine-daten"
+                >
                     Herunterladen
                 </a>
-            </section>
+            </Card>
         </div>
     );
 }
