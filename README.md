@@ -2,6 +2,56 @@
 
 Portal für Eltern sowie Schülerinnen und Schüler: Absenzen, Noten, Prüfungen, Journal, Aufgaben, Unterschriften und Nachrichten als installierbare Web-App – die Schnittstelle nach aussen zur EduKSX-Plattform.
 
+**Stand:** 0.2.0 in Arbeit, zum Ausprobieren mit erfundenen Daten. Vor echten Daten sind Datenschutz-Folgenabschätzung und
+Vorabkontrolle offen ([docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md)).
+
+| Start | Noten | Unterschreiben | Mitteilung |
+| --- | --- | --- | --- |
+| ![Start mit dem, was zu erledigen ist](docs/bilder/start.png) | ![Noten eines Kindes](docs/bilder/noten.png) | ![Unterschrift mit dem Finger](docs/bilder/unterschreiben.png) | ![Mitteilung der Lehrperson](docs/bilder/nachricht.png) |
+
+Alle Namen auf den Bildern sind erfunden.
+
+## Was es kann
+
+- **Eltern:** Absenzen melden, Noten und Prüfungen, Journal, Aufgaben, Dokumente mit dem Finger unterschreiben, Nachrichten.
+- **Lernende:** dieselben Bereiche für sich selbst, ab Volljährigkeit mit allen Rechten.
+- **Lehrpersonen:** erfassen, Absenzen bestätigen, Dokumente verschicken, Nachrichten an Einzelne und Klassen.
+- **Administration:** Konten, Klassen, Beziehungen, Dienstkonten, Protokoll. Inhalte zu Kindern sieht sie nicht.
+- **App:** auf Handy und Computer installierbar, mit Meldungen ohne Inhalt auf dem Sperrbildschirm.
+- **Schnittstelle:** `/api/v1` für Fachmodule und Connectors, beschrieben unter `/api/docs`.
+
+## Lokal installieren
+
+Voraussetzung ist Docker mit Compose und Git, unter Windows Docker Desktop und Git for Windows.
+
+```bash
+bash scripts/portal-aktualisieren.sh --demo          # erster Start mit erfundener Schule
+bash scripts/portal-aktualisieren.sh                 # später: neuester Stand, Daten bleiben
+bash scripts/portal-aktualisieren.sh --merge 12      # Pull Request 12 zeigen, nach «ja» mergen, bauen, ersetzen
+bash scripts/portal-aktualisieren.sh --zweig <name>  # einen Zweig ausprobieren, ohne zu mergen
+```
+
+Unter Windows genügt ein Doppelklick auf `scripts/portal-aktualisieren.cmd`. Das Skript funktioniert auch allein in einem leeren
+Ordner und holt das Repository dann selbst. Startet die neue Version nicht, läuft die vorherige weiter. Die Adresse steht am Ende
+der Ausgabe (meist <http://localhost:8080>), Einstellungen in `docker/.env`.
+
+**Erste Anmeldung:** Das Skript schreibt den Zugang nach `docker/einmalpasswort.txt`. Das Einmalpasswort gilt 72 Stunden und
+führt direkt zum Setzen des eigenen Passworts. Danach die Datei löschen; sonst entfernt sie der nächste Lauf. Die Adresse des
+ersten Kontos lässt sich mit `PORTAL_ADMIN_EMAIL=…` vor dem Aufruf bestimmen.
+
+Beispielkonten im Demobetrieb: `eltern@`, `lernende@`, `lehrperson@` und `admin@portal.example`, Passwort `portal-demo-2026`.
+Meldungen auf das Gerät und die Installation als App verlangen HTTPS oder `localhost`.
+
+## Entwickeln
+
+```bash
+composer install && npm ci && cp .env.example .env && php artisan key:generate
+php artisan migrate && composer dev    # PostgreSQL 18 nach .env; Demodaten mit PORTAL_DEMO=true und «php artisan portal:demo»
+composer ci:check                      # alle Prüfungen
+```
+
+Konzept: [docs/KONZEPT-PORTAL.md](docs/KONZEPT-PORTAL.md). Offene Fragen: [docs/FRAGEN.md](docs/FRAGEN.md).
+
 ## Mitmachen
 
 Fehler, Verbesserungen und Ideen bitte über die Issue-Formulare melden. Wie Meldungen freigegeben und umgesetzt

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>API – EduKSX-Portal</title>
+        <meta name="description" content="Interaktive Dokumentation der Schnittstelle des EduKSX-Portal (OpenAPI 3.1).">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        @include('partials.api-style')
+    </head>
+    <body>
+        @include('partials.api-head')
+
+        <noscript>Die interaktive Dokumentation braucht JavaScript. Die Beschreibung der API steht als
+            <a href="/api/openapi.json">OpenAPI-Datei</a> zur Verfügung.</noscript>
+
+        <div id="api-reference"></div>
+
+        {{-- Scalar API Reference, selbst ausgeliefert über Vite --}}
+        @vite('resources/js/api-docs.ts')
+    </body>
+</html>

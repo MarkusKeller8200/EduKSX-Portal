@@ -1,38 +1,37 @@
 # Übergabe an einen neuen Chat – EduKSX-Portal
 
-Stand: **JJJJ-MM-TT (hh:mm)** – ein Satz zum Stand (letztes Release, laufender Meilenstein, was im Beta-Test ist).
+Stand: **2026-12-24 (03:12)** – 0.2.0 umgesetzt, Pull Request offen, noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe JJJJ-MM-TT, hh:mm)
+## Start nächster Chat (Übergabe 2026-12-24, 03:12)
 
-**Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → passende `KONZEPT-*.md`.
+**Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 
 **Stand Code und CI**
 
-- `main` = `abc1234` (kurz, was der letzte Commit war). Arbeitsbaum sauber? CI auf `main` grün?
-- Letztes Release **v0.1.0** (Datum). Release in Arbeit? Nächstes nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (Anzahl Tests, Dauer); weitere Prüfungen mit Befehl.
+- Alles von 0.2.0 liegt auf dem Zweig `claude/project-thread-as67vg` und wird mit dem Pull Request gemergt.
+- `main` enthält nur den Blueprint. Kein Release; das nächste nur auf ausdrückliche Freigabe.
+- Prüfen: `composer ci:check` (91 Tests, rund 10 Sekunden).
 
 **Offene Issues und ihr Status**
 
-| Issue | Meilenstein   | Status         | Inhalt / Testliste                                               |
-| ----- | ------------- | -------------- | ---------------------------------------------------------------- |
-| #1    | 0.2.0 – Thema | `_3 Beta-Test` | was zu testen ist                                                |
-| #2    | Funktionen    | `_1 bereit`    | **nicht umgesetzt** – erst auf Wort von Projektverantwortliche:r |
+| Issue | Meilenstein | Status | Inhalt / Testliste |
+| --- | --- | --- | --- |
+| #5–#14 | 0.2.0 | `_2 in Arbeit`, nach dem Merge `_3 Beta-Test` | je eine Testliste im Issue |
+| #3 | 0.2.0 | Offen | DSFA bzw. Vorabkontrolle, vor echten Daten |
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
-**Aufgaben für die nächste Version** (aus Chats; je ein Issue mit `triage` im Meilenstein der nächsten Version)
-
-- #n – Kurztext (oder «keine»)
-
-**Abgelegte Dateien aus Chats:** `docs/plan/…`, `docs/berichte/…`, `docs/entscheide/…`, `docs/pruefung/…` (oder «keine»)
+**Aufgaben für die nächste Version:** keine eigenen; sie ergeben sich aus den Antworten in [FRAGEN.md](FRAGEN.md).
 
 **Hinweise für die Arbeit**
 
-- Werkzeuge, Testdaten, Stolpersteine (z. B. Cache, Zugänge, was nur von Hand geht).
+- Demodaten neu: `php artisan migrate:fresh --force && php artisan portal:demo` (mit `PORTAL_DEMO=true`, löscht alles).
+- Nur erfundene Daten, Adressen nur mit `.example`.
+- Die Vertiefung zum Datenschutz steht in [DATENSCHUTZ-AUFLAGEN.md](DATENSCHUTZ-AUFLAGEN.md); vor dem Echtbetrieb nachprüfen.
+- Der Kontrast des Logos (4.46) kommt aus `@eduksx/ui`; Logos sind von der Regel ausgenommen.
 
 **Arbeitsregeln** (siehe AGENTS.md)
 
@@ -46,11 +45,14 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
-### Sitzung JJJJ-MM-TT (hh:mm–) – Thema
+### Sitzung 2026-12-24 – Konzept und Umsetzung 0.2.0
 
-- …
+- Blueprint 0.17.0-beta.1 angewendet, Konzept geschrieben, #5–#14 umgesetzt, Datenschutzprüfung P1 und Behebung.
+- Offen: Antworten zu [FRAGEN.md](FRAGEN.md).
 
 ## Entscheide
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.
+
+- Entscheid 2026-12-24: Umsetzung nach dem Konzept selbständig, Fragen werden gesammelt und später beantwortet.

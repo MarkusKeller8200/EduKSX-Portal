@@ -1,0 +1,187 @@
+import { Button, Checkbox, Input } from '@eduksx/ui';
+import { Head, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { Kopf, Leer } from '@/components/bausteine';
+import { Auswahl, Eingabe, Textfeld, Wahl } from '@/components/formular';
+
+type Kontakt = {
+    key: string;
+    name: string;
+    rolle: string;
+    kind: string | null;
+    klasse: string | null;
+};
+
+export default function Neu({
+    kontakte,
+    klassen,
+    an,
+}: {
+    kontakte: Kontakt[];
+    klassen: { id: string; name: string }[];
+    an: string | null;
+}) {
+    const [anKlasse, setAnKlasse] = useState(false);
+    const [suche, setSuche] = useState('');
+    const form = useForm({
+        an: kontakte.some((k) => k.key === an) && an ? [an] : ([] as string[]),
+        klasse: '',
+        gruppe: 'guardians',
+        betreff: '',
+        body: '',
+    });
+    const fehler = form.errors as Record<string, string | undefined>;
+    const sichtbar = kontakte.filter((k) =>
+        [k.name, k.kind, k.klasse]
+            .join(' ')
+            .toLowerCase()
+            .includes(suche.trim().toLowerCase()),
+    );
+    return (
+        <div className="lesetext">
+            <Head title="Neue Nachricht" />
+            <Kopf titel="Neue Nachricht" />
+            {kontakte.length === 0 && klassen.length === 0 ? (
+                <Leer>
+                    Zurzeit gibt es niemanden, dem Sie schreiben können.
+                </Leer>
+            ) : (
+                <form
+                    className="formular"
+                    noValidate
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.transform(
+                            ({ an: personen, klasse, gruppe, ...rest }) =>
+                                anKlasse
+                                    ? { ...rest, klasse, gruppe }
+                                    : { ...rest, an: personen },
+                        );
+                        form.post('/nachrichten');
+                    }}
+                >
+                    {klassen.length ? (
+                        <Wahl
+                            name="An"
+                            wert={anKlasse ? 'klasse' : 'personen'}
+                            aendern={(w) => setAnKlasse(w === 'klasse')}
+                            optionen={[
+                                ['personen', 'einzelne Personen'],
+                                ['klasse', 'eine ganze Klasse'],
+                            ]}
+                        />
+                    ) : null}
+                    {anKlasse ? (
+                        <>
+                            <div className="zeile">
+                                <Auswahl
+                                    name="Klasse"
+                                    wert={form.data.klasse}
+                                    aendern={(w) => form.setData('klasse', w)}
+                                    fehler={fehler.klasse}
+                                    leer="bitte wählen"
+                                    optionen={klassen.map((k) => [
+                                        k.id,
+                                        k.name,
+                                    ])}
+                                />
+                                <Auswahl
+                                    name="Gruppe"
+                                    wert={form.data.gruppe}
+                                    aendern={(w) => form.setData('gruppe', w)}
+                                    fehler={fehler.gruppe}
+                                    optionen={[
+                                        ['guardians', 'Eltern'],
+                                        ['students', 'Lernende'],
+                                        ['all', 'Eltern und Lernende'],
+                                    ]}
+                                />
+                            </div>
+                            <p className="small muted">
+                                Antworten gehen nur an Sie. Die Empfänger:innen
+                                sehen einander nicht.
+                            </p>
+                        </>
+                    ) : (
+                        <fieldset>
+                            <legend className="font-medium">
+                                Empfänger:innen
+                            </legend>
+                            {kontakte.length > 8 ? (
+                                <div className="eingabe my-2">
+                                    <Input
+                                        type="search"
+                                        aria-label="Personen filtern"
+                                        placeholder="Name, Kind oder Klasse"
+                                        value={suche}
+                                        onChange={(e) =>
+                                            setSuche(e.target.value)
+                                        }
+                                    />
+                                </div>
+                            ) : null}
+                            <div className="mehrfachwahl">
+                                {sichtbar.map((k) => (
+                                    <Checkbox
+                                        key={k.key}
+                                        className="haken"
+                                        checked={form.data.an.includes(k.key)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'an',
+                                                e.target.checked
+                                                    ? [...form.data.an, k.key]
+                                                    : form.data.an.filter(
+                                                          (x) => x !== k.key,
+                                                      ),
+                                            )
+                                        }
+                                        label={
+                                            <>
+                                                <span className="py-1">
+                                                    {k.name}
+                                                    <span className="small muted block">
+                                                        {[
+                                                            k.rolle,
+                                                            k.kind,
+                                                            k.klasse,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(', ')}
+                                                    </span>
+                                                </span>
+                                            </>
+                                        }
+                                    />
+                                ))}
+                            </div>
+                            {fehler.an ? (
+                                <p className="fehlertext" role="alert">
+                                    {fehler.an}
+                                </p>
+                            ) : null}
+                        </fieldset>
+                    )}
+                    <Eingabe
+                        name="Betreff"
+                        wert={form.data.betreff}
+                        aendern={(w) => form.setData('betreff', w)}
+                        fehler={fehler.betreff}
+                        maxLength={160}
+                    />
+                    <Textfeld
+                        name="Nachricht"
+                        wert={form.data.body}
+                        aendern={(w) => form.setData('body', w)}
+                        fehler={fehler.body}
+                        rows={7}
+                        maxLength={5000}
+                    />
+                    <Button type="submit" size="lg" disabled={form.processing}>
+                        Senden
+                    </Button>
+                </form>
+            )}
+        </div>
+    );
+}

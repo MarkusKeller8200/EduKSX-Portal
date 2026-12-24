@@ -1,0 +1,80 @@
+# EduKSX-Portal mit Zeitplan und PostgreSQL. Einrichten und aktualisieren: scripts/portal-aktualisieren.sh bzw. .cmd
+#
+# Ein Image, drei Container: Anwendung, Zeitplan, Datenbank. Einstellungen stehen in docker/.env (nie im Repository);
+# das Skript legt die Datei beim ersten Lauf an. Die Anwendung lauscht nur auf 127.0.0.1; für andere Geräte gehört
+# ein Proxy mit HTTPS davor. Der Projektname gehört zu den Namen der Volumes: Wer ihn ändert, muss die Daten mitnehmen.
+name: eduksx-portal
+
+x-portal: &portal
+    image: ${PORTAL_IMAGE:-eduksx-portal:local}
+    pull_policy: never
+    restart: unless-stopped
+    logging: &protokoll
+        driver: json-file
+        options:
+            max-size: 10m
+            max-file: '5'
+    env_file:
+        - path: .env
+          required: false
+    environment:
+        APP_URL: ${PORTAL_URL:-http://localhost:${PORTAL_PORT:-8080}}
+        DB_HOST: db
+        DB_DATABASE: portal
+        DB_USERNAME: portal
+        DB_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt in docker/.env}
+    volumes:
+        - portal-storage:/var/www/html/storage
+
+services:
+    app:
+        <<: *portal
+        container_name: eduksx-portal
+        depends_on:
+            db:
+                condition: service_healthy
+        ports:
+            - '127.0.0.1:${PORTAL_PORT:-8080}:80'
+
+    # Mitteilungen verschicken (jede Minute) und Löschfristen anwenden (nachts)
+    zeitplan:
+        <<: *portal
+        container_name: eduksx-portal-zeitplan
+        depends_on:
+            app:
+                condition: service_healthy
+        # Migrationen führt nur «app» aus
+        entrypoint: ['portal-entrypoint', '--ohne-einrichten']
+        command:
+            [
+                'runuser',
+                '-u',
+                'www-data',
+                '--',
+                'php',
+                'artisan',
+                'schedule:work',
+            ]
+        healthcheck:
+            disable: true
+
+    db:
+        image: postgres:18
+        container_name: eduksx-portal-db
+        restart: unless-stopped
+        logging: *protokoll
+        environment:
+            POSTGRES_USER: portal
+            POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt in docker/.env}
+            POSTGRES_DB: portal
+        volumes:
+            - portal-datenbank:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U portal']
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+volumes:
+    portal-storage:
+    portal-datenbank:

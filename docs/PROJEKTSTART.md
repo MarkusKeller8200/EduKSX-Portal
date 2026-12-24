@@ -1,6 +1,6 @@
 # Projektstart – EduKSX-Portal
 
-Stand: 2026-12-24 · Status: **OFFEN** – Grundgerüst erst nach Bestätigung durch Projektverantwortliche:r
+Stand: 2026-12-24 · Status: **BESCHLOSSEN** – Projektverantwortliche:r hat die selbständige Umsetzung am 2026-12-24 freigegeben
 
 Steckbrief aus der Start-Checkliste (`start.py --ziel …` im GitHub-Blueprint). Er ist die Grundlage für das Grundgerüst
 und für die Konfiguration in `.github/blueprint.toml`. Änderungen hier festhalten und `start.py` erneut ausführen.
@@ -48,7 +48,7 @@ Datenschutzstelle einbeziehen (z. B. Vorabkontrolle bzw. Datenschutz-Folgenabsch
 | Welcher Grundsatz gilt für Abhängigkeiten?                                | geprüfte Pakete                                                                                                                                                                                                                                                                                                                              |
 | Wo läuft die Web-Anwendung?                                               | eigener Server / VPS (Docker)                                                                                                                                                                                                                                                                                                                |
 | Wie kommt die Anwendung zu den Nutzer:innen?                              | Server, GitHub Pages                                                                                                                                                                                                                                                                                                                         |
-| Welches Framework bzw. welche Grundlage?                                  | Laravel 13 + Inertia 3 + React 19 (TypeScript, @eduksx/ui, Tailwind 4), eduksx/core, SQLite oder PostgreSQL                                                                                                                                                                                                                                  |
+| Welches Framework bzw. welche Grundlage?                                  | Laravel 13 + Inertia 3 + React 19 (TypeScript, @eduksx/ui, Tailwind 4), eduksx/core, PostgreSQL 18 (Entscheid E4)                                                                                                                                                                                                                                  |
 | Braucht es getrennte Umgebungen für Entwicklung, Test und Produktion?     | entwicklung, test, produktion                                                                                                                                                                                                                                                                                                                |
 | Welche Daten verarbeitet die Anwendung?                                   | besonders schützenswert                                                                                                                                                                                                                                                                                                                      |
 | Welcher Schutzbedarf gilt für die Daten (Klassifizierung)?                | vertraulich                                                                                                                                                                                                                                                                                                                                  |
@@ -72,11 +72,11 @@ abgestimmt (Status je Punkt: BESCHLOSSEN, EMPFOHLEN, OFFEN, ZU PRÜFEN):
 
 | Punkt        | Vorschlag                                                                                                                                  | Status |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| Technik      | PHP, JavaScript / TypeScript · Laravel 13 + Inertia 3 + React 19 (TypeScript, @eduksx/ui, Tailwind 4), eduksx/core, SQLite oder PostgreSQL | OFFEN  |
-| Ordner       | Quellcode, `tests/`, `docs/`                                                                                                               | OFFEN  |
-| Prüfungen    | `composer ci:check` (Workflow «pruefungen»)                                                                                                | OFFEN  |
-| Version      | `VERSION` mit 0.1.0                                                                                                                        | OFFEN  |
-| Auslieferung | Server, GitHub Pages                                                                                                                       | OFFEN  |
+| Technik      | PHP, JavaScript / TypeScript · Laravel 13 + Inertia 3 + React 19 (TypeScript, @eduksx/ui, Tailwind 4), eduksx/core, PostgreSQL 18 (Entscheid E4) | BESCHLOSSEN |
+| Ordner       | Quellcode, `tests/`, `docs/`                                                                                                               | BESCHLOSSEN |
+| Prüfungen    | `composer ci:check` (Workflow «pruefungen»)                                                                                                | BESCHLOSSEN |
+| Version      | `VERSION` mit 0.1.0                                                                                                                        | BESCHLOSSEN |
+| Auslieferung | Server, GitHub Pages                                                                                                                       | BESCHLOSSEN |
 
 ## Erster Meilenstein: 0.2.0 – Portal für Eltern und Lernende
 

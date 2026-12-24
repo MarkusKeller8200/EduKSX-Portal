@@ -1,0 +1,250 @@
+import {
+    Button,
+    Input,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@eduksx/ui';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Kopf, Leer } from '@/components/bausteine';
+import { Auswahl, Eingabe } from '@/components/formular';
+import Tabelle from '@/components/tabelle';
+import { anzahl, note } from '@/lib/anzeige';
+
+type Zeile = {
+    student_id: string;
+    name: string;
+    note: number | null;
+    punkte: string | null;
+    kommentar: string | null;
+};
+type Kopfdaten = { art: string; fach: string; titel: string; am: string };
+
+const zahl = (text: string) => Number(text.replace(',', '.'));
+
+export default function Erfassen({
+    klasse,
+    arten,
+    kopf,
+    bestehend,
+    veroeffentlicht,
+    zeilen,
+}: {
+    klasse: { id: string; name: string };
+    arten: Record<string, string>;
+    kopf: Kopfdaten;
+    bestehend: boolean;
+    veroeffentlicht: boolean;
+    zeilen: Zeile[];
+}) {
+    const form = useForm({
+        klasse: klasse.id,
+        kind: kopf.art,
+        subject: kopf.fach,
+        title: kopf.titel,
+        assessed_on: kopf.am,
+        eintraege: zeilen.map((z) => ({
+            student_id: z.student_id,
+            note: z.note === null ? '' : String(z.note),
+            punkte: z.punkte ?? '',
+            kommentar: z.kommentar ?? '',
+        })),
+    });
+    const fehler = form.errors as Record<string, string | undefined>;
+    const setzen = (
+        i: number,
+        feld: 'note' | 'punkte' | 'kommentar',
+        wert: string,
+    ) =>
+        form.setData(
+            'eintraege',
+            form.data.eintraege.map((z, j) =>
+                j === i ? { ...z, [feld]: wert } : z,
+            ),
+        );
+    const noten = form.data.eintraege
+        .filter((z) => z.note.trim() !== '')
+        .map((z) => zahl(z.note))
+        .filter((n) => n >= 1 && n <= 6);
+    const speichern = (veroeffentlichen: boolean) => {
+        form.transform((d) => ({
+            ...d,
+            veroeffentlichen,
+            bisher: bestehend
+                ? {
+                      kind: kopf.art,
+                      subject: kopf.fach,
+                      title: kopf.titel,
+                      assessed_on: kopf.am,
+                  }
+                : null,
+            eintraege: d.eintraege.map((z) => ({
+                ...z,
+                note: z.note.trim().replace(',', '.') || null,
+            })),
+        }));
+        form.put('/lehrperson/resultate', { preserveScroll: 'errors' });
+    };
+    return (
+        <>
+            <Head title={`Resultate ${klasse.name}`} />
+            <Link href="/lehrperson/resultate" className="textlink">
+                Alle Noten und Prüfungen
+            </Link>
+            <Kopf titel={`Resultate ${klasse.name}`} />
+            {zeilen.length === 0 ? (
+                <Leer>In dieser Klasse ist noch niemand.</Leer>
+            ) : (
+                <form
+                    className="formular"
+                    noValidate
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        speichern(true);
+                    }}
+                >
+                    <div className="zeile">
+                        <Auswahl
+                            name="Art"
+                            wert={form.data.kind}
+                            aendern={(w) => form.setData('kind', w)}
+                            fehler={fehler.kind}
+                            optionen={Object.entries(arten)}
+                        />
+                        <Eingabe
+                            name="Fach"
+                            wert={form.data.subject}
+                            aendern={(w) => form.setData('subject', w)}
+                            fehler={fehler.subject}
+                            maxLength={80}
+                        />
+                        <Eingabe
+                            name="Titel"
+                            wert={form.data.title}
+                            aendern={(w) => form.setData('title', w)}
+                            fehler={fehler.title}
+                            maxLength={160}
+                        />
+                        <Eingabe
+                            type="date"
+                            name="Datum"
+                            wert={form.data.assessed_on}
+                            aendern={(w) => form.setData('assessed_on', w)}
+                            fehler={fehler.assessed_on}
+                        />
+                    </div>
+                    <Tabelle className="stapelt paarweise">
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead scope="col">Name</TableHead>
+                                <TableHead scope="col" className="w-24">
+                                    Note
+                                </TableHead>
+                                <TableHead scope="col" className="w-32">
+                                    Punkte
+                                </TableHead>
+                                <TableHead scope="col">Kommentar</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {zeilen.map((z, i) => (
+                                <TableRow key={z.student_id}>
+                                    <TableHead scope="row">{z.name}</TableHead>
+                                    {(
+                                        [
+                                            ['note', 'Note'],
+                                            ['punkte', 'Punkte'],
+                                            ['kommentar', 'Kommentar'],
+                                        ] as const
+                                    ).map(([feld, titel]) => {
+                                        const f =
+                                            fehler[`eintraege.${i}.${feld}`];
+                                        return (
+                                            <TableCell
+                                                key={feld}
+                                                data-titel={titel}
+                                            >
+                                                <Input
+                                                    inputMode={
+                                                        feld === 'note'
+                                                            ? 'decimal'
+                                                            : undefined
+                                                    }
+                                                    aria-label={`${titel} für ${z.name}`}
+                                                    aria-invalid={
+                                                        f ? true : undefined
+                                                    }
+                                                    aria-describedby={
+                                                        f
+                                                            ? `f-${feld}-${i}`
+                                                            : undefined
+                                                    }
+                                                    value={
+                                                        form.data.eintraege[i][
+                                                            feld
+                                                        ]
+                                                    }
+                                                    onChange={(e) =>
+                                                        setzen(
+                                                            i,
+                                                            feld,
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                />
+                                                {f ? (
+                                                    <span
+                                                        id={`f-${feld}-${i}`}
+                                                        className="fehlertext"
+                                                        role="alert"
+                                                    >
+                                                        {f}
+                                                    </span>
+                                                ) : null}
+                                            </TableCell>
+                                        );
+                                    })}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Tabelle>
+                    <p className="small muted">
+                        {noten.length
+                            ? `Durchschnitt ${note(noten.reduce((a, b) => a + b, 0) / noten.length)} aus ${anzahl(noten.length, 'Note', 'Noten')}, nur für Sie sichtbar. `
+                            : ''}
+                        Leere Zeilen werden nicht gespeichert. Die Familien
+                        sehen Entwürfe nicht.
+                    </p>
+                    {fehler.eintraege ? (
+                        <p className="fehlertext" role="alert">
+                            {fehler.eintraege}
+                        </p>
+                    ) : null}
+                    <div className="aktionen">
+                        <Button
+                            type="submit"
+                            size="lg"
+                            disabled={form.processing}
+                        >
+                            {veroeffentlicht
+                                ? 'Änderungen speichern'
+                                : 'Veröffentlichen'}
+                        </Button>
+                        {veroeffentlicht ? null : (
+                            <Button
+                                variant="outline"
+                                size="lg"
+                                disabled={form.processing}
+                                onClick={() => speichern(false)}
+                            >
+                                Als Entwurf speichern
+                            </Button>
+                        )}
+                    </div>
+                </form>
+            )}
+        </>
+    );
+}
