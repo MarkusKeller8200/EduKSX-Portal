@@ -9,6 +9,7 @@ import {
     passkeyAnmelden,
     passkeysMoeglich,
 } from '@/lib/passkey';
+import { t } from '@/lib/sprache';
 
 /** «2026-12-23» als «23.12.2026» */
 const datum = (tag: string) => tag.split('-').reverse().join('.');
@@ -21,7 +22,7 @@ export type Passkey = {
 };
 
 const meldung = (fehler: unknown) =>
-    fehler instanceof Error ? fehler.message : 'Das hat nicht geklappt.';
+    fehler instanceof Error ? fehler.message : t('Das hat nicht geklappt.');
 
 /** Anmelden ohne Passwort. Fehlt die Unterstützung im Browser, bleibt die Taste weg. */
 export function MitPasskeyAnmelden() {
@@ -53,14 +54,14 @@ export function MitPasskeyAnmelden() {
     const text = fehler || errors.passkey;
     return (
         <div className="mt-6 grid gap-2">
-            <p className="muted">oder ohne Passwort</p>
+            <p className="muted">{t('oder ohne Passwort')}</p>
             <Button
                 variant="outline"
                 size="lg"
                 disabled={laeuft}
                 onClick={() => void anmelden()}
             >
-                Mit Passkey anmelden
+                {t('Mit Passkey anmelden')}
             </Button>
             {text ? (
                 <p className="fehlertext" role="alert">
@@ -103,11 +104,11 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
     };
     return (
         <Card className="mb-4 px-5" id="passkeys">
-            <h2>Passkeys</h2>
+            <h2>{t('Passkeys')}</h2>
             <p className="muted">
-                Mit einem Passkey melden Sie sich ohne Passwort und Code an, zum
-                Beispiel mit Fingerabdruck, Gesicht oder PIN des Geräts. Die
-                Anmeldung mit Passwort bleibt als zweiter Weg bestehen.
+                {t(
+                    'Mit einem Passkey melden Sie sich ohne Passwort und Code an, zum Beispiel mit Fingerabdruck, Gesicht oder PIN des Geräts. Die Anmeldung mit Passwort bleibt als zweiter Weg bestehen.',
+                )}
             </p>
             {passkeys.length ? (
                 <ul className="mt-3 grid gap-2">
@@ -119,32 +120,46 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                             <span>
                                 <strong>{p.label}</strong>{' '}
                                 <span className="small muted">
-                                    eingerichtet am {datum(p.created_on)},{' '}
+                                    {t('eingerichtet am')} {datum(p.created_on)}
+                                    ,{' '}
                                     {p.last_used_on
-                                        ? `zuletzt verwendet am ${datum(p.last_used_on)}`
-                                        : 'noch nicht verwendet'}
+                                        ? t(
+                                              'zuletzt verwendet am :last_used_on',
+                                              {
+                                                  last_used_on: datum(
+                                                      p.last_used_on,
+                                                  ),
+                                              },
+                                          )
+                                        : t('noch nicht verwendet')}
                                 </span>
                             </span>
                             <Rueckfrage
                                 variant="outline"
                                 size="lg"
-                                aria-label={`Passkey ${p.label} entfernen`}
-                                frage={`Passkey «${p.label}» entfernen?`}
-                                folge="Die Anmeldung mit diesem Gerät geht danach nicht mehr."
-                                knopf="Entfernen"
+                                aria-label={t('Passkey :label entfernen', {
+                                    label: p.label,
+                                })}
+                                frage={t('Passkey «:label» entfernen?', {
+                                    label: p.label,
+                                })}
+                                folge={t(
+                                    'Die Anmeldung mit diesem Gerät geht danach nicht mehr.',
+                                )}
+                                knopf={t('Entfernen')}
                                 tun={() =>
                                     router.delete(`/konto/passkeys/${p.id}`, {
                                         preserveScroll: true,
                                     })
                                 }
                             >
-                                Entfernen
+                                {t('Entfernen')}
                             </Rueckfrage>
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p className="mt-3">Noch kein Passkey eingerichtet.</p>
+                <p className="mt-3">{t('Noch kein Passkey eingerichtet.')}</p>
             )}
             {passkeysMoeglich() ? (
                 <form
@@ -155,9 +170,11 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                     }}
                 >
                     <Feld
-                        name="Bezeichnung"
+                        name={t('Bezeichnung')}
                         fehler={errors.name}
-                        hinweis="Damit Sie das Gerät wiedererkennen, zum Beispiel «Handy» oder «Laptop»."
+                        hinweis={t(
+                            'Damit Sie das Gerät wiedererkennen, zum Beispiel «Handy» oder «Laptop».',
+                        )}
                     >
                         {(m) => (
                             <Input
@@ -176,13 +193,13 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                             size="lg"
                             disabled={laeuft || name.trim() === ''}
                         >
-                            Passkey einrichten
+                            {t('Passkey einrichten')}
                         </Button>
                     </div>
                 </form>
             ) : (
                 <p className="small muted mt-3">
-                    Dieser Browser unterstützt keine Passkeys.
+                    {t('Dieser Browser unterstützt keine Passkeys.')}
                 </p>
             )}
             {fehler || errors.passkey ? (

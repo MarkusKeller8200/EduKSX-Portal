@@ -17,8 +17,8 @@ final class KontoEingeladen extends Notification
 
     public function toMail(): MailMessage
     {
-        return (new MailMessage)->subject('Ihr Konto beim EduKSX-Portal')->greeting('Guten Tag')
-            ->line('Für Sie wurde ein Konto beim EduKSX-Portal angelegt. Der Link gilt drei Tage.')
-            ->action('Passwort setzen', $this->link)->salutation('EduKSX-Portal');
+        return (new MailMessage)->subject(__('Ihr Konto beim EduKSX-Portal'))->greeting(__('Guten Tag'))
+            ->line(__('Für Sie wurde ein Konto beim EduKSX-Portal angelegt. Der Link gilt drei Tage.'))
+            ->action(__('Passwort setzen'), $this->link)->salutation('EduKSX-Portal');
     }
 }

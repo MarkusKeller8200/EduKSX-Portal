@@ -10,25 +10,33 @@ type Zeile = Absenz & { kind: string; kindId: string; klasse: string | null };
 export default function Absenzen({
     stand,
     absenzen,
+    gesuche,
+    schulleitung,
 }: {
     stand: 'offen' | 'alle';
     absenzen: Zeile[];
+    /** Seite der Schulleitung: nur Gesuche um Dispensation */
+    gesuche: boolean;
+    /** Über Gesuche entscheidet die Schulleitung */
+    schulleitung: boolean;
 }) {
+    const adresse = gesuche ? '/schulleitung/gesuche' : '/lehrperson/absenzen';
+    const titel = gesuche ? 'Gesuche um Dispensation' : 'Absenzen';
     return (
         <>
-            <Head title="Absenzen" />
-            <Kopf titel="Absenzen" />
+            <Head title={titel} />
+            <Kopf titel={titel} />
             <nav className="reiter" aria-label="Auswahl">
                 {(
                     [
-                        ['offen', 'Zu bestätigen'],
+                        ['offen', gesuche ? 'Zu entscheiden' : 'Zu bestätigen'],
                         ['alle', 'Alle der letzten 90 Tage'],
                     ] as const
                 ).map(([wert, text]) => (
                     <Link
                         key={wert}
                         className="reiterlink"
-                        href={`/lehrperson/absenzen?stand=${wert}`}
+                        href={`${adresse}?stand=${wert}`}
                         aria-current={stand === wert ? 'page' : undefined}
                     >
                         {text}
@@ -36,23 +44,46 @@ export default function Absenzen({
                 ))}
             </nav>
             {absenzen.length ? (
-                absenzen.map((a) => <Karte key={a.id} absenz={a} />)
+                absenzen.map((a) => (
+                    <Karte
+                        key={a.id}
+                        absenz={a}
+                        adresse={adresse}
+                        nurLesen={
+                            schulleitung &&
+                            !gesuche &&
+                            a.art === 'leave_request'
+                        }
+                    />
+                ))
             ) : (
                 <Leer>
-                    {stand === 'offen'
-                        ? 'Keine Absenz wartet auf Bestätigung.'
-                        : 'Keine Absenzen in den letzten 90 Tagen.'}
+                    {gesuche
+                        ? stand === 'offen'
+                            ? 'Kein Gesuch wartet auf einen Entscheid.'
+                            : 'Keine Gesuche in den letzten 90 Tagen.'
+                        : stand === 'offen'
+                          ? 'Keine Absenz wartet auf Bestätigung.'
+                          : 'Keine Absenzen in den letzten 90 Tagen.'}
                 </Leer>
             )}
         </>
     );
 }
 
-function Karte({ absenz: a }: { absenz: Zeile }) {
+function Karte({
+    absenz: a,
+    adresse,
+    nurLesen,
+}: {
+    absenz: Zeile;
+    adresse: string;
+    nurLesen: boolean;
+}) {
     const form = useForm({ status: 'confirmed', note: '' });
     const entscheiden = (status: string) => {
         form.transform((d) => ({ ...d, status }));
-        form.put(`/lehrperson/absenzen/${a.id}`, { preserveScroll: true });
+        form.put(`${adresse}/${a.id}`, { preserveScroll: true });
     };
     return (
         <Card className="mb-4 px-5" aria-label={`${a.kind}, ${a.artText}`}>
@@ -86,7 +117,11 @@ function Karte({ absenz: a }: { absenz: Zeile }) {
                     <strong>Antwort:</strong> {a.antwort}
                 </p>
             ) : null}
-            {a.status === 'reported' ? (
+            {a.status !== 'reported' ? null : nurLesen ? (
+                <p className="small muted mt-2">
+                    Über dieses Gesuch entscheidet die Schulleitung.
+                </p>
+            ) : (
                 <form
                     className="formular mt-3"
                     onSubmit={(e) => {
@@ -121,7 +156,7 @@ function Karte({ absenz: a }: { absenz: Zeile }) {
                         </Button>
                     </div>
                 </form>
-            ) : null}
+            )}
         </Card>
     );
 }

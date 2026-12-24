@@ -149,6 +149,29 @@ jobs:
           bash scripts/portal-aktualisieren.sh --hier --demo | tee /tmp/lauf2.txt
           grep -q 'Die Demodaten sind schon da' /tmp/lauf2.txt
 
+      - name: Sichern, prüfen und zurückspielen
+        run: |
+          daten() { docker exec eduksx-portal-db psql -U portal -tAc "$1"; }
+          bash scripts/portal-sichern.sh
+          ls docker/sicherungen/*.eduksx-backup
+          vorher=$(daten 'select count(*) from messages')
+          [ "$vorher" -gt 0 ]
+          daten 'delete from conversations'
+          docker exec eduksx-portal sh -c 'rm storage/app/private/dokumente/*'
+          bash scripts/portal-sichern.sh --pruefen
+          echo ja | bash scripts/portal-sichern.sh --zurueckspielen
+          [ "$(daten 'select count(*) from messages')" = "$vorher" ]
+          docker exec eduksx-portal sh -c 'ls storage/app/private/dokumente/*.pdf'
+
+      - name: Umzug auf einen neuen Rechner
+        run: |
+          bash scripts/portal-sichern.sh --nach /tmp/kopie
+          mv docker/wiederherstellung.txt /tmp/
+          docker compose -p eduksx-portal -f docker/compose.yaml down -v
+          rm docker/.env
+          bash scripts/portal-sichern.sh --neuer-rechner /tmp/kopie --schluessel /tmp/wiederherstellung.txt
+          [ "$(docker exec eduksx-portal-db psql -U portal -tAc 'select count(*) from messages')" -gt 0 ]
+
       - name: Meldungen des Containers
         if: failure()
         run: docker logs --tail=200 eduksx-portal

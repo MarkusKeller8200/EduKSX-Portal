@@ -9,8 +9,11 @@ return [
     */
     'settings' => ['definitions' => [
         'absenzen.jokertage' => ['type' => 'int', 'label' => 'Jokertage je Schuljahr', 'default' => 2, 'min' => 0, 'max' => 10, 'unit' => 'Tage'],
+        'absenzen.schulleitung' => ['type' => 'bool', 'label' => 'Über Gesuche um Dispensation entscheidet die Schulleitung (braucht ein Konto mit dieser Rolle)', 'default' => false, 'env' => 'PORTAL_GESUCHE_SCHULLEITUNG'],
         'erfassung.aktiv' => ['type' => 'bool', 'label' => 'Lehrpersonen erfassen Noten, Journal und Aufgaben im Portal (aus, wenn ein anderes Modul sie liefert)', 'default' => true, 'env' => 'PORTAL_ERFASSUNG'],
         'nachrichten.lernende' => ['type' => 'bool', 'label' => 'Lernende dürfen Lehrpersonen anschreiben', 'default' => true, 'env' => 'PORTAL_NACHRICHTEN_LERNENDE'],
+        'nachrichten.anhaenge' => ['type' => 'bool', 'label' => 'Bilder und PDF an Nachrichten anhängen', 'default' => true, 'env' => 'PORTAL_NACHRICHTEN_ANHAENGE'],
+        'sprachen.aktiv' => ['type' => 'bool', 'label' => 'Bedienung in weiteren Sprachen anbieten (Übersetzungen noch nicht geprüft)', 'default' => true, 'env' => 'PORTAL_SPRACHEN'],
         'push.aktiv' => ['type' => 'bool', 'label' => 'Push-Meldungen auf Geräten (ohne Inhalt, über den Dienst des Browsers)', 'default' => true, 'env' => 'PORTAL_PUSH'],
         'loeschfristen.aktiv' => ['type' => 'bool', 'label' => 'Löschfristen täglich anwenden', 'default' => false, 'env' => 'PORTAL_LOESCHFRISTEN'],
         'loeschfristen.konten_monate' => ['type' => 'int', 'label' => 'Gesperrte Konten und ausgetretene Lernende', 'default' => 12, 'min' => 1, 'max' => 60, 'unit' => 'Monate'],
@@ -60,6 +63,25 @@ return [
         'step_up_minutes' => 10,
     ],
 
+    // Sicherung von Datenbank und Dateien (KONZEPT-PORTAL §8.1): App\Support\Sicherung, scripts/portal-sichern.sh
+    'backups' => [
+        'features' => ['list' => true, 'create' => true, 'download' => false, 'restore_command' => true],
+        'sensitive' => true,
+        'download_sensitive' => false,
+        'self_hosted' => (bool) env('EDUKSX_SELF_HOSTED', true),
+        'public_key' => env('EDUKSX_BACKUP_PUBLIC_KEY'),
+        'path' => env('EDUKSX_BACKUP_PATH'),
+        'work_path' => env('EDUKSX_BACKUP_WORK_PATH'),
+        'operation_path' => null,
+        'environments' => ['dev', 'test', 'staging', 'prod'],
+        'skip_tables' => ['sessions', 'cache', 'cache_locks'],
+        'keep_tables' => [],
+        'retention_days' => 30,
+        'manifest_retention_days' => 365,
+        'max_age_hours' => 26,
+        'routes' => false,
+    ],
+
     // Rollen und Rechte (KONZEPT-ROLLEN RO1, RO2); durchgesetzt über Gates und App\Zugriff\Zugriff. Die Fachrollen des Portals stehen
     // neben den Standardrollen, weil die Administration keine Inhalte sieht (docs/KONZEPT-PORTAL.md E8).
     'access' => [
@@ -70,6 +92,7 @@ return [
             'documents.sign' => ['scope_action' => 'write', 'label' => 'Dokumente unterschreiben (Sorgerecht oder volljährig)'],
             'messages.send' => ['scope_action' => 'write', 'label' => 'Nachrichten schreiben'],
             'class_records.edit' => ['scope_action' => 'write', 'label' => 'Absenzen bearbeiten, Noten, Journal, Aufgaben und Dokumente der eigenen Klassen erfassen'],
+            'leave_requests.decide' => ['scope_action' => 'write', 'label' => 'Über Gesuche um Dispensation entscheiden (nur diese, keine anderen Schuldaten)'],
             'administration.access' => ['scope_action' => 'admin', 'label' => 'Administration: Konten, Klassen, Lernende, Dienstkonten, Protokoll, Betrieb (ohne Inhalte)'],
         ],
         'roles' => [
@@ -79,6 +102,7 @@ return [
             'guardian' => ['portal.open', 'child_records.view', 'absences.report', 'documents.sign', 'messages.send'],
             'student' => ['portal.open', 'child_records.view', 'absences.report', 'documents.sign', 'messages.send'],
             'teacher' => ['portal.open', 'messages.send', 'class_records.edit'],
+            'principal' => ['portal.open', 'leave_requests.decide'],
         ],
     ],
 

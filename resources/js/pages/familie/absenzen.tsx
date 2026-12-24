@@ -5,6 +5,7 @@ import { Feld, Wahl } from '@/components/formular';
 import Kindseite from '@/components/kindseite';
 import { zeitpunkt, zeitraum } from '@/lib/anzeige';
 import type { Absenz, Kind } from '@/types/global';
+import { t } from '@/lib/sprache';
 
 type Jokertage = { erlaubt: number; bezogen: number; schuljahr: string };
 
@@ -45,7 +46,7 @@ export default function Absenzen({
                     jokertage={jokertage}
                 />
             ) : null}
-            <h2 className="mt-6 mb-2">Gemeldet</h2>
+            <h2 className="mt-6 mb-2">{t('Gemeldet')}</h2>
             {absenzen.length ? (
                 <ul className="liste">
                     {absenzen.map((a) => (
@@ -60,16 +61,23 @@ export default function Absenzen({
                                 {a.bemerkung ? <p>{a.bemerkung}</p> : null}
                                 {a.antwort ? (
                                     <p>
-                                        <strong>Schule:</strong> {a.antwort}
+                                        <strong>{t('Schule:')}</strong>{' '}
+                                        {a.antwort}
                                     </p>
                                 ) : null}
                                 <p className="small muted">
                                     {[
                                         a.gemeldetAm
-                                            ? `gemeldet ${zeitpunkt(a.gemeldetAm)}`
+                                            ? t('gemeldet :gemeldetam', {
+                                                  gemeldetam: zeitpunkt(
+                                                      a.gemeldetAm,
+                                                  ),
+                                              })
                                             : '',
                                         a.gemeldetVon
-                                            ? `von ${a.gemeldetVon}`
+                                            ? t('von :gemeldetvon', {
+                                                  gemeldetvon: a.gemeldetVon,
+                                              })
                                             : '',
                                     ]
                                         .filter(Boolean)
@@ -80,7 +88,13 @@ export default function Absenzen({
                             {darfMelden && a.status === 'reported' ? (
                                 <Button
                                     variant="outline"
-                                    aria-label={`${a.artText}, ${zeitraum(a.von, a.bis)} zurückziehen`}
+                                    aria-label={t(
+                                        ':arttext, :bis zurückziehen',
+                                        {
+                                            arttext: a.artText,
+                                            bis: zeitraum(a.von, a.bis),
+                                        },
+                                    )}
                                     onClick={() =>
                                         router.delete(
                                             `/kinder/${kind.id}/absenzen/${a.id}`,
@@ -88,14 +102,14 @@ export default function Absenzen({
                                         )
                                     }
                                 >
-                                    Zurückziehen
+                                    {t('Zurückziehen')}
                                 </Button>
                             ) : null}
                         </li>
                     ))}
                 </ul>
             ) : (
-                <Leer>Noch keine Absenzen gemeldet.</Leer>
+                <Leer>{t('Noch keine Absenzen gemeldet.')}</Leer>
             )}
         </Kindseite>
     );
@@ -126,7 +140,7 @@ function Melden({
     const rest = Math.max(0, jokertage.erlaubt - jokertage.bezogen);
     return (
         <Card className="mb-4 px-5" id="melden">
-            <h2>Absenz melden</h2>
+            <h2>{t('Absenz melden')}</h2>
             <form
                 className="formular"
                 noValidate
@@ -139,7 +153,7 @@ function Melden({
                 }}
             >
                 <Wahl
-                    name="Grund"
+                    name={t('Grund')}
                     wert={form.data.kind}
                     aendern={(kind_) =>
                         form.setData({
@@ -155,14 +169,21 @@ function Melden({
                     fehler={form.errors.kind}
                 />
                 <p className="small muted" aria-live="polite">
-                    {HINWEIS[form.data.kind]}
+                    {t(HINWEIS[form.data.kind] ?? '')}
                     {joker
-                        ? ` Im Schuljahr ${jokertage.schuljahr} noch ${rest} von ${jokertage.erlaubt}.`
+                        ? t(
+                              ' Im Schuljahr :schuljahr noch :rest von :erlaubt.',
+                              {
+                                  schuljahr: jokertage.schuljahr,
+                                  rest: rest,
+                                  erlaubt: jokertage.erlaubt,
+                              },
+                          )
                         : ''}
                 </p>
                 <div className="zeile">
                     <Feld
-                        name={joker ? 'Tag' : 'Von'}
+                        name={joker ? t('Tag') : t('Von')}
                         fehler={form.errors.starts_on}
                     >
                         {(m) => (
@@ -186,7 +207,7 @@ function Melden({
                         )}
                     </Feld>
                     {joker ? null : (
-                        <Feld name="Bis" fehler={form.errors.ends_on}>
+                        <Feld name={t('Bis')} fehler={form.errors.ends_on}>
                             {(m) => (
                                 <Input
                                     {...m}
@@ -202,7 +223,7 @@ function Melden({
                         </Feld>
                     )}
                     {einTag ? (
-                        <Feld name="Umfang" fehler={form.errors.day_part}>
+                        <Feld name={t('Umfang')} fehler={form.errors.day_part}>
                             {(m) => (
                                 <NativeSelect
                                     {...m}
@@ -227,11 +248,13 @@ function Melden({
                     <Feld
                         name={
                             form.data.kind === 'leave_request'
-                                ? 'Begründung'
-                                : 'Bemerkung (freiwillig)'
+                                ? t('Begründung')
+                                : t('Bemerkung (freiwillig)')
                         }
                         fehler={form.errors.note}
-                        hinweis="Nur für die Lehrpersonen Ihres Kindes. Eine Diagnose braucht es nicht."
+                        hinweis={t(
+                            'Nur für die Lehrpersonen Ihres Kindes. Eine Diagnose braucht es nicht.',
+                        )}
                     >
                         {(m) => (
                             <Textarea
@@ -252,8 +275,8 @@ function Melden({
                     disabled={form.processing || (joker && rest === 0)}
                 >
                     {form.data.kind === 'leave_request'
-                        ? 'Gesuch einreichen'
-                        : 'Melden'}
+                        ? t('Gesuch einreichen')
+                        : t('Melden')}
                 </Button>
             </form>
         </Card>

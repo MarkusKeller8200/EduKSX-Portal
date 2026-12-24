@@ -45,7 +45,7 @@ final class Fehlerseite
         if (! in_array($status, [403, 404, 429], true)) {
             return $response;
         }
-        [$title, $text] = self::text($status);
+        [$title, $text] = array_map(fn (string $t): string => (string) __($t), self::text($status));
         $page = Inertia::render('fehler', ['status' => $status, 'titel' => $title, 'text' => $text, 'nummer' => RequestId::forRequest($request)])
             ->toResponse($request)->setStatusCode($status);
         if ($response->headers->has('Retry-After')) {

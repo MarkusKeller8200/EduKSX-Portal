@@ -7,6 +7,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\NoStoreWhenAuthenticated;
 use App\Http\Middleware\NurRolle;
 use App\Http\Middleware\RequireTwoFactor;
+use App\Http\Middleware\SpracheSetzen;
 use App\Support\Fehlerseite;
 use EduKSX\Core\Http\Middleware\SessionTimeout;
 use EduKSX\Core\Http\Problem;
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ContentSecurityPolicy::class,
             SessionTimeout::class,
             EnsureAccountActive::class,
+            SpracheSetzen::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             NoStoreWhenAuthenticated::class,

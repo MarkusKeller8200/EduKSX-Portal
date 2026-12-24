@@ -3,6 +3,7 @@ import { MessageCircle } from '@eduksx/ui/lucide';
 import { Head, Link } from '@inertiajs/react';
 import { Kopf, Leer } from '@/components/bausteine';
 import { zeitpunkt } from '@/lib/anzeige';
+import { t } from '@/lib/sprache';
 
 type Unterhaltung = {
     id: string;
@@ -24,16 +25,16 @@ export default function Nachrichten({
 }) {
     return (
         <>
-            <Head title="Nachrichten" />
+            <Head title={t('Nachrichten')} />
             <Kopf
-                titel="Nachrichten"
+                titel={t('Nachrichten')}
                 aktionen={
                     <Link
                         href="/nachrichten/neu"
                         className={buttonClasses({ size: 'lg' })}
                     >
                         <MessageCircle aria-hidden="true" />
-                        Neue Nachricht
+                        {t('Neue Nachricht')}
                     </Link>
                 }
             />
@@ -50,7 +51,7 @@ export default function Nachrichten({
                                         {u.betreff}
                                         {u.ungelesen ? (
                                             <span className="sr-only">
-                                                , ungelesen
+                                                {t(', ungelesen')}
                                             </span>
                                         ) : null}
                                     </span>
@@ -68,10 +69,10 @@ export default function Nachrichten({
                     ))}
                 </ul>
             ) : (
-                <Leer>Noch keine Nachrichten.</Leer>
+                <Leer>{t('Noch keine Nachrichten.')}</Leer>
             )}
             {seite > 1 || mehr ? (
-                <nav className="aktionen" aria-label="Seiten">
+                <nav className="aktionen" aria-label={t('Seiten')}>
                     {seite > 1 ? (
                         <Link
                             className={buttonClasses({
@@ -80,7 +81,7 @@ export default function Nachrichten({
                             })}
                             href={`/nachrichten?seite=${seite - 1}`}
                         >
-                            Neuere
+                            {t('Neuere')}
                         </Link>
                     ) : null}
                     {mehr ? (
@@ -91,7 +92,7 @@ export default function Nachrichten({
                             })}
                             href={`/nachrichten?seite=${seite + 1}`}
                         >
-                            Ältere
+                            {t('Ältere')}
                         </Link>
                     ) : null}
                 </nav>

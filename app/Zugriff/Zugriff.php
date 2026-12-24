@@ -2,6 +2,8 @@
 
 namespace App\Zugriff;
 
+use App\Dienste\Absenzen;
+use App\Models\Absence;
 use App\Models\Guardianship;
 use App\Models\Student;
 use App\Models\User;
@@ -29,6 +31,18 @@ final class Zugriff
             $user->role === 'teacher' => $query->whereIn('school_class_id', $user->classes()->where('school_classes.is_active', true)->select('school_classes.id')),
             default => $query->whereRaw('1 = 0'),   // Administration: keine Inhalte (E8)
         };
+    }
+
+    /**
+     * Gesuche um Dispensation aller Klassen: nur für die Schulleitung und nur, wenn sie entscheidet
+     *
+     * @return Builder<Absence>
+     */
+    public static function leaveRequests(User $user): Builder
+    {
+        $query = Absence::query()->where('kind', Absence::LEAVE_REQUEST)->where('status', '<>', 'withdrawn')->whereHas('student', fn (Builder $q) => $q->where('is_active', true));
+
+        return $user->isPrincipal() && Absenzen::principalDecides() ? $query : $query->whereRaw('1 = 0');
     }
 
     public static function student(User $user, string $id): Student

@@ -13,7 +13,7 @@ Quelle bzw. Entscheid).
 
 Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
-> **DSFA bzw. Vorabkontrolle:** Wegen besonders schützenswerter Daten ist zu klären, ob eine Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nötig ist – dazu gibt es das Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären».
+> **DSFA bzw. Vorabkontrolle:** Wegen besonders schützenswerter Daten ist zu klären, ob eine Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nötig ist – dazu gibt es das Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären». Der Entwurf steht in [DATENSCHUTZ-FOLGENABSCHAETZUNG.md](DATENSCHUTZ-FOLGENABSCHAETZUNG.md).
 
 ## 1. Datenfluss
 
@@ -27,7 +27,8 @@ Umgesetzt in 0.2.0 (zu bestätigen):
 | Lernende: Name, Klasse, Datum der Volljährigkeit | Administration oder Dienst | PostgreSQL | Eltern mit Auskunftsrecht, Lehrpersonen der Klasse |
 | Absenzen, Noten, Journal, Aufgaben | Eltern, Lehrpersonen oder Dienst | PostgreSQL, Freitexte verschlüsselt | Eltern, Lernende (nach Freigabe), Lehrpersonen der Klasse |
 | Dokumente, Unterschriften | Lehrperson, Unterzeichnende | Datei auf dem Server, Bild verschlüsselt | Unterzeichnende, Lehrperson |
-| Nachrichten | Beteiligte | PostgreSQL, verschlüsselt | nur Beteiligte |
+| Nachrichten, Bilder und PDF daran | Beteiligte | PostgreSQL bzw. Datei auf dem Server, verschlüsselt | nur Beteiligte |
+| Gesuche um Dispensation | Eltern | PostgreSQL, Text verschlüsselt | Lehrpersonen der Klasse, je nach Einstellung die Schulleitung |
 
 Kein Geburtsdatum, keine AHV-Nummer, keine Adresse, keine Diagnose.
 
@@ -47,10 +48,11 @@ Umgesetzt in 0.2.0 (zu bestätigen):
 | --- | --- |
 | Gesperrte Konten, ausgetretene Lernende, beendete Beziehungen | 12 Monate |
 | Absenzen, Noten, Journal, Aufgaben | 12 Monate nach Ende des Schuljahrs |
-| Unterhaltungen | 12 Monate nach der letzten Nachricht |
+| Unterhaltungen mit Anhängen | 12 Monate nach der letzten Nachricht |
 | Dokumente mit Unterschriften | 24 Monate nach Abschluss, offene nach dem Versand |
 | Mitteilungen | 90 Tage |
 | Verlauf der Änderungen | 12 Monate |
+| Sicherungen | 30 Tage |
 
 Gelöscht wird erst, wenn die Administration es unter «Betrieb» einschaltet. Dort steht vorher, was gelöscht würde.
 
@@ -97,7 +99,9 @@ Zu klären:
 
 Umgesetzt in 0.2.0 (zu bestätigen):
 
-Daten liegen in den Docker-Volumes der Datenbank und der Ablage. **Eine Sicherung ist noch nicht eingerichtet.** Zum Lesen verschlüsselter Felder gehört `APP_KEY` aus `docker/.env` dazu, getrennt aufbewahrt.
+Täglich entsteht eine verschlüsselte Sicherung von Datenbank und Dateien im Docker-Volume, aufbewahrt 30 Tage. `scripts/portal-sichern.sh`
+kopiert sie nach aussen, prüft sie und spielt sie zurück ([KONZEPT-PORTAL.md](KONZEPT-PORTAL.md) Abschnitt 8.1). Der private Schlüssel und
+der Schlüssel der verschlüsselten Felder (`APP_KEY`) stehen in `docker/wiederherstellung.txt`: getrennt aufbewahren, danach dort löschen.
 
 Zu klären:
 
@@ -110,7 +114,7 @@ Zu klären:
 
 Umgesetzt in 0.2.0 (zu bestätigen):
 
-«Konto › Meine Daten» lädt alles Eigene als Datei herunter. Berichtigen und sperren: Administration. Die Datenschutzerklärung der Anwendung ist ein Entwurf ohne Angaben zur Schule.
+«Konto › Meine Rechte» zeigt, was die Person sieht und darf und wer ihre Angaben sieht. «Konto › Meine Daten» lädt alles Eigene als Datei herunter. Berichtigen und sperren: Administration. Die Datenschutzerklärung der Anwendung ist ein Entwurf ohne Angaben zur Schule.
 
 Zu klären:
 

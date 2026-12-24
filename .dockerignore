@@ -2,6 +2,8 @@
 .github
 **/.env
 docker/einmalpasswort.txt
+docker/wiederherstellung.txt
+docker/sicherungen
 **/.env.*
 !.env.example
 node_modules

@@ -1,13 +1,14 @@
 import { Button, Input } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
+import { t } from '@/lib/sprache';
 
 export default function PasswortVergessen() {
     const form = useForm({ email: '' });
     return (
         <div className="schmal">
-            <Head title="Passwort vergessen" />
-            <h1>Passwort vergessen</h1>
+            <Head title={t('Passwort vergessen')} />
+            <h1>{t('Passwort vergessen')}</h1>
             <form
                 className="formular mt-4"
                 noValidate
@@ -31,9 +32,9 @@ export default function PasswortVergessen() {
                     )}
                 </Feld>
                 <Button type="submit" size="lg" disabled={form.processing}>
-                    Link anfordern
+                    {t('Link anfordern')}
                 </Button>
-                <Link href="/anmelden">Zurück zur Anmeldung</Link>
+                <Link href="/anmelden">{t('Zurück zur Anmeldung')}</Link>
             </form>
         </div>
     );

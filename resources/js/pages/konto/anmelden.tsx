@@ -2,6 +2,8 @@ import { Button, Input } from '@eduksx/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
 import { MitPasskeyAnmelden } from '@/components/passkeys';
+import Sprachwahl from '@/components/sprachwahl';
+import { t } from '@/lib/sprache';
 
 export default function Anmelden({
     passwortVergessen,
@@ -14,10 +16,11 @@ export default function Anmelden({
     const form = useForm({ email: '', password: '' });
     return (
         <div className="schmal">
-            <Head title="Anmelden" />
-            <h1>Anmelden</h1>
+            <Head title={t('Anmelden')} />
+            <Sprachwahl />
+            <h1>{t('Anmelden')}</h1>
             <p className="muted">
-                Mit den Angaben aus der Einladung Ihrer Schule.
+                {t('Mit den Angaben aus der Einladung Ihrer Schule.')}
             </p>
             <form
                 className="formular mt-4"
@@ -44,7 +47,7 @@ export default function Anmelden({
                         />
                     )}
                 </Feld>
-                <Feld name="Passwort" fehler={form.errors.password}>
+                <Feld name={t('Passwort')} fehler={form.errors.password}>
                     {(m) => (
                         <Input
                             {...m}
@@ -64,24 +67,28 @@ export default function Anmelden({
                     className="w-full"
                     disabled={form.processing}
                 >
-                    Anmelden
+                    {t('Anmelden')}
                 </Button>
                 {passwortVergessen ? (
-                    <Link href="/passwort-vergessen">Passwort vergessen?</Link>
+                    <Link href="/passwort-vergessen">
+                        {t('Passwort vergessen?')}
+                    </Link>
                 ) : (
                     <p className="small muted">
-                        Passwort vergessen? Die Schulverwaltung stellt einen
-                        neuen Link aus.
+                        {t(
+                            'Passwort vergessen? Die Schulverwaltung stellt einen neuen Link aus.',
+                        )}
                     </p>
                 )}
             </form>
             <MitPasskeyAnmelden />
             {demo.length ? (
                 <section className="mt-6" aria-labelledby="demo">
-                    <h2 id="demo">Zugänge zum Ausprobieren</h2>
+                    <h2 id="demo">{t('Zugänge zum Ausprobieren')}</h2>
                     <p className="small muted mb-2">
-                        Alle mit dem Passwort <code>portal-demo-2026</code>.
-                        Antippen füllt das Formular aus.
+                        {t('Alle mit dem Passwort')}{' '}
+                        <code>portal-demo-2026</code>
+                        {t('. Antippen füllt das Formular aus.')}
                     </p>
                     <ul className="liste">
                         {demo.map((d) => (

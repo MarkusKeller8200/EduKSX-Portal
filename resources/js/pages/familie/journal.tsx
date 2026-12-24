@@ -5,6 +5,7 @@ import Gesehen from '@/components/gesehen';
 import Kindseite from '@/components/kindseite';
 import { datum } from '@/lib/anzeige';
 import type { Kind } from '@/types/global';
+import { t } from '@/lib/sprache';
 
 export type Eintrag = {
     id: string;
@@ -61,8 +62,12 @@ export default function Journal({
                         {auth.user?.role === 'student' ? null : (
                             <p className="small muted mb-2">
                                 {e.fuerKind
-                                    ? `Auch für ${kind.vorname} sichtbar`
-                                    : `Für ${kind.vorname} nicht sichtbar`}
+                                    ? t('Auch für :vorname sichtbar', {
+                                          vorname: kind.vorname,
+                                      })
+                                    : t('Für :vorname nicht sichtbar', {
+                                          vorname: kind.vorname,
+                                      })}
                             </p>
                         )}
                         <Gesehen
@@ -74,7 +79,7 @@ export default function Journal({
                     </Card>
                 ))
             ) : (
-                <Leer>Noch keine Einträge im Journal.</Leer>
+                <Leer>{t('Noch keine Einträge im Journal.')}</Leer>
             )}
         </Kindseite>
     );

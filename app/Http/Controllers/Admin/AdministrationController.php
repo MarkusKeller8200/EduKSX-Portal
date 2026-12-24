@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Loeschfristen;
+use EduKSX\Core\Backup\BackupHealth;
+use EduKSX\Core\Erasure\ErasureRegister;
 use EduKSX\Core\Mail\MailConnections;
 use EduKSX\Core\Security\SecurityLog;
 use EduKSX\Core\Settings\SettingDefinition;
@@ -42,13 +44,14 @@ final class AdministrationController extends Controller
             'einstellungen' => array_map(fn (SettingDefinition $d): array => ['key' => $d->key, 'typ' => $d->type, 'name' => $d->label, 'wert' => $settings->get($d->key), 'von' => $d->min, 'bis' => $d->max, 'gesperrt' => $settings->locked($d->key)], array_values(self::own($settings))),
             'versand' => MailConnections::configured(),
             'loeschen' => $retention->run(true),
+            'sicherung' => [...BackupHealth::checks(), ...array_map(fn (array $c): array => [...$c, 'name' => "Löschregister: {$c['name']}"], ErasureRegister::health())],
         ]);
     }
 
     /** @return array<string, SettingDefinition> Nur die Einstellungen dieser Seite; der Core bringt weitere mit */
     private static function own(Settings $settings): array
     {
-        return array_filter($settings->definitions(), fn (string $key): bool => in_array(strstr($key, '.', true), ['absenzen', 'erfassung', 'nachrichten', 'push', 'loeschfristen'], true), ARRAY_FILTER_USE_KEY);
+        return array_filter($settings->definitions(), fn (string $key): bool => in_array(strstr($key, '.', true), ['absenzen', 'erfassung', 'nachrichten', 'sprachen', 'push', 'loeschfristen'], true), ARRAY_FILTER_USE_KEY);
     }
 
     public function saveOperations(Request $request, Settings $settings): RedirectResponse

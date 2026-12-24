@@ -22,11 +22,13 @@ import InertiaLinks from '@/components/inertia-links';
 import Kopfwerkzeuge from '@/components/kopfwerkzeuge';
 import { useMenue } from '@/components/navigation';
 import type { Rolle } from '@/types/global';
+import { seitensprache, t } from '@/lib/sprache';
 
 const ROLLEN: Record<Rolle, string> = {
     guardian: 'Eltern',
     student: 'Lernende',
     teacher: 'Lehrperson',
+    principal: 'Schulleitung',
     admin: 'Administration',
 };
 
@@ -46,6 +48,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const erste = useRef(true);
     const breite = viewWidthClass(ansicht, SCHMAL.test(component));
 
+    // Andere Sprache gewählt oder im Konto gespeichert: Texte neu laden
+    useEffect(() => {
+        if (props.sprache !== seitensprache()) {
+            window.location.reload();
+        }
+    }, [props.sprache]);
+
     // Nach einem Wechsel der Seite steht der Fokus am Anfang des Inhalts (Tastatur, Bildschirmleser)
     useEffect(() => {
         if (!erste.current) {
@@ -58,8 +67,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <Kopfwerkzeuge
             seiten={[
                 ...menue.seiten,
-                { label: 'Hilfe', href: '/hilfe' },
-                { label: 'Sitemap', href: '/sitemap' },
+                { label: t('Hilfe'), href: '/hilfe' },
+                { label: t('Sitemap'), href: '/sitemap' },
             ]}
             ansicht={ansicht}
             setAnsicht={setAnsicht}
@@ -69,9 +78,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const seite = (
         <>
             {demo ? (
-                <aside className="hinweis-band" aria-label="Demobetrieb">
-                    <strong>Demobetrieb</strong> mit erfundenen Daten. Bitte
-                    keine echten Namen eingeben.
+                <aside className="hinweis-band" aria-label={t('Demobetrieb')}>
+                    <strong>{t('Demobetrieb')}</strong>{' '}
+                    {t(
+                        'mit erfundenen Daten. Bitte keine echten Namen eingeben.',
+                    )}
                 </aside>
             ) : null}
             {errors.sitzung || errors.absenz ? (
@@ -108,20 +119,20 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 issuesUrl={`${links.repository}/issues/new/choose`}
                 links={[
                     { label: 'API', href: '/api/docs' },
-                    { label: 'Entwickler', href: '/entwickler' },
+                    { label: t('Entwickler'), href: '/entwickler' },
                     { label: 'KI-Hinweise', href: '/ki-hinweise' },
-                    { label: 'Impressum', href: '/impressum' },
+                    { label: t('Impressum'), href: '/impressum' },
                     {
-                        label: 'Projektseite',
+                        label: t('Projektseite'),
                         href: links.pages,
                         external: true,
                     },
                     {
-                        label: 'Unterstützen',
+                        label: t('Unterstützen'),
                         href: links.support,
                         external: true,
                     },
-                    { label: 'Sitemap', href: '/sitemap' },
+                    { label: t('Sitemap'), href: '/sitemap' },
                 ].filter((l) => l.href)}
                 sticky={false}
                 widthClassName="max-w-none"
@@ -130,7 +141,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     );
     const sprung = (
         <a href="#inhalt" className="sprunglink">
-            Zum Inhalt
+            {t('Zum Inhalt')}
         </a>
     );
 
@@ -149,7 +160,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         className={buttonClasses({ variant: 'outline' })}
                         href="/anmelden"
                     >
-                        Anmelden
+                        {t('Anmelden')}
                     </Link>
                 </AppHeader>
                 {seite}
@@ -161,7 +172,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <div className="mit-leiste">
             {sprung}
             <SidebarLayout
-                sheetTitle="Menü"
+                sheetTitle={t('Menü')}
                 header={
                     <InertiaLinks>
                         <SideNavHeader
@@ -183,33 +194,33 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             current={menue.aktiv}
                             variant="flaeche"
                             storageKey="portal"
-                            label="Hauptmenü"
+                            label={t('Hauptmenü')}
                         />
                     </InertiaLinks>
                 }
                 footer={
                     <SideNavUser
                         name={auth.user.name}
-                        detail={ROLLEN[auth.user.role]}
+                        detail={t(ROLLEN[auth.user.role])}
                         items={[
                             {
                                 id: 'konto',
-                                label: 'Konto',
+                                label: t('Konto'),
                                 onSelect: () => router.visit('/konto'),
                             },
                             {
                                 id: 'hilfe',
-                                label: 'Hilfe',
+                                label: t('Hilfe'),
                                 onSelect: () => router.visit('/hilfe'),
                             },
                             {
                                 id: 'sitemap',
-                                label: 'Sitemap',
+                                label: t('Sitemap'),
                                 onSelect: () => router.visit('/sitemap'),
                             },
                             {
                                 id: 'abmelden',
-                                label: 'Abmelden',
+                                label: t('Abmelden'),
                                 separatorBefore: true,
                                 onSelect: () => router.post('/abmelden'),
                             },
@@ -220,7 +231,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     <header className="flex min-h-9 items-center justify-end gap-1 sm:gap-2">
                         <Link
                             href="/"
-                            aria-label="EduKSX-Portal, Start"
+                            aria-label={t('EduKSX-Portal, Start')}
                             className="mr-auto desk:hidden"
                         >
                             <EduksxIcon name="portal" size={28} />
@@ -234,7 +245,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             </SidebarLayout>
             <InertiaLinks>
-                <Dock actions={menue.unten} label="Wichtigste Seiten" />
+                <Dock actions={menue.unten} label={t('Wichtigste Seiten')} />
             </InertiaLinks>
         </div>
     );

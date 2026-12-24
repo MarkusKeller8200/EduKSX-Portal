@@ -38,8 +38,8 @@ final class KlassenController extends LehrpersonController
             ->with(['student.schoolClass', 'reportedBy'])->orderByDesc('starts_on')->orderBy('id')->limit(300)->get();
 
         return Inertia::render('lehrperson/absenzen', [
-            'stand' => $open ? 'offen' : 'alle',
-            'absenzen' => $rows->map(fn (Absence $a): array => [...Anzeige::absence($a, $user), 'kind' => $a->student->name(), 'kindId' => $a->student_id, 'klasse' => $a->student->schoolClass?->name])->all(),
+            'stand' => $open ? 'offen' : 'alle', 'gesuche' => false, 'schulleitung' => Absenzen::principalDecides(),
+            'absenzen' => $rows->map(fn (Absence $a): array => Anzeige::absenceRow($a, $user))->all(),
         ]);
     }
 
@@ -47,6 +47,7 @@ final class KlassenController extends LehrpersonController
     {
         $user = $this->person($request);
         $absence = Absence::query()->whereIn('student_id', Zugriff::students($user)->select('students.id'))->findOrFail($absenz);
+        abort_if($absence->kind === Absence::LEAVE_REQUEST && Absenzen::principalDecides(), 403, 'Über dieses Gesuch entscheidet die Schulleitung.');
         $data = $request->validate(['status' => ['required', Rule::in(['confirmed', 'rejected'])], 'note' => ['nullable', 'string', 'max:1000']]);
         $absences->decide($user, $absence, $data['status'], $data['note'] ?? null);
         $notices->seen($user, 'absence_reported', target: $absence->id);

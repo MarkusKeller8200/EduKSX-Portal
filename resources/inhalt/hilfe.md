@@ -6,6 +6,8 @@ Den Zugang erhalten Sie von der Schule als persönlichen Link. Damit setzen Sie 
 
 **Passwort vergessen?** Auf der Anmeldeseite einen neuen Link anfordern. Kommt keine E-Mail, stellt die Schulverwaltung einen aus.
 
+**Was darf ich?** Unter [Konto](/konto) steht bei «Meine Rechte», was Sie sehen und tun können und wer Ihre Angaben sieht.
+
 **Ein Kind fehlt?** Die Schulverwaltung verbindet Konten und Kinder. Sie legt auch fest, wer Auskunft erhält und wer unterschreiben darf.
 
 ## Portal als App
@@ -16,6 +18,10 @@ Den Zugang erhalten Sie von der Schule als persönlichen Link. Damit setzen Sie 
 
 Danach unter [Benachrichtigungen](/konto/benachrichtigungen) das Gerät einschalten. Auf iPhone und iPad geht das nur in der installierten App. Auf dem Sperrbildschirm steht nie, worum es geht.
 
+## Sprache
+
+Unter [Konto](/konto) oder vor der Anmeldung lässt sich die Sprache der Bedienung wählen. Texte der Schule, Hilfe und Datenschutz bleiben deutsch.
+
 ## Absenz melden
 
 Beim Kind auf «Absenz melden» tippen, Grund und Tage wählen, melden. Die Lehrperson bestätigt die Absenz oder antwortet. Bis dahin lässt sie sich zurückziehen. Eine Diagnose braucht es nicht.
@@ -25,6 +31,10 @@ In dringenden Fällen rufen Sie bitte die Schule an.
 ## Dokumente unterschreiben
 
 Unter [Dokumente](/dokumente) das PDF lesen und mit dem Finger unterschreiben oder den Namen eintippen. Danach steht ein Nachweis zum Ausdrucken bereit. Eine Unterschrift lässt sich nicht zurücknehmen. Bei einem Irrtum wenden Sie sich an die Lehrperson.
+
+## Nachrichten mit Bildern und PDF
+
+An eine Nachricht passen bis zu drei Bilder oder PDF, zusammen höchstens 10 MB. Sehen können sie nur die Beteiligten der Unterhaltung. Der Aufnahmeort wird aus Fotos entfernt. Bitte keine Bilder anderer Kinder schicken.
 
 ## Noten und Journal
 

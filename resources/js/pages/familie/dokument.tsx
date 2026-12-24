@@ -14,6 +14,7 @@ import { Feld, Wahl } from '@/components/formular';
 import Unterschriftfeld from '@/components/unterschriftfeld';
 import { frist } from '@/lib/anzeige';
 import type { Anfrage } from '@/pages/familie/dokumente';
+import { t } from '@/lib/sprache';
 
 export default function Dokument({
     anfrage: a,
@@ -29,11 +30,11 @@ export default function Dokument({
         <>
             <Head title={a.titel} />
             <Link href="/dokumente" className="textlink">
-                Alle Dokumente
+                {t('Alle Dokumente')}
             </Link>
             <Kopf
                 titel={a.titel}
-                unter={`für ${a.kind}`}
+                unter={t('für :kind', { kind: a.kind })}
                 aktionen={<Stand status={a.status} text={a.statusText} />}
             />
             {a.beschreibung ? (
@@ -42,19 +43,19 @@ export default function Dokument({
             <Fakten
                 paare={[
                     ...(a.frist && a.status === 'open'
-                        ? ([['Frist', frist(a.frist)]] as [string, string][])
+                        ? ([[t('Frist'), frist(a.frist)]] as [string, string][])
                         : []),
                     [
-                        'Wer unterschreibt',
+                        t('Wer unterschreibt'),
                         a.alle
-                            ? 'alle Sorgeberechtigten'
-                            : 'eine sorgeberechtigte Person genügt',
+                            ? t('alle Sorgeberechtigten')
+                            : t('eine sorgeberechtigte Person genügt'),
                     ],
                 ]}
             />
             <iframe
                 src={`${adresse}/datei`}
-                title={`Dokument ${datei}`}
+                title={t('Dokument :datei', { datei: datei })}
                 className="pdfrahmen mt-4 hidden sm:block"
             />
             <p className="my-4">
@@ -69,29 +70,33 @@ export default function Dokument({
                     })}
                 >
                     <Download aria-hidden="true" />
-                    PDF öffnen
+                    {t('PDF öffnen')}
                 </a>
             </p>
             {a.eigene ? (
                 <Alert>
                     {a.eigene === 'signed'
-                        ? 'Sie haben dieses Dokument unterschrieben. '
-                        : 'Sie haben die Unterschrift abgelehnt. '}
-                    <Link href={`${adresse}/nachweis`}>Nachweis ansehen</Link>
+                        ? t('Sie haben dieses Dokument unterschrieben. ')
+                        : t('Sie haben die Unterschrift abgelehnt. ')}
+                    <Link href={`${adresse}/nachweis`}>
+                        {t('Nachweis ansehen')}
+                    </Link>
                 </Alert>
             ) : a.status === 'open' ? (
                 a.stufe === 'simple' ? (
                     <Unterschreiben adresse={adresse} name={name} />
                 ) : (
                     <Alert variant="warning">
-                        Dieses Dokument braucht eine Unterschrift mit
-                        EduKSX-Sign. Die Schule meldet sich, sobald das möglich
-                        ist.
+                        {t(
+                            'Dieses Dokument braucht eine Unterschrift mit EduKSX-Sign. Die Schule meldet sich, sobald das möglich ist.',
+                        )}
                     </Alert>
                 )
             ) : (
                 <Alert>
-                    Diese Anfrage ist abgeschlossen. Sie müssen nichts mehr tun.
+                    {t(
+                        'Diese Anfrage ist abgeschlossen. Sie müssen nichts mehr tun.',
+                    )}
                 </Alert>
             )}
         </>
@@ -124,7 +129,7 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
     };
     return (
         <Card className="mb-4 px-5">
-            <h2>Unterschreiben</h2>
+            <h2>{t('Unterschreiben')}</h2>
             <form
                 className="formular"
                 noValidate
@@ -134,21 +139,21 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                 }}
             >
                 <Wahl
-                    name="Wie möchten Sie unterschreiben?"
+                    name={t('Wie möchten Sie unterschreiben?')}
                     wert={form.data.weg}
                     aendern={(weg) =>
                         form.setData({ ...form.data, weg, bild: null })
                     }
                     optionen={[
-                        ['drawn', 'Mit dem Finger oder Stift'],
-                        ['typed', 'Namen eintippen'],
+                        ['drawn', t('Mit dem Finger oder Stift')],
+                        ['typed', t('Namen eintippen')],
                     ]}
                 />
                 {tippen ? (
                     <Feld
-                        name="Ihr Name"
+                        name={t('Ihr Name')}
                         fehler={form.errors.name}
-                        hinweis={`Wie im Konto: ${name}`}
+                        hinweis={t('Wie im Konto: :name', { name: name })}
                     >
                         {(m) => (
                             <Input
@@ -170,9 +175,9 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                     className="haken"
                     checked={form.data.gelesen}
                     onChange={(e) => form.setData('gelesen', e.target.checked)}
-                    label={
-                        'Ich habe das Dokument gelesen und bin einverstanden.'
-                    }
+                    label={t(
+                        'Ich habe das Dokument gelesen und bin einverstanden.',
+                    )}
                 />
                 {form.errors.gelesen || form.errors.unterschrift ? (
                     <p className="fehlertext" role="alert">
@@ -191,24 +196,26 @@ function Unterschreiben({ adresse, name }: { adresse: string; name: string }) {
                                 : form.data.bild === null)
                         }
                     >
-                        Unterschreiben
+                        {t('Unterschreiben')}
                     </Button>
                     <Rueckfrage
                         variant="outline"
                         size="lg"
                         disabled={form.processing}
-                        frage="Unterschrift ablehnen?"
-                        folge="Die Schule wird informiert. Das lässt sich nicht zurücknehmen."
-                        knopf="Ablehnen"
+                        frage={t('Unterschrift ablehnen?')}
+                        folge={t(
+                            'Die Schule wird informiert. Das lässt sich nicht zurücknehmen.',
+                        )}
+                        knopf={t('Ablehnen')}
                         tun={() => senden('declined')}
                     >
-                        Ablehnen
+                        {t('Ablehnen')}
                     </Rueckfrage>
                 </div>
                 <p className="small muted">
-                    Einfache elektronische Unterschrift. Festgehalten werden
-                    Name, Zeitpunkt, Unterschrift und die Prüfsumme des
-                    Dokuments.
+                    {t(
+                        'Einfache elektronische Unterschrift. Festgehalten werden Name, Zeitpunkt, Unterschrift und die Prüfsumme des Dokuments.',
+                    )}
                 </p>
             </form>
         </Card>

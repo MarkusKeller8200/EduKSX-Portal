@@ -37,7 +37,7 @@ class Conversation extends Grundlage
     /** @return BelongsToMany<User, $this> */
     public function participants(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'conversation_participants')->withPivot('last_read_at');
+        return $this->belongsToMany(User::class, 'conversation_participants')->withPivot('last_read_at', 'ends_at');
     }
 
     /** @return HasMany<Message, $this> */

@@ -10,7 +10,7 @@ import {
     TableRow,
 } from '@eduksx/ui';
 import { Head, useForm } from '@inertiajs/react';
-import { Kopf } from '@/components/bausteine';
+import { Badge, Kopf, type Ton } from '@/components/bausteine';
 import { Feld, Haken } from '@/components/formular';
 import Tabelle from '@/components/tabelle';
 
@@ -27,11 +27,23 @@ type Einstellung = {
 type Seite = {
     einstellungen: Einstellung[];
     versand: boolean;
+    sicherung: { name: string; status: string; hint: string | null }[];
     loeschen: { was: string; frist: string; anzahl: number }[];
 };
 
+const STAND: Record<string, { cls: Ton; sym: string }> = {
+    ok: { cls: 'erfolg', sym: '✓' },
+    warning: { cls: 'warnung', sym: '!' },
+    error: { cls: 'fehler', sym: '✗' },
+};
+
 /** Betrieb: Was läuft von selbst, und was täte der nächste Lauf? */
-export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
+export default function Betrieb({
+    einstellungen,
+    versand,
+    sicherung,
+    loeschen,
+}: Seite) {
     const form = useForm<{ werte: Record<string, boolean | number | string> }>({
         werte: Object.fromEntries(einstellungen.map((e) => [e.key, e.wert])),
     });
@@ -107,6 +119,29 @@ export default function Betrieb({ einstellungen, versand, loeschen }: Seite) {
                     <div className="zeile mt-3">
                         {zahlfelder((key) => !key.startsWith('loeschfristen.'))}
                     </div>
+                </Card>
+                <Card className="mb-4 px-5">
+                    <h2>Sicherung</h2>
+                    <p className="small muted">
+                        Täglich um 2.30 Uhr, verschlüsselt. Den Schlüssel zum
+                        Zurückspielen und eine Kopie ausserhalb dieses Rechners
+                        aufbewahren.
+                    </p>
+                    <ul className="my-3 grid gap-2">
+                        {sicherung.map((s) => (
+                            <li key={s.name}>
+                                <Badge
+                                    {...(STAND[s.status] ?? STAND.warning)}
+                                    text={s.name}
+                                />
+                                {s.hint ? (
+                                    <span className="small muted ml-2">
+                                        {s.hint}
+                                    </span>
+                                ) : null}
+                            </li>
+                        ))}
+                    </ul>
                 </Card>
                 <Card className="mb-4 px-5">
                     <h2>Löschfristen</h2>

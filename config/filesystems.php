@@ -34,7 +34,7 @@ return [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => false,
-            'throw' => false,
+            'throw' => true,   // eine nicht geschriebene Datei darf nie unbemerkt bleiben
             'report' => false,
         ],
 

@@ -18,6 +18,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Skript `scripts/portal-aktualisieren.sh`: mergen, auschecken, bauen, Docker «eduksx-portal» (#14)
 - Erste Anmeldung mit Einmalpasswort: Das Skript schreibt den Zugang nach `docker/einmalpasswort.txt` (#5, #14)
 - Oberfläche aus den Bausteinen von `@eduksx/ui` (#12)
+- Tägliche verschlüsselte Sicherung; `scripts/portal-sichern.sh` sichert, prüft, spielt zurück und baut auf einem neuen Rechner auf (#19)
+- «Meine Rechte» im Konto: was ich sehe und darf, und wer meine Angaben sieht (#20)
+- Rolle Schulleitung, die auf Wunsch der Schule über Gesuche um Dispensation entscheidet (#21)
+- Bilder und PDF an Nachrichten, verschlüsselt und ohne Aufnahmeort (#22)
+- Bedienung für Eltern und Lernende auf Englisch, Albanisch, Portugiesisch und Italienisch (#23)
+- Entwurf der Datenschutz-Folgenabschätzung (#3)
 
 ### Geändert
 

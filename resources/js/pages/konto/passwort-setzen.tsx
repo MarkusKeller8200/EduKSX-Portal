@@ -1,6 +1,8 @@
 import { Button } from '@eduksx/ui';
 import { Head, useForm } from '@inertiajs/react';
 import NeuesPasswort from '@/components/neues-passwort';
+import Sprachwahl from '@/components/sprachwahl';
+import { t } from '@/lib/sprache';
 
 export default function PasswortSetzen({
     token,
@@ -20,9 +22,10 @@ export default function PasswortSetzen({
     });
     return (
         <div className="schmal">
-            <Head title="Passwort setzen" />
-            <h1>Passwort setzen</h1>
-            <p className="muted">{`Konto ${email}`}</p>
+            <Head title={t('Passwort setzen')} />
+            <Sprachwahl />
+            <h1>{t('Passwort setzen')}</h1>
+            <p className="muted">{t('Konto :email', { email: email })}</p>
             <form
                 className="formular mt-4"
                 noValidate
@@ -45,7 +48,7 @@ export default function PasswortSetzen({
                     </p>
                 ) : null}
                 <Button type="submit" size="lg" disabled={form.processing}>
-                    Speichern
+                    {t('Speichern')}
                 </Button>
             </form>
         </div>

@@ -1,4 +1,5 @@
 import { xsrf } from '@/lib/xsrf';
+import { t } from '@/lib/sprache';
 
 /** Passkeys im Browser: Aufgabe des Servers holen, Gerät fragen, Antwort als JSON zurückgeben. */
 
@@ -24,8 +25,10 @@ async function optionen<T>(adresse: string): Promise<T> {
     if (!antwort.ok) {
         throw new Error(
             antwort.status === 429
-                ? 'Zu viele Versuche. Bitte in einer Minute nochmals versuchen.'
-                : 'Die Anfrage ist abgelaufen. Bitte die Seite neu laden.',
+                ? t(
+                      'Zu viele Versuche. Bitte in einer Minute nochmals versuchen.',
+                  )
+                : t('Die Anfrage ist abgelaufen. Bitte die Seite neu laden.'),
         );
     }
     return (await antwort.json()) as T;
@@ -47,8 +50,12 @@ async function fragen(
         }
         throw new Error(
             art === 'InvalidStateError'
-                ? 'Auf diesem Gerät ist schon ein Passkey für dieses Konto eingerichtet.'
-                : 'Der Passkey konnte auf diesem Gerät nicht verwendet werden.',
+                ? t(
+                      'Auf diesem Gerät ist schon ein Passkey für dieses Konto eingerichtet.',
+                  )
+                : t(
+                      'Der Passkey konnte auf diesem Gerät nicht verwendet werden.',
+                  ),
             { cause: fehler },
         );
     }

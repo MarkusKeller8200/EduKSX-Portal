@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Dienste\Anhaenge;
 use App\Models\Document;
 use App\Models\User;
 use EduKSX\Core\Auth\Passkeys;
@@ -28,6 +29,15 @@ final class Loeschfristen
         return $this->settings->enabled(self::SETTING);
     }
 
+    /** @return array<string, mixed> heutiger Schalter und heutige Fristen, soweit in der Anwendung eingestellt */
+    public static function current(): array
+    {
+        $settings = app(Settings::class);
+        $keys = array_filter(array_keys($settings->definitions()), fn (string $key): bool => str_starts_with($key, 'loeschfristen.') && $settings->locked($key) === null);
+
+        return array_combine($keys, array_map($settings->get(...), $keys));
+    }
+
     /** @return list<array{was: string, frist: string, anzahl: int}> */
     public function run(bool $dry): array
     {
@@ -44,13 +54,14 @@ final class Loeschfristen
 
         return [
             ['was' => 'Gesperrte Konten', 'frist' => "{$accounts} Monate nach der Sperre", 'anzahl' => $this->accounts($accounts, $dry)],
-            $delete('Ausgetretene Lernende mit allen Einträgen', "{$accounts} Monate nach dem Austritt", DB::table('students')->where('is_active', false)->where('updated_at', '<', now()->subMonths($accounts))),
+            ['was' => 'Ausgetretene Lernende mit allen Einträgen', 'frist' => "{$accounts} Monate nach dem Austritt", 'anzahl' => $this->students($accounts, $dry)],
             $delete('Beendete Beziehungen', "{$accounts} Monate nach dem Ende", DB::table('guardianships')->where('ends_on', '<', $day($accounts))),
             $delete('Absenzen', "{$school} Monate nach Ende des Schuljahrs", DB::table('absences')->where('ends_on', '<', $year)),
             $delete('Noten und Prüfungsresultate', "{$school} Monate nach Ende des Schuljahrs", DB::table('assessments')->where('assessed_on', '<', $year)),
             $delete('Journaleinträge', "{$school} Monate nach Ende des Schuljahrs", DB::table('journal_entries')->where('occurred_on', '<', $year)),
             $delete('Aufgaben', "{$school} Monate nach Ende des Schuljahrs", DB::table('assignments')->where('due_on', '<', $year)),
             $delete('Unterhaltungen', "{$school} Monate nach der letzten Nachricht", DB::table('conversations')->where('last_message_at', '<', now()->subMonths($school))),
+            ['was' => 'Anhänge gelöschter Nachrichten', 'frist' => 'mit der Unterhaltung', 'anzahl' => Anhaenge::sweep($dry)],
             ['was' => 'Dokumente mit Unterschriften', 'frist' => "{$signatures} Monate nach Abschluss, offene nach dem Versand", 'anzahl' => $this->documents($signatures, $dry)],
             $delete('Mitteilungen', "{$notices} Tage", DB::table('notices')->where('created_at', '<', now()->subDays($notices))),
             $delete('Verfallene Einladungen zu Konten', '30 Tage', DB::table('invitation_tokens')->where('created_at', '<', now()->subDays(30))),
@@ -71,6 +82,21 @@ final class Loeschfristen
         }
 
         return $documents->count();
+    }
+
+    private function students(int $months, bool $dry): int
+    {
+        $ids = DB::table('students')->where('is_active', false)->where('updated_at', '<', now()->subMonths($months))->pluck('id');
+        foreach ($dry ? [] : $ids as $id) {
+            DB::transaction(function () use ($id): void {
+                if (ErasureRegister::enabled()) {
+                    ErasureRegister::record('student', $id, 'retention');
+                }
+                DB::table('students')->where('id', $id)->delete();
+            });
+        }
+
+        return $ids->count();
     }
 
     /** Konten, die lange gesperrt sind. Im Verlauf steht danach «gelöschtes Konto». */

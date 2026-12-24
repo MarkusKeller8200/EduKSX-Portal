@@ -2,6 +2,7 @@ import { Button, buttonClasses } from '@eduksx/ui';
 import { Head, Link, router } from '@inertiajs/react';
 import { Kopf, Leer } from '@/components/bausteine';
 import { zeitpunkt } from '@/lib/anzeige';
+import { t } from '@/lib/sprache';
 
 export default function Mitteilungen({
     mitteilungen,
@@ -16,9 +17,9 @@ export default function Mitteilungen({
 }) {
     return (
         <>
-            <Head title="Mitteilungen" />
+            <Head title={t('Mitteilungen')} />
             <Kopf
-                titel="Mitteilungen"
+                titel={t('Mitteilungen')}
                 aktionen={
                     <>
                         {mitteilungen.some((m) => !m.gelesen) ? (
@@ -29,7 +30,7 @@ export default function Mitteilungen({
                                     router.post('/mitteilungen/gelesen')
                                 }
                             >
-                                Alle als gelesen markieren
+                                {t('Alle als gelesen markieren')}
                             </Button>
                         ) : null}
                         <Link
@@ -39,7 +40,7 @@ export default function Mitteilungen({
                             })}
                             href="/konto/benachrichtigungen"
                         >
-                            Einstellen
+                            {t('Einstellen')}
                         </Link>
                     </>
                 }
@@ -60,7 +61,7 @@ export default function Mitteilungen({
                                         {m.text}
                                         {m.gelesen ? null : (
                                             <span className="sr-only">
-                                                , ungelesen
+                                                {t(', ungelesen')}
                                             </span>
                                         )}
                                     </span>
@@ -75,7 +76,7 @@ export default function Mitteilungen({
                     ))}
                 </ul>
             ) : (
-                <Leer>Noch keine Mitteilungen.</Leer>
+                <Leer>{t('Noch keine Mitteilungen.')}</Leer>
             )}
         </>
     );

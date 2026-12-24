@@ -11,6 +11,7 @@
 #
 # Windows: portal-aktualisieren.cmd doppelklicken (nutzt Git Bash). Mergen braucht GitHub CLI: https://cli.github.com
 # Einstellungen stehen in docker/.env, der erste Zugang in docker/einmalpasswort.txt (beide nie im Repository).
+# Vor jedem Ersetzen entsteht eine verschlüsselte Sicherung; prüfen, kopieren und zurückspielen: portal-sichern.sh
 # Adresse des ersten Kontos: PORTAL_ADMIN_EMAIL=… vor den Aufruf setzen (sonst admin@portal.local).
 set -euo pipefail
 
@@ -160,6 +161,60 @@ vorher_merken() {
     fi
 }
 
+bauen() {
+    meldung "Image bauen (beim ersten Mal einige Minuten)"
+    docker build --pull -t "$NAME:local" \
+        --build-arg PORTAL_BUILD="$(git rev-parse HEAD 2> /dev/null || true)" \
+        --build-arg PORTAL_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+        ..
+}
+
+# Schlüssel der Sicherung einmal erzeugen. Auf dem Server steht nur der öffentliche; zurückspielen lässt sich eine
+# Sicherung nur mit docker/wiederherstellung.txt
+schluessel_ergaenzen() {
+    local datei="wiederherstellung.txt" oeffentlich paar register
+    [ -z "$(env_wert EDUKSX_BACKUP_PUBLIC_KEY)" ] || return 0
+    [ ! -e "$datei" ] || abbruch "docker/$datei gibt es, der Schlüssel fehlt aber in docker/.env. Bitte die alte .env zurückholen oder $datei sicher ablegen und hier entfernen."
+    # shellcheck disable=SC2016 # Variablen von PHP
+    read -r oeffentlich paar register < <(docker run --rm --network none --entrypoint php "$NAME:local" -r \
+        '$p = sodium_crypto_box_keypair(); echo base64_encode(sodium_crypto_box_publickey($p)), " ", base64_encode($p), " ", base64_encode(random_bytes(32)), "\n";') \
+        || abbruch "Die Schlüssel der Sicherung liessen sich nicht erzeugen."
+    [ -n "$register" ] || abbruch "Die Schlüssel der Sicherung liessen sich nicht erzeugen."
+    (umask 077 && cat > "$datei" <<TEXT
+EduKSX-Portal, Schlüssel zum Zurückspielen einer Sicherung
+
+Diese Datei getrennt vom Rechner aufbewahren (Passwort-Manager, Tresor) und danach hier löschen. Wer sie und eine
+Sicherung hat, kann alle Daten lesen. Ohne sie ist jede Sicherung wertlos.
+
+Schlüsselpaar: $paar
+Öffentlicher Schlüssel: $oeffentlich
+Löschregister: $register
+TEXT
+    )
+    # Eine letzte Zeile ohne Umbruch nicht verlängern
+    [ -z "$(tail -c 1 .env)" ] || echo >> .env
+    printf 'EDUKSX_BACKUP_PUBLIC_KEY=%s\nEDUKSX_ERASURE_KEY=%s\n' "$oeffentlich" "$register" >> .env
+}
+
+# Den Schlüssel der verschlüsselten Felder erzeugt erst der erste Start
+wiederherstellung_ergaenzen() {
+    local datei="wiederherstellung.txt" schluessel
+    [ -f "$datei" ] || return 0
+    if ! grep -q '^Anwendung: ' "$datei"; then
+        schluessel="$(env_wert APP_KEY)"
+        [ -n "$schluessel" ] || schluessel="$(docker exec "$NAME" sh -c 'cat storage/app/.app_key')"
+        printf 'Anwendung: %s\n' "$schluessel" >> "$datei"
+    fi
+    printf 'Schlüssel zum Zurückspielen: %s/%s (sicher ablegen, danach hier löschen)\n' "$PWD" "$datei"
+}
+
+# Stand vor dem Ersetzen sichern; ältere Versionen kennen den Befehl noch nicht
+vorher_sichern() {
+    [ -n "$(dc ps -q --status running app 2> /dev/null)" ] || return 0
+    meldung "Sicherung vor dem Ersetzen"
+    artisan portal:sicherung --ausloeser=pre_update 2> >(grep -v '^{"message"' >&2 || true) || echo "  Achtung: Ohne Sicherung. Der bisherige Stand kann noch keine anlegen, oder es ist etwas schiefgelaufen (Meldung oben)."
+}
+
 starten() { PORTAL_IMAGE="$1" dc up -d --remove-orphans --wait --wait-timeout 240; }
 
 # Zugang für die erste Anmeldung in docker/einmalpasswort.txt; ist er benutzt, verschwindet die Datei wieder
@@ -232,11 +287,9 @@ main() {
     schutz_pruefen
     vorher_merken
 
-    meldung "Image bauen (beim ersten Mal einige Minuten)"
-    docker build --pull -t "$NAME:local" \
-        --build-arg PORTAL_BUILD="$(git rev-parse HEAD 2> /dev/null || true)" \
-        --build-arg PORTAL_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-        ..
+    bauen
+    schluessel_ergaenzen
+    vorher_sichern
 
     meldung "Container ersetzen"
     if ! starten "$NAME:local"; then
@@ -262,7 +315,8 @@ main() {
     adresse="http://localhost:$(dc port app 80 | sed 's/.*://')"
     printf '\nAdresse: %s\n' "$adresse"
     einmalpasswort_datei "$adresse"
+    wiederherstellung_ergaenzen
 }
 
-# In einer Zeile mit exit: Das Skript aktualisiert beim Holen auch sich selbst und darf danach nicht weiterlesen
-main "$@"; exit
+# portal-sichern.sh liest nur die Funktionen. In einer Zeile mit exit: Das Skript aktualisiert beim Holen auch sich selbst und darf danach nicht weiterlesen
+if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then main "$@"; exit; fi

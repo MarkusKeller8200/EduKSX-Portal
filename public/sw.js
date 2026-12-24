@@ -1,6 +1,7 @@
 /*
  * Service Worker von EduKSX-Portal. Auf dem Gerät liegt nur die Seite «Keine Verbindung», nie eine Seite mit
- * Personendaten (KONZEPT-PORTAL.md). Push kommt ohne Inhalt: Der Text ist immer derselbe.
+ * Personendaten (KONZEPT-PORTAL.md). Push kommt ohne Inhalt: Der Text ist immer derselbe, in der
+ * zuletzt auf diesem Gerät gewählten Sprache.
  */
 const SPEICHER = 'portal-ohne-netz-1';
 const DATEIEN = ['/offline', '/fehler.css', '/favicon.svg'];
@@ -44,16 +45,27 @@ self.addEventListener('fetch', (e) => {
     }
 });
 
+const pushtext = () =>
+    caches
+        .match('/push-text')
+        .then((a) => a.json())
+        .catch(() => ({
+            text: 'Es gibt etwas Neues von der Schule.',
+            sprache: 'de-CH',
+        }));
+
 self.addEventListener('push', (e) => {
     e.waitUntil(
-        self.registration.showNotification('EduKSX-Portal', {
-            body: 'Es gibt etwas Neues von der Schule.',
-            icon: '/icons/portal-192.png',
-            badge: '/icons/portal-192.png',
-            tag: 'portal',
-            renotify: true,
-            lang: 'de-CH',
-        }),
+        pushtext().then(({ text, sprache }) =>
+            self.registration.showNotification('EduKSX-Portal', {
+                body: text,
+                icon: '/icons/portal-192.png',
+                badge: '/icons/portal-192.png',
+                tag: 'portal',
+                renotify: true,
+                lang: sprache,
+            }),
+        ),
     );
 });
 

@@ -12,6 +12,7 @@ use App\Models\JournalEntry;
 use App\Models\Student;
 use App\Models\User;
 use App\Support\Anzeige;
+use App\Support\Sprachen;
 use App\Zugriff\Inhalte;
 use App\Zugriff\Zugriff;
 use EduKSX\Core\Security\SecurityLog;
@@ -43,7 +44,7 @@ final class KindController extends Controller
         return $this->page('familie/absenzen', $user, $student, [
             'absenzen' => Absence::query()->where('student_id', $student->id)->orderByDesc('starts_on')->orderByDesc('created_at')->with('reportedBy')->limit(200)->get()->map(fn (Absence $a): array => Anzeige::absence($a, $user))->all(),
             'darfMelden' => Zugriff::mayAct($user, $student), 'jokertage' => $this->absences->freeDays($student),
-            'arten' => array_diff_key(Absence::KINDS, ['other' => 1]), 'teile' => Absence::DAY_PARTS, 'heute' => today()->toDateString(),
+            'arten' => Sprachen::labels(array_diff_key(Absence::KINDS, ['other' => 1])), 'teile' => Sprachen::labels(Absence::DAY_PARTS), 'heute' => today()->toDateString(),
         ]);
     }
 
