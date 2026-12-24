@@ -22,6 +22,7 @@ export default function Dokument({
         status: string;
         statusText: string;
         erreichbar: boolean;
+        gesperrt: number;
         antworten: { name: string; entscheid: string; am: string }[];
     }[];
 }) {
@@ -120,6 +121,13 @@ export default function Dokument({
                                 <p className="small fehlertext">
                                     Niemand mit Konto kann unterschreiben. Bitte
                                     auf Papier nachfassen.
+                                </p>
+                            ) : null}
+                            {a.status === 'open' && a.gesperrt > 0 ? (
+                                <p className="small muted">
+                                    {a.gesperrt === 1
+                                        ? 'Ein Konto mit Sorgerecht ist gesperrt und zählt nicht mit.'
+                                        : `${a.gesperrt} Konten mit Sorgerecht sind gesperrt und zählen nicht mit.`}
                                 </p>
                             ) : null}
                         </div>

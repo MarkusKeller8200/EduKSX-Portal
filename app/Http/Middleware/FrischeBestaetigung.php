@@ -25,7 +25,7 @@ class FrischeBestaetigung
             return $this->core->handle($request, $next);
         }
         $fresh = (int) $request->session()->get(self::SESSION, 0) >= now()->getTimestamp() - 60 * StepUp::minutes();
-        if ($fresh || (bool) config('portal.demo')) {
+        if ($fresh || $user?->isDemo() === true) {
             return $next($request);
         }
         $text = 'Bitte melden Sie sich für diesen Schritt nochmals an.';
@@ -33,6 +33,6 @@ class FrischeBestaetigung
             abort(423, $text);
         }
 
-        return redirect('/konto')->withErrors(['passkey' => $text]);
+        return redirect('/konto')->withErrors(['sitzung' => $text]);
     }
 }

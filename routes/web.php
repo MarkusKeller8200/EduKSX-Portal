@@ -64,8 +64,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/abmelden', [AnmeldungController::class, 'destroy'])->name('abmelden');
     Route::controller(KontoController::class)->prefix('konto')->group(function (): void {
         Route::get('/', 'show')->name('konto');
-        Route::put('/', 'update')->name('konto.speichern');
-        Route::get('/meine-daten', 'data')->name('konto.daten');
+        Route::get('/meine-daten', 'data')->middleware(['zweiter-faktor', 'bestaetigt'])->name('konto.daten');
         Route::put('/passwort', 'password')->name('konto.passwort');
         Route::get('/zwei-faktor', 'secondFactor')->name('konto.zwei-faktor');
         Route::post('/zwei-faktor', 'confirmSecondFactor')->name('konto.zwei-faktor.bestaetigen');

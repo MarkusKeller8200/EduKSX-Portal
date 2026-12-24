@@ -6,9 +6,13 @@ use App\Models\Absence;
 use App\Models\Guardianship;
 use App\Models\Message;
 use App\Models\Signature;
+use App\Models\Student;
 use App\Models\User;
 use App\Zugriff\Inhalte;
+use App\Zugriff\Zugriff;
+use Closure;
 use EduKSX\Core\Auth\LocalLogin;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,20 +24,26 @@ use stdClass;
  */
 final class MeineDaten
 {
-    public static function download(User $user): JsonResponse
+    /** Inhalte zu Lernenden, Nachrichten und Unterschriftsbilder: in der Auskunft durch die Administration nur als Anzahl (E8) */
+    private const CONTENT = ['student_record', 'reported_absences', 'signatures', 'sent_messages'];
+
+    public static function download(User $user, bool $withContent = true): JsonResponse
     {
         LocalLogin::log('account.data_exported', details: ['account' => $user->id]);
 
-        return response()->json(self::export($user), 200, [
+        return response()->json(self::export($user, $withContent), 200, [
             'Content-Disposition' => 'attachment; filename="portal-meine-daten-'.now()->format('Y-m-d').'.json"', 'Cache-Control' => 'private, no-store',
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /** @return array{exported_at: string, application: string, sections: array<string, array{title: string, rows: list<array<string, mixed>>}>} */
-    public static function export(User $user): array
+    public static function export(User $user, bool $withContent = true): array
     {
         $id = $user->id;
         $email = mb_strtolower($user->email);
+        // Kinder nur, solange die Person sie auch im Portal sieht (PO2, PO3)
+        /** @var Closure(): Builder<Student> $visible */
+        $visible = fn (): Builder => Zugriff::students($user)->select('students.id');
         $sections = [
             'account' => ['Konto', collect([(object) [
                 ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),
@@ -42,10 +52,10 @@ final class MeineDaten
             'passkeys' => ['Passkeys', DB::table('auth_passkeys')->where('account_id', $id)->get(['label', 'transports', 'created_on', 'last_used_on'])],
             'sessions' => ['Aktive Sitzungen', DB::table('sessions')->where('user_id', $id)->get(['ip_address', 'user_agent', 'last_activity'])],
             'pending_links' => ['Offene Links zum Setzen des Passworts', DB::table('invitation_tokens')->where('email', $email)->get(['email', 'created_at'])->concat(DB::table('password_reset_tokens')->where('email', $email)->get(['email', 'created_at']))],
-            'relationships' => ['Beziehungen zu Kindern', Guardianship::query()->where('user_id', $id)->with('student')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['student' => $g->student->name(), 'relation' => $g->relation, 'can_view' => $g->can_view, 'can_act' => $g->can_act, 'ends_on' => $g->ends_on?->toDateString()])],
+            'relationships' => ['Beziehungen zu Kindern', Guardianship::query()->where('user_id', $id)->whereIn('student_id', $visible())->with('student')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['student' => $g->student->name(), 'relation' => $g->relation, 'can_view' => $g->can_view, 'can_act' => $g->can_act, 'ends_on' => $g->ends_on?->toDateString()])],
             'classes' => ['Zugeteilte Klassen', DB::table('class_teachers')->join('school_classes', 'school_classes.id', '=', 'school_class_id')->where('user_id', $id)->get(['school_classes.name', 'school_year'])],
             'student_record' => ['Eigene Einträge als lernende Person', self::studentRecord($user)],
-            'reported_absences' => ['Gemeldete Absenzen', Absence::query()->where('reported_by_id', $id)->with('student')->orderBy('starts_on')->get()->toBase()->map(self::absence(...))],
+            'reported_absences' => ['Gemeldete Absenzen', Absence::query()->where('reported_by_id', $id)->whereIn('student_id', $visible())->with('student')->orderBy('starts_on')->get()->toBase()->map(self::absence(...))],
             'acknowledgements' => ['Kenntnisnahmen', DB::table('acknowledgements')->where('user_id', $id)->get(['assessment_id', 'journal_entry_id', 'acknowledged_at'])],
             'signatures' => ['Unterschriften', Signature::query()->where('user_id', $id)->get()->toBase()->map(fn (Signature $s): stdClass => (object) [...$s->only(['decision', 'method', 'signer_name', 'document_sha256']), 'signed_at' => $s->signed_at->toIso8601String(), 'image' => $s->image_encrypted])],
             'sent_messages' => ['Geschriebene Nachrichten', Message::query()->where('sender_id', $id)->orderBy('sent_at')->get()->toBase()->map(fn (Message $m): stdClass => (object) ['conversation_id' => $m->conversation_id, 'sent_at' => $m->sent_at->toIso8601String(), 'text' => $m->body_encrypted])],
@@ -57,6 +67,12 @@ final class MeineDaten
             'changes' => ['Bearbeitete Inhalte (Verlauf)', DB::table('data_changes')->where('actor_id', $id)->orderBy('occurred_at')->get(['occurred_at', 'action', 'subject_type', 'subject_id'])],
             'authorship' => ['Vermerke «angelegt, geändert, geprüft von» je Tabelle', self::authorship($id)],
         ];
+
+        if (! $withContent) {
+            foreach (self::CONTENT as $name) {
+                $sections[$name] = [$sections[$name][0].' (Anzahl; den Inhalt lädt die Person selbst herunter)', collect([(object) ['entries' => $sections[$name][1]->count()]])];
+            }
+        }
 
         return ['exported_at' => now()->toIso8601String(), 'application' => 'EduKSX-Portal', 'sections' => array_map(fn (array $s): array => ['title' => $s[0], 'rows' => array_values($s[1]->map(fn (object $r): array => (array) $r)->all())], $sections)];
     }
@@ -74,7 +90,7 @@ final class MeineDaten
         if ($student === null) {
             return $out;
         }
-        $out->push((object) ['type' => 'student', ...$student->only(['first_name', 'last_name']), 'of_age_on' => $student->of_age_on?->toDateString()]);
+        $out->push((object) ['type' => 'student', ...$student->only(['first_name', 'last_name']), 'of_age_on' => $student->of_age_on->toDateString()]);
         foreach (Absence::query()->where('student_id', $student->id)->with('student')->get() as $a) {
             $out->push((object) ['type' => 'absence', ...(array) self::absence($a)]);
         }

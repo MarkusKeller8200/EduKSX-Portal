@@ -15,6 +15,7 @@ export default function Nachweis({
     };
     unterschriften: {
         name: string;
+        konto: string;
         entscheid: string;
         weg: string;
         am: string;
@@ -63,6 +64,7 @@ export default function Nachweis({
                     ) : null}
                     <Fakten
                         paare={[
+                            ['Konto', u.konto],
                             [
                                 'Entscheid',
                                 u.entscheid === 'signed'

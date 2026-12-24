@@ -9,6 +9,11 @@ x-portal: &portal
     image: ${PORTAL_IMAGE:-eduksx-portal:local}
     pull_policy: never
     restart: unless-stopped
+    logging: &protokoll
+        driver: json-file
+        options:
+            max-size: 10m
+            max-file: '5'
     env_file:
         - path: .env
           required: false
@@ -57,6 +62,7 @@ services:
         image: postgres:18
         container_name: eduksx-portal-db
         restart: unless-stopped
+        logging: *protokoll
         environment:
             POSTGRES_USER: portal
             POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD:?PORTAL_DB_PASSWORD fehlt in docker/.env}

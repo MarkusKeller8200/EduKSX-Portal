@@ -34,6 +34,11 @@ if [ -z "${APP_KEY:-}" ]; then
     export APP_KEY
 fi
 
+# Hinter HTTPS trägt das Cookie der Sitzung immer «Secure»
+case "${APP_URL:-}" in
+    https://*) export SESSION_SECURE_COOKIE=true ;;
+esac
+
 # Warten, bis PostgreSQL Verbindungen annimmt (höchstens 2 Minuten)
 i=0
 until php -r '
@@ -49,6 +54,8 @@ done
 php artisan optimize --no-ansi
 if [ "$einrichten" = ja ]; then
     php artisan migrate --force --no-ansi
+    # ohne Demobetrieb dürfen Beispielkonten mit bekanntem Passwort nicht offen bleiben
+    php artisan portal:demo --sperren --no-ansi
 fi
 
 chown -R www-data:www-data storage bootstrap/cache

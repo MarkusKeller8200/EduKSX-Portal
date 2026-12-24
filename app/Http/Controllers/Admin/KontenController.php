@@ -64,10 +64,10 @@ final class KontenController extends Controller
         return back()->with('status', "Das Konto «{$user->name}» ist gespeichert.");
     }
 
-    /** Auskunft für eine schriftliche Anfrage */
+    /** Auskunft für eine schriftliche Anfrage, ohne Inhalte (E8) */
     public function data(User $user): JsonResponse
     {
-        return MeineDaten::download($user);
+        return MeineDaten::download($user, withContent: false);
     }
 
     public function invite(User $user): RedirectResponse

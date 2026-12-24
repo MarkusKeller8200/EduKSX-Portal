@@ -23,7 +23,7 @@ final class Zugriff
         return match (true) {
             ! $user->is_active => $query->whereRaw('1 = 0'),
             $user->role === 'guardian' => $query
-                ->where(fn (Builder $q) => $q->whereNull('of_age_on')->orWhere('of_age_on', '>', $today))
+                ->where('of_age_on', '>', $today)
                 ->whereIn('students.id', self::valid(Guardianship::query())->where('user_id', $user->id)->where('can_view', true)->select('student_id')),
             $user->role === 'student' => $query->where('students.user_id', $user->id),
             $user->role === 'teacher' => $query->whereIn('school_class_id', $user->classes()->where('school_classes.is_active', true)->select('school_classes.id')),
@@ -55,6 +55,13 @@ final class Zugriff
         }
 
         return self::guardians($student, true);
+    }
+
+    /** Sorgeberechtigte, die mit dem Portal nicht erreichbar sind, weil ihr Konto gesperrt ist */
+    public static function lockedSigners(Student $student): int
+    {
+        return $student->isOfAge() ? 0 : self::valid($student->guardianships()->getQuery())->where('can_view', true)->where('can_act', true)
+            ->whereHas('user', fn (Builder $q) => $q->where('is_active', false))->count();
     }
 
     /** @return Collection<int, User> Eltern mit Auskunftsrecht, bei Volljährigkeit niemand */

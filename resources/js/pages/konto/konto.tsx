@@ -13,7 +13,6 @@ export default function Konto({
     passkeys: Passkey[] | null;
 }) {
     const { auth } = usePage().props;
-    const name = useForm({ name: konto.name });
     const passwort = useForm({
         current_password: '',
         password: '',
@@ -38,6 +37,7 @@ export default function Konto({
             <section className="karte">
                 <Fakten
                     paare={[
+                        ['Name', konto.name],
                         ['E-Mail', konto.email],
                         ['Rolle', konto.rolle],
                         [
@@ -65,6 +65,9 @@ export default function Konto({
                         ],
                     ]}
                 />
+                <p className="small muted mt-3">
+                    Name und E-Mail ändert die Schulverwaltung.
+                </p>
             </section>
             {auth.user?.role === 'admin' ? null : (
                 <section className="karte">
@@ -78,39 +81,6 @@ export default function Konto({
                 </section>
             )}
             {passkeys ? <PasskeyVerwaltung passkeys={passkeys} /> : null}
-            <section className="karte">
-                <h2>Name</h2>
-                <form
-                    className="formular"
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        name.put('/konto', { preserveScroll: true });
-                    }}
-                >
-                    <Feld name="Name" fehler={name.errors.name}>
-                        {(m) => (
-                            <input
-                                {...m}
-                                type="text"
-                                autoComplete="name"
-                                value={name.data.name}
-                                onChange={(e) =>
-                                    name.setData('name', e.target.value)
-                                }
-                            />
-                        )}
-                    </Feld>
-                    <div>
-                        <button
-                            type="submit"
-                            className="btn"
-                            disabled={name.processing}
-                        >
-                            Speichern
-                        </button>
-                    </div>
-                </form>
-            </section>
             <section className="karte">
                 <h2>Passwort ändern</h2>
                 <form
@@ -164,7 +134,7 @@ export default function Konto({
                     Alles, was das Portal zu Ihrem Konto gespeichert hat, als
                     JSON-Datei. Passwort und Schlüssel sind nicht enthalten.
                 </p>
-                <a className="btn" href="/konto/meine-daten" download>
+                <a className="btn" href="/konto/meine-daten">
                     Herunterladen
                 </a>
             </section>

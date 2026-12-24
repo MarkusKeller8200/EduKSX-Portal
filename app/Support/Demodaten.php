@@ -29,6 +29,12 @@ final class Demodaten
         ['name' => 'Administration', 'email' => 'admin@portal.example'],
     ];
 
+    /** @return list<string> Adressen aller Beispielkonten */
+    public static function emails(): array
+    {
+        return [...array_column(self::LOGINS, 'email'), 'lehrperson2@portal.example', 'eltern2@portal.example', ...array_map(fn (int $i): string => "eltern{$i}@demo.example", range(0, 4))];
+    }
+
     public function __construct(private readonly Absenzen $absences, private readonly Nachrichten $messages, private readonly Unterschriften $signatures) {}
 
     public function create(): void

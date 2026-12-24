@@ -92,11 +92,17 @@ class User extends Authenticatable
     /** Zweiter Faktor oder Passkey: Pflicht für alle ausser Lernenden (PO4); die Administration braucht die App. */
     public function meetsFactorPolicy(): bool
     {
-        if ($this->role === 'student' || (bool) config('portal.demo')) {
+        if ($this->role === 'student' || $this->isDemo()) {
             return true;
         }
 
         return $this->hasTwoFactor() || ($this->role !== 'admin' && $this->hasPasskey());
+    }
+
+    /** Beispielkonto im Demobetrieb; echte Konten behalten den zweiten Faktor auch dann */
+    public function isDemo(): bool
+    {
+        return (bool) config('portal.demo') && str_ends_with($this->email, '.example');
     }
 
     public function isAdmin(): bool

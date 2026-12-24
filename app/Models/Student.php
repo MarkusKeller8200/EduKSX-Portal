@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $last_name
  * @property string|null $school_class_id
  * @property string|null $user_id
- * @property Carbon|null $of_age_on
+ * @property Carbon $of_age_on
  * @property bool $is_active
  * @property SchoolClass|null $schoolClass
  * @property User|null $user
@@ -51,6 +51,6 @@ class Student extends Grundlage
     /** Volljährig: Die Rechte gehen von den Eltern auf die lernende Person über (PO3). */
     public function isOfAge(): bool
     {
-        return $this->of_age_on !== null && $this->of_age_on->toDateString() <= today()->toDateString();
+        return $this->of_age_on->toDateString() <= today()->toDateString();
     }
 }

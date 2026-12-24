@@ -25,8 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Container hinter dem Proxy der Plattform
-        $middleware->trustProxies(at: '*');
+        // Container hinter dem Proxy der Plattform. X-Forwarded-Host zählt nicht: Links in Mails zeigen immer auf APP_URL
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
 
         $middleware->web(append: [
             ContentSecurityPolicy::class,

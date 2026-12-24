@@ -25,9 +25,9 @@ final class Nachrichten
     public static function visible(User $user): Builder
     {
         return Conversation::query()->whereHas('participants', fn (Builder $q) => $q->whereKey($user->id))
-            // Endet das Auskunftsrecht, endet auch der Zugang zu Unterhaltungen über das Kind
-            ->when($user->isFamily(), fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('conversations.student_id')
-                ->orWhereIn('conversations.student_id', Zugriff::students($user)->select('students.id'))));
+            // Endet das Auskunftsrecht oder gibt die Lehrperson die Klasse ab, endet auch der Zugang zu Unterhaltungen über das Kind
+            ->where(fn (Builder $w) => $w->whereNull('conversations.student_id')
+                ->orWhereIn('conversations.student_id', Zugriff::students($user)->select('students.id')));
     }
 
     public static function unread(User $user): int

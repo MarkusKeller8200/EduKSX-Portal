@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Eigenes Konto: Name, Passwort, zweiter Faktor. */
+/** Eigenes Konto: Passwort, zweiter Faktor, Auskunft. Den Namen ändert nur die Schule, denn er steht unter Unterschriften. */
 final class KontoController extends Controller
 {
     public function __construct(private readonly ZweiterFaktor $secondFactor) {}
@@ -33,13 +33,6 @@ final class KontoController extends Controller
             'konto' => ['name' => $user->name, 'email' => $user->email, 'rolle' => User::ROLES[$user->role], 'zweiFaktor' => $user->hasTwoFactor()],
             'passkeys' => Passkeys::forOwner($user->id),
         ]);
-    }
-
-    public function update(Request $request): RedirectResponse
-    {
-        self::user($request)->update($request->validate(['name' => ['required', 'string', 'max:120']]));
-
-        return back()->with('status', 'Der Name ist gespeichert.');
     }
 
     /** «Meine Daten» als Datei */

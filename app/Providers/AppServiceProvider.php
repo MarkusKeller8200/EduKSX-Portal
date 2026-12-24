@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -30,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
         DB::prohibitDestructiveCommands($this->app->isProduction());
+        if ($this->app->isProduction()) {
+            URL::forceRootUrl((string) config('app.url'));   // nie der Host aus der Anfrage
+        }
         Password::defaults(fn (): Password => PasswordRules::rule());
 
         // Schema «portal» anlegen, falls es fehlt (DB-Standard E2); auch für schon offene Verbindungen

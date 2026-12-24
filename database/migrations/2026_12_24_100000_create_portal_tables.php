@@ -42,7 +42,7 @@ return new class extends Migration
             $t->string('last_name', 80);
             $t->foreignUuid('school_class_id')->nullable()->index()->constrained()->nullOnDelete();
             $t->foreignUuid('user_id')->nullable()->unique()->constrained()->nullOnDelete();
-            $t->date('of_age_on')->nullable();   // nur das Datum der Volljährigkeit, kein Geburtsdatum
+            $t->date('of_age_on');   // nur das Datum der Volljährigkeit, kein Geburtsdatum
             $t->boolean('is_active')->default(true);
             $this->origin($t);
         });

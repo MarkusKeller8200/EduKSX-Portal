@@ -31,7 +31,7 @@ final class LernendeController extends Controller
         return Inertia::render('admin/lernende', [
             'q' => $search, 'klasse' => $request->query('klasse'), 'seite' => $page, 'mehr' => $rows->count() > self::PER_PAGE,
             'lernende' => $rows->take(self::PER_PAGE)->map(fn (Student $s): array => [
-                ...$s->only(['id', 'first_name', 'last_name', 'school_class_id', 'user_id', 'is_active']), 'of_age_on' => $s->of_age_on?->toDateString(), 'klasse' => $s->schoolClass?->name, 'konto' => $s->user?->email, 'volljaehrig' => $s->isOfAge(),
+                ...$s->only(['id', 'first_name', 'last_name', 'school_class_id', 'user_id', 'is_active']), 'of_age_on' => $s->of_age_on->toDateString(), 'klasse' => $s->schoolClass?->name, 'konto' => $s->user?->email, 'volljaehrig' => $s->isOfAge(),
                 'beziehungen' => $s->guardianships->map(fn (Guardianship $g): array => [...$g->only(['id', 'user_id', 'relation', 'can_view', 'can_act']), 'ends_on' => $g->ends_on?->toDateString(), 'name' => $g->user->name, 'beziehung' => Guardianship::RELATIONS[$g->relation]])->all(),
             ])->all(),
             'klassen' => SchoolClass::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])->all(),
@@ -83,7 +83,7 @@ final class LernendeController extends Controller
     {
         return $request->validate([
             'first_name' => ['required', 'string', 'max:80'], 'last_name' => ['required', 'string', 'max:80'], 'school_class_id' => ['nullable', 'uuid', Rule::exists('school_classes', 'id')],
-            'user_id' => ['nullable', 'uuid', Rule::exists('users', 'id')->where('role', 'student'), Rule::unique('students', 'user_id')->ignore($student?->id)], 'of_age_on' => ['nullable', 'date_format:Y-m-d'], 'is_active' => ['required', 'boolean'],
+            'user_id' => ['nullable', 'uuid', Rule::exists('users', 'id')->where('role', 'student'), Rule::unique('students', 'user_id')->ignore($student?->id)], 'of_age_on' => ['required', 'date_format:Y-m-d'], 'is_active' => ['required', 'boolean'],
         ], ['user_id.unique' => 'Dieses Konto gehört schon zu einer anderen lernenden Person.']);
     }
 }

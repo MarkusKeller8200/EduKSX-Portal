@@ -77,7 +77,7 @@ final class DokumentController extends Controller
         return [
             'dokument' => ['titel' => $request->document->title, 'datei' => $request->document->file_name, 'pruefsumme' => $request->document->file_sha256, 'kind' => $request->student->name(), 'status' => SignatureRequest::STATUSES[$request->status]],
             'unterschriften' => array_map(fn (Signature $s): array => [
-                'name' => $s->signer_name, 'entscheid' => $s->decision, 'weg' => Signature::METHODS[$s->method], 'am' => $s->signed_at->toIso8601String(), 'bild' => $s->image_encrypted, 'pruefsumme' => $s->document_sha256,
+                'name' => $s->signer_name, 'konto' => $s->user->email ?? 'gelöschtes Konto', 'entscheid' => $s->decision, 'weg' => Signature::METHODS[$s->method], 'am' => $s->signed_at->toIso8601String(), 'bild' => $s->image_encrypted, 'pruefsumme' => $s->document_sha256,
             ], array_values($signatures)),
         ];
     }

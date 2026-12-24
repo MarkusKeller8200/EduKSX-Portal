@@ -38,18 +38,20 @@ final class Loeschfristen
         $notices = $value('mitteilungen_tage');
         $history = $value('verlauf_monate');
         $day = fn (int $months): string => now()->subMonths($months)->toDateString();
+        // Schuldaten laufen ab dem Ende des Schuljahrs
+        $year = Schuljahr::bounds(Schuljahr::of(now()->subMonths($school)))[0]->toDateString();
         $delete = fn (string $what, string $period, Builder $query): array => ['was' => $what, 'frist' => $period, 'anzahl' => $dry ? $query->count() : $query->delete()];
 
         return [
             ['was' => 'Gesperrte Konten', 'frist' => "{$accounts} Monate nach der Sperre", 'anzahl' => $this->accounts($accounts, $dry)],
             $delete('Ausgetretene Lernende mit allen Einträgen', "{$accounts} Monate nach dem Austritt", DB::table('students')->where('is_active', false)->where('updated_at', '<', now()->subMonths($accounts))),
             $delete('Beendete Beziehungen', "{$accounts} Monate nach dem Ende", DB::table('guardianships')->where('ends_on', '<', $day($accounts))),
-            $delete('Absenzen', "{$school} Monate", DB::table('absences')->where('ends_on', '<', $day($school))),
-            $delete('Noten und Prüfungsresultate', "{$school} Monate", DB::table('assessments')->where('assessed_on', '<', $day($school))),
-            $delete('Journaleinträge', "{$school} Monate", DB::table('journal_entries')->where('occurred_on', '<', $day($school))),
-            $delete('Aufgaben', "{$school} Monate", DB::table('assignments')->where('due_on', '<', $day($school))),
+            $delete('Absenzen', "{$school} Monate nach Ende des Schuljahrs", DB::table('absences')->where('ends_on', '<', $year)),
+            $delete('Noten und Prüfungsresultate', "{$school} Monate nach Ende des Schuljahrs", DB::table('assessments')->where('assessed_on', '<', $year)),
+            $delete('Journaleinträge', "{$school} Monate nach Ende des Schuljahrs", DB::table('journal_entries')->where('occurred_on', '<', $year)),
+            $delete('Aufgaben', "{$school} Monate nach Ende des Schuljahrs", DB::table('assignments')->where('due_on', '<', $year)),
             $delete('Unterhaltungen', "{$school} Monate nach der letzten Nachricht", DB::table('conversations')->where('last_message_at', '<', now()->subMonths($school))),
-            ['was' => 'Dokumente mit Unterschriften', 'frist' => "{$signatures} Monate", 'anzahl' => $this->documents($signatures, $dry)],
+            ['was' => 'Dokumente mit Unterschriften', 'frist' => "{$signatures} Monate nach Abschluss", 'anzahl' => $this->documents($signatures, $dry)],
             $delete('Mitteilungen', "{$notices} Tage", DB::table('notices')->where('created_at', '<', now()->subDays($notices))),
             $delete('Verfallene Einladungen zu Konten', '30 Tage', DB::table('invitation_tokens')->where('created_at', '<', now()->subDays(30))),
             $delete('Verfallene Links für neue Passwörter', '1 Tag', DB::table('password_reset_tokens')->where('created_at', '<', now()->subDay())),
@@ -62,7 +64,7 @@ final class Loeschfristen
     /** Dokumente nach der Frist und solche ohne Anfrage (ausgetretene Lernende), samt Datei */
     private function documents(int $months, bool $dry): int
     {
-        $documents = Document::query()->where(fn ($q) => $q->where('created_at', '<', now()->subMonths($months))->orWhereDoesntHave('requests'))->get();
+        $documents = Document::query()->where('created_at', '<', now()->subMonths($months))->whereDoesntHave('requests', fn ($q) => $q->where('closed_at', '>=', now()->subMonths($months)))->orWhereDoesntHave('requests')->get();
         foreach ($dry ? [] : $documents as $document) {
             $document->delete();
             Storage::disk('local')->delete($document->storage_path);

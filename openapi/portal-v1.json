@@ -1649,10 +1649,7 @@
                         "maxLength": 120
                     },
                     "of_age_on": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": "string",
                         "title": "Volljährig ab",
                         "format": "date",
                         "description": "Datum der Volljährigkeit; das Geburtsdatum braucht das Portal nicht."
@@ -1672,7 +1669,8 @@
                 },
                 "required": [
                     "first_name",
-                    "last_name"
+                    "last_name",
+                    "of_age_on"
                 ],
                 "example": {
                     "first_name": "Mia",
@@ -2122,10 +2120,7 @@
                         "title": "Nachname"
                     },
                     "of_age_on": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": "string",
                         "title": "Volljährig ab",
                         "format": "date"
                     },
@@ -2135,7 +2130,8 @@
                     }
                 },
                 "required": [
-                    "id"
+                    "id",
+                    "of_age_on"
                 ],
                 "example": {
                     "id": "01937c6e-8f2a-7b3c-9d4e-5f6a7b8c9d0e",

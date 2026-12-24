@@ -39,14 +39,18 @@ FROM php:8.5-apache@sha256:5a8f5ee1cf2a7d60ea67723cc8447ac7932e894d3c36457e4df77
 # pdo_pgsql: PostgreSQL.
 # Die Kopfzeilen zur Sicherheit setzt eduksx/core für jede
 # Antwort der Anwendung; Apache ergänzt sie nur dort, wo sie fehlen (statische Dateien, Fehler), und HSTS über HTTPS.
+# Zugriffe ohne IP-Adresse, Suchbegriffe und Herkunft; Links zum Setzen des Passworts gar nicht.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-install pdo_pgsql \
     && a2enmod rewrite headers \
-    && sed -ri -e 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
+    && sed -ri -e 's!/var/www/html!/var/www/html/public!g' \
+        -e 's#^(\s*)CustomLog .*#\1CustomLog ${APACHE_LOG_DIR}/access.log portal env=!ohne_protokoll#' /etc/apache2/sites-available/000-default.conf \
     && printf '%s\n' \
         'ServerName localhost' \
+        'LogFormat "%{%Y-%m-%dT%H:%M:%S%z}t %m %<U %>s %B %D" portal' \
+        'SetEnvIf Request_URI "^/(passwort-setzen|up)" ohne_protokoll' \
         'ServerTokens Prod' \
         'ServerSignature Off' \
         '<Directory /var/www/html/public>' \

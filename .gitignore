@@ -26,3 +26,4 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /docker/.env
+/.github/blueprint/__pycache__

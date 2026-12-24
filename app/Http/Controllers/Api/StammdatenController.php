@@ -43,7 +43,7 @@ final class StammdatenController extends Controller
     public function student(Request $request, string $ref): JsonResponse
     {
         $data = $request->validate([
-            'first_name' => ['required', 'string', 'max:80'], 'last_name' => ['required', 'string', 'max:80'], 'class_ref' => ['nullable', 'string', 'max:120'], 'of_age_on' => ['nullable', 'date_format:Y-m-d'],
+            'first_name' => ['required', 'string', 'max:80'], 'last_name' => ['required', 'string', 'max:80'], 'class_ref' => ['nullable', 'string', 'max:120'], 'of_age_on' => ['required', 'date_format:Y-m-d'],
             'is_active' => ['boolean'], 'email' => ['nullable', 'email', 'max:190'],
         ]);
         [$student, $created] = DB::transaction(function () use ($data, $ref): array {
@@ -59,7 +59,7 @@ final class StammdatenController extends Controller
             return self::upsert(Student::class, $ref, $values);
         });
 
-        return self::answer(['id' => $student->id, 'external_ref' => $ref, 'first_name' => $student->first_name, 'last_name' => $student->last_name, 'of_age_on' => $student->of_age_on?->toDateString(), 'is_active' => $student->is_active], $created);
+        return self::answer(['id' => $student->id, 'external_ref' => $ref, 'first_name' => $student->first_name, 'last_name' => $student->last_name, 'of_age_on' => $student->of_age_on->toDateString(), 'is_active' => $student->is_active], $created);
     }
 
     public function guardianship(Request $request, string $ref): JsonResponse

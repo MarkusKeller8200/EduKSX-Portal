@@ -21,7 +21,7 @@ type Person = {
     school_class_id: string | null;
     user_id: string | null;
     is_active: boolean;
-    of_age_on: string | null;
+    of_age_on: string;
     klasse: string | null;
     konto: string | null;
     volljaehrig: boolean;
@@ -251,7 +251,7 @@ function Formular({
                     />
                     <Eingabe
                         type="date"
-                        name="Volljährig ab (freiwillig)"
+                        name="Volljährig ab"
                         hinweis="Ab dann entscheidet die Person selbst, die Eltern sehen nichts mehr."
                         wert={form.data.of_age_on}
                         aendern={(w) => form.setData('of_age_on', w)}
