@@ -18,3 +18,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Skript `scripts/portal-aktualisieren.sh`: mergen, auschecken, bauen, Docker «eduksx-portal» (#14)
 - Erste Anmeldung mit Einmalpasswort: Das Skript schreibt den Zugang nach `docker/einmalpasswort.txt` (#5, #14)
 - Oberfläche aus den Bausteinen von `@eduksx/ui` (#12)
+
+### Geändert
+
+- **Repository-Einstellungen eingerichtet:** Die Einstellungen aus `.github/blueprint.toml` sind auf GitHub gesetzt
+  (Workflow «Einstellungen anwenden»), die Schalter ohne API von Hand. Die erledigten Schalter und das Admin-Issue
+  stehen in `.github/blueprint.toml`. (#1)
