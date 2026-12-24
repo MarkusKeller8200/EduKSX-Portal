@@ -8,12 +8,14 @@ export default function Administration({
     zahlen: {
         konten: number;
         ohneZweitenFaktor: number;
+        klassen: number;
+        lernende: number;
         dienstkonten: number;
     };
     mail: boolean;
 }) {
     return (
-        <div className="mx-auto max-w-6xl p-6">
+        <div>
             <Head title="Administration" />
             <Kopf titel="Administration" />
             {mail ? null : (
@@ -23,7 +25,7 @@ export default function Administration({
                     persönlichen Weitergeben.
                 </p>
             )}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Kennzahl
                     href="/admin/konten"
                     titel="Konten"
@@ -35,6 +37,18 @@ export default function Administration({
                     }
                 />
                 <Kennzahl
+                    href="/admin/klassen"
+                    titel="Klassen"
+                    zahl={zahlen.klassen}
+                    unter="im laufenden Schuljahr"
+                />
+                <Kennzahl
+                    href="/admin/lernende"
+                    titel="Lernende"
+                    zahl={zahlen.lernende}
+                    unter="mit Bezugspersonen und Rechten"
+                />
+                <Kennzahl
                     href="/admin/dienstkonten"
                     titel="Dienstkonten"
                     zahl={zahlen.dienstkonten}
@@ -44,13 +58,13 @@ export default function Administration({
                     href="/admin/protokoll"
                     titel="Protokoll"
                     zahl="→"
-                    unter="Sicherheit und Änderungen an Inhalten"
+                    unter="Anmeldungen und Änderungen"
                 />
                 <Kennzahl
                     href="/admin/betrieb"
                     titel="Betrieb"
                     zahl="→"
-                    unter="Mitteilungen und Löschfristen"
+                    unter="Funktionen und Löschfristen"
                 />
             </div>
         </div>

@@ -1,5 +1,5 @@
 {{-- Kopf und Nutzungshinweis der API-Seiten (/api/docs) --}}
-        {{-- Kopf mit Wortmarke nach CI MarKusSXCH (Segmente dekorativ, Name für Bildschirmleser) --}}
+        {{-- Kopf mit Wortmarke (Segmente dekorativ, Name für Bildschirmleser) --}}
         <header class="api-head">
             <a href="/" class="wm" aria-label="EduKSX-Portal – zur Website"><span aria-hidden="true"><span class="v">E</span>du<span class="o">K</span><span class="b">SX</span>-Portal</span></a>
             <nav aria-label="API">
@@ -13,8 +13,7 @@
         <p class="api-note" role="note">
             <strong>Vorschau:</strong> Bis Version 1.0 können sich Felder und Endpunkte noch ändern
             (Hinweise unter <a href="/versionen">Versionen</a>). Danach gilt: v1 bleibt rückwärtskompatibel.
-            Ohne Schlüssel, {{ config('eduksx.rate_limit.api') }} Abrufe pro Minute, ohne Zusage zur Verfügbarkeit.
-            Daten unter <a href="{{ config('portal.data_license.url') }}">{{ config('portal.data_license.name') }}</a>
-            – Nennung «{{ config('portal.data_license.attribution') }}».
+            Alle Endpunkte brauchen den Schlüssel eines Dienstkontos mit dem passenden Recht,
+            höchstens {{ config('eduksx.rate_limit.api') }} Abrufe pro Minute.
         </p>
 

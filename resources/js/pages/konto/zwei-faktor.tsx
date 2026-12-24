@@ -1,10 +1,14 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Feld } from '@/components/formular';
+import { type Passkey, PasskeyVerwaltung } from '@/components/passkeys';
 import QrCode from '@/components/qr-code';
 
 export default function ZweiFaktor({
     eingerichtet,
     pflicht,
+    passkeys,
+    nurApp,
+    ziel,
     schluessel,
     uri,
     codes,
@@ -12,6 +16,10 @@ export default function ZweiFaktor({
 }: {
     eingerichtet: boolean;
     pflicht: boolean;
+    passkeys: Passkey[];
+    /** Diese Rolle braucht zwingend die App, ein Passkey genügt nicht */
+    nurApp: boolean;
+    ziel: string;
     schluessel: string | null;
     uri: string | null;
     codes: string[] | null;
@@ -19,7 +27,7 @@ export default function ZweiFaktor({
 }) {
     const form = useForm({ code: '' });
     return (
-        <div className="mx-auto max-w-3xl p-6">
+        <div>
             <Head title="Zweiter Faktor" />
             <h1>Zweiter Faktor</h1>
             {codes ? (
@@ -38,19 +46,32 @@ export default function ZweiFaktor({
                         ))}
                     </ul>
                     <p className="mt-3">
-                        <Link className="btn primaer" href="/redaktion">
-                            Weiter zur Redaktion
+                        <Link className="btn primaer" href={ziel}>
+                            Weiter
                         </Link>
                     </p>
                 </section>
             ) : null}
+            {nurApp || eingerichtet ? null : (
+                <>
+                    <p className="my-3">
+                        {pflicht
+                            ? 'Ihr Konto sieht Angaben vieler Lernender und braucht darum einen zweiten Schritt beim Anmelden. '
+                            : ''}
+                        Am einfachsten ist ein Passkey. Als Alternative geht
+                        eine Authenticator-App.
+                    </p>
+                    <PasskeyVerwaltung passkeys={passkeys} />
+                    <h2>Oder mit einer Authenticator-App</h2>
+                </>
+            )}
             {eingerichtet ? (
                 <p>{`Der zweite Faktor ist eingerichtet. Noch ${verbleibend} Wiederherstellungscodes sind gültig.`}</p>
             ) : (
                 <>
                     <p>
-                        {pflicht
-                            ? 'Redaktion und Administration brauchen einen zweiten Faktor. '
+                        {pflicht && nurApp
+                            ? 'Dieses Konto braucht einen zweiten Faktor. '
                             : ''}
                         Mit einer Authenticator-App, zum Beispiel Microsoft
                         Authenticator, Google Authenticator oder einem

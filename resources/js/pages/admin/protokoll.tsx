@@ -26,7 +26,7 @@ export default function Protokoll({
     }[];
 }) {
     return (
-        <div className="mx-auto max-w-6xl p-6">
+        <div>
             <Head title="Protokoll" />
             <Kopf titel="Protokoll" />
             <nav className="reiter" aria-label="Art des Protokolls">

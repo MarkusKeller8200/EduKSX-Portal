@@ -55,9 +55,9 @@ export default function Impressum({ impressum: i }: { impressum: Angaben }) {
                 )}
                 <h2>Hinweise</h2>
                 <p>
-                    EduKSX-Portal ist keine amtliche Sammlung. Massgebend sind
-                    die verlinkten Originalquellen. Für Inhalte fremder Websites
-                    sind deren Betreiber verantwortlich.
+                    Für die Inhalte zu Lernenden ist die Schule verantwortlich.
+                    Bei Fragen zu Noten oder Absenzen wenden Sie sich bitte an
+                    die Lehrperson.
                 </p>
                 <p>
                     Weiteres unter <Link href="/rechtliches">Rechtliches</Link>{' '}

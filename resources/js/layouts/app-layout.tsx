@@ -6,26 +6,28 @@ import {
     useColorScheme,
 } from '@eduksx/ui';
 import { Link, usePage } from '@inertiajs/react';
-import {
-    Component,
-    type ReactNode,
-    Suspense,
-    use,
-    useEffect,
-    useRef,
-} from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import Navigation from '@/components/navigation';
-import { type Bereich, D, laden } from '@/lib/bestand';
 
-/** Rahmen aller Seiten: Kopf, Menü nach Bezirk, Inhalt und Fuss mit den Pflichtlinks. */
+/** Rahmen aller Seiten: Kopf, Hauptmenü, Inhalt und Fuss mit den Pflichtlinks. */
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { appVersion, auth, bereiche, errors, flash, links, stand } =
-        usePage().props;
+    const { props, url } = usePage();
+    const { appVersion, auth, demo, errors, flash, links } = props;
     const [schema, setSchema] = useColorScheme();
-    const pfad = usePage().url.split('?')[0];
+    const pfad = url.split(/[?#]/)[0];
+    const inhalt = useRef<HTMLElement>(null);
+    const erste = useRef(true);
+
+    // Nach einem Wechsel der Seite steht der Fokus am Anfang des Inhalts (Tastatur, Bildschirmleser)
+    useEffect(() => {
+        if (!erste.current) {
+            inhalt.current?.focus({ preventScroll: true });
+        }
+        erste.current = false;
+    }, [pfad]);
 
     return (
-        <div className="flex min-h-screen flex-col">
+        <div className="flex min-h-dvh flex-col">
             <a href="#inhalt" className="sprunglink">
                 Zum Inhalt
             </a>
@@ -35,69 +37,42 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 homeUrl="/"
                 currentModule="portal"
             >
-                <span className="muted small hidden desk:inline">
-                    Systematische Rechtssammlungen
-                </span>
-                {auth.can.edit ? (
-                    <Link className="btn klein" href="/redaktion">
-                        Redaktion
+                {auth.user ? null : (
+                    <Link className="btn klein" href="/anmelden">
+                        Anmelden
                     </Link>
-                ) : null}
-                {auth.can.administration ? (
-                    <Link className="btn klein" href="/admin">
-                        Administration
-                    </Link>
-                ) : null}
-                <Link
-                    className="btn klein"
-                    href={auth.user ? '/konto' : '/anmelden'}
-                >
-                    {auth.user ? auth.user.name : 'Anmelden'}
-                </Link>
+                )}
                 <ColorSchemeToggle
                     value={schema}
                     onChange={setSchema}
                     label="Farbschema"
                 />
             </AppHeader>
-            {appVersion.prototype ? (
+            {demo ? (
                 <div className="hinweis-band" role="note">
-                    <strong>Beta</strong> – öffentlich zugängliche
-                    Rechtssammlungen, erfasst und ausgewertet. Nachgebaute
-                    Seiten sind keine offiziellen Seiten; Downloads führen zu
-                    den Originaldokumenten.
+                    <strong>Demobetrieb</strong> mit erfundenen Daten. Bitte
+                    keine echten Namen eingeben.
                 </div>
             ) : null}
             {errors.sitzung ? (
                 <Banner variant="warning">{errors.sitzung}</Banner>
             ) : null}
-            {flash.status ? (
-                <Banner variant="success">{flash.status}</Banner>
-            ) : null}
-            {bereiche ? (
-                <Fehlergrenze key={`${stand}:${pfad}`}>
-                    <Suspense
-                        fallback={
-                            <p className="p-8" role="status">
-                                Rechtssammlung wird geladen …
-                            </p>
-                        }
-                    >
-                        <Sammlung
-                            key={stand}
-                            stand={stand}
-                            bereiche={bereiche}
-                            pfad={pfad}
-                        >
-                            {children}
-                        </Sammlung>
-                    </Suspense>
-                </Fehlergrenze>
-            ) : (
-                <main id="inhalt" tabIndex={-1} className="flex-1">
-                    {children}
+            <div className={auth.user ? 'rahmen' : 'rahmen ohne-leiste'}>
+                {auth.user ? <Navigation rolle={auth.user.role} /> : null}
+                <main
+                    id="inhalt"
+                    tabIndex={-1}
+                    ref={inhalt}
+                    className="min-w-0"
+                >
+                    <div role="status">
+                        {flash.status ? (
+                            <Banner variant="success">{flash.status}</Banner>
+                        ) : null}
+                    </div>
+                    <div className="inhalt">{children}</div>
                 </main>
-            )}
+            </div>
             <AppFooter
                 version={appVersion.version}
                 stage={appVersion.stufe}
@@ -113,11 +88,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     { label: 'Entwickler', href: '/entwickler' },
                     { label: 'KI-Hinweise', href: '/ki-hinweise' },
                     { label: 'Impressum', href: '/impressum' },
-                    {
-                        label: `Daten ${links.datenlizenz.name}`,
-                        href: links.datenlizenz.url,
-                        external: true,
-                    },
                     {
                         label: 'Projektseite',
                         href: links.pages,
@@ -135,70 +105,4 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             />
         </div>
     );
-}
-
-function Sammlung({
-    stand,
-    bereiche,
-    pfad,
-    children,
-}: {
-    stand: string;
-    bereiche: Bereich[];
-    pfad: string;
-    children: ReactNode;
-}) {
-    use(laden(stand, bereiche));
-    const inhalt = useRef<HTMLElement>(null);
-    const erste = useRef(true);
-
-    // Nach einem Wechsel der Seite steht der Fokus am Anfang des Inhalts (Tastatur, Bildschirmleser)
-    useEffect(() => {
-        if (!erste.current) {
-            inhalt.current?.focus({ preventScroll: true });
-        }
-        erste.current = false;
-    }, [pfad]);
-
-    return (
-        <div className="rahmen flex-1">
-            <Navigation pfad={pfad} />
-            <main id="inhalt" tabIndex={-1} ref={inhalt}>
-                {children}
-                <p className="small muted mt-8">Stand der Daten: {D.stand}</p>
-            </main>
-        </div>
-    );
-}
-
-/** Zeigt eine Meldung, wenn die Daten nicht geladen werden konnten. */
-class Fehlergrenze extends Component<
-    { children: ReactNode },
-    { fehler: boolean }
-> {
-    state = { fehler: false };
-
-    static getDerivedStateFromError() {
-        return { fehler: true };
-    }
-
-    render() {
-        return this.state.fehler ? (
-            <main id="inhalt" className="flex-1">
-                <p className="meldung fehler" role="alert">
-                    Die Seite konnte nicht geladen werden. Bitte die Verbindung
-                    prüfen und{' '}
-                    <button
-                        type="button"
-                        className="btn klein"
-                        onClick={() => window.location.reload()}
-                    >
-                        neu laden
-                    </button>
-                </p>
-            </main>
-        ) : (
-            this.props.children
-        );
-    }
 }

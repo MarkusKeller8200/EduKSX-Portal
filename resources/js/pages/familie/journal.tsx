@@ -1,0 +1,80 @@
+import { usePage } from '@inertiajs/react';
+import { Badge, Leer } from '@/components/bausteine';
+import Gesehen from '@/components/gesehen';
+import Kindseite from '@/components/kindseite';
+import { datum } from '@/lib/anzeige';
+import type { Kind } from '@/types/global';
+
+export type Eintrag = {
+    id: string;
+    art: string;
+    artText: string;
+    titel: string;
+    text: string;
+    am: string;
+    von: string;
+    fuerKind: boolean;
+    gesehen: boolean;
+    gesehenVon: string[];
+};
+
+export default function Journal({
+    kind,
+    geschwister,
+    eintraege,
+}: {
+    kind: Kind;
+    geschwister: Kind[];
+    eintraege: Eintrag[];
+}) {
+    const { auth } = usePage().props;
+    return (
+        <Kindseite kind={kind} geschwister={geschwister} bereich="journal">
+            {eintraege.length ? (
+                eintraege.map((e) => (
+                    <article key={e.id} className="karte">
+                        <h2 className="flex flex-wrap items-center gap-2">
+                            {e.titel}
+                            <Badge
+                                cls={
+                                    e.art === 'praise'
+                                        ? 'erfolg'
+                                        : e.art === 'incident'
+                                          ? 'warnung'
+                                          : 'neutral'
+                                }
+                                sym={
+                                    e.art === 'praise'
+                                        ? '★'
+                                        : e.art === 'incident'
+                                          ? '!'
+                                          : '•'
+                                }
+                                text={e.artText}
+                            />
+                        </h2>
+                        <p className="small muted">{`${datum(e.am)}, ${e.von}`}</p>
+                        <p className="my-3 wrap-anywhere whitespace-pre-line">
+                            {e.text}
+                        </p>
+                        {auth.user?.role === 'student' ? null : (
+                            <p className="small muted mb-2">
+                                {e.fuerKind
+                                    ? `Auch für ${kind.vorname} sichtbar`
+                                    : `Für ${kind.vorname} nicht sichtbar`}
+                            </p>
+                        )}
+                        <Gesehen
+                            adresse={`/kinder/${kind.id}/journal/${e.id}`}
+                            titel={e.titel}
+                            gesehen={e.gesehen}
+                            gesehenVon={e.gesehenVon}
+                        />
+                    </article>
+                ))
+            ) : (
+                <Leer>Noch keine Einträge im Journal.</Leer>
+            )}
+        </Kindseite>
+    );
+}

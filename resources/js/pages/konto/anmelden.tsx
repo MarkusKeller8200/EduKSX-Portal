@@ -4,8 +4,11 @@ import { MitPasskeyAnmelden } from '@/components/passkeys';
 
 export default function Anmelden({
     passwortVergessen,
+    demo,
 }: {
     passwortVergessen: boolean;
+    /** Zugänge des Demobetriebs, sonst leer */
+    demo: { name: string; email: string }[];
 }) {
     const form = useForm({ email: '', password: '' });
     return (
@@ -13,8 +16,7 @@ export default function Anmelden({
             <Head title="Anmelden" />
             <h1>Anmelden</h1>
             <p className="muted">
-                Lesen geht ohne Konto. Ein Konto brauchen nur die Redaktion und
-                die Administration.
+                Mit den Angaben aus der Einladung Ihrer Schule.
             </p>
             <form
                 className="formular mt-4"
@@ -57,7 +59,7 @@ export default function Anmelden({
                 </Feld>
                 <button
                     type="submit"
-                    className="btn primaer"
+                    className="btn primaer breit"
                     disabled={form.processing}
                 >
                     Anmelden
@@ -66,12 +68,46 @@ export default function Anmelden({
                     <Link href="/passwort-vergessen">Passwort vergessen?</Link>
                 ) : (
                     <p className="small muted">
-                        Passwort vergessen? Die Administration stellt einen
+                        Passwort vergessen? Die Schulverwaltung stellt einen
                         neuen Link aus.
                     </p>
                 )}
             </form>
             <MitPasskeyAnmelden />
+            {demo.length ? (
+                <section className="mt-6" aria-labelledby="demo">
+                    <h2 id="demo">Zugänge zum Ausprobieren</h2>
+                    <p className="small muted mb-2">
+                        Alle mit dem Passwort <code>portal-demo-2026</code>.
+                        Antippen füllt das Formular aus.
+                    </p>
+                    <ul className="liste">
+                        {demo.map((d) => (
+                            <li key={d.email}>
+                                <button
+                                    type="button"
+                                    className="eintrag"
+                                    onClick={() =>
+                                        form.setData({
+                                            email: d.email,
+                                            password: 'portal-demo-2026',
+                                        })
+                                    }
+                                >
+                                    <span className="text">
+                                        <span className="titel block">
+                                            {d.name}
+                                        </span>
+                                        <span className="small muted">
+                                            {d.email}
+                                        </span>
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
         </div>
     );
 }

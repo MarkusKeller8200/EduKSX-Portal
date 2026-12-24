@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Bestätigen – EduKSX-Portal</title>
-    @vite(['resources/css/portal.css'])
+    @vite(['resources/css/app.css'])
 </head>
 <body>
     <main id="inhalt" class="schmal">

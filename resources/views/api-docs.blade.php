@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>API – EduKSX-Portal</title>
-        <meta name="description" content="Interaktive Dokumentation der öffentlichen REST-API des EduKSX-Portal (OpenAPI 3.1).">
+        <meta name="description" content="Interaktive Dokumentation der Schnittstelle des EduKSX-Portal (OpenAPI 3.1).">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         @include('partials.api-style')
     </head>
@@ -16,7 +16,7 @@
 
         <div id="api-reference"></div>
 
-        {{-- Scalar API Reference (wie die API-Seite im Intranet), selbst ausgeliefert über Vite (#44) --}}
+        {{-- Scalar API Reference, selbst ausgeliefert über Vite --}}
         @vite('resources/js/api-docs.ts')
     </body>
 </html>

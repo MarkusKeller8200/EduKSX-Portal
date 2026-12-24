@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
+import { appStarten } from '@/lib/app';
 
 const appName = import.meta.env.VITE_APP_NAME || 'EduKSX-Portal';
 
@@ -13,23 +14,7 @@ function cspNonce(): string | undefined {
     );
 }
 
-function lesbar(teil: string): string {
-    try {
-        return decodeURIComponent(teil);
-    } catch {
-        return teil;
-    }
-}
-
-// Adressen des Prototyps (#/org/…) weiterleiten: gleiche Pfade, nur ohne #
-const alt = /^#[\\/]+(\w.*)$/.exec(window.location.hash);
-if (alt) {
-    const teile = alt[1]
-        .replace(/^eltern(?=\/|$)/, 'wegweiser')
-        .split('/')
-        .map((teil) => encodeURIComponent(lesbar(teil)));
-    window.location.replace(`/${teile.join('/')}`);
-}
+appStarten();
 
 void createInertiaApp({
     resolve: async (name: string) => {

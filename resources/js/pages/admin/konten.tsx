@@ -12,29 +12,25 @@ type Konto = {
     is_active: boolean;
     zweiFaktor: boolean;
     zuletzt: string | null;
-    publishers: string[];
 };
-type Organisation = { publisher_key: string; name: string };
 
 export default function Konten({
     konten,
     rollen,
-    organisationen,
     link,
 }: {
     konten: Konto[];
     rollen: Record<string, string>;
-    organisationen: Organisation[];
     link: { name: string; link: string } | null;
 }) {
     const [offen, setOffen] = useState<string | null>(null);
     const konto = konten.find((k) => k.id === offen);
     return (
-        <div className="mx-auto max-w-6xl p-6">
+        <div>
             <Head title="Konten" />
             <Kopf
                 titel="Konten"
-                unter="Lesen braucht kein Konto. Redaktion und Administration brauchen einen zweiten Faktor."
+                unter="Lehrpersonen und Administration brauchen einen zweiten Faktor. Welches Kind jemand sieht, steht unter Lernende."
                 aktionen={
                     <button
                         type="button"
@@ -56,11 +52,10 @@ export default function Konten({
                     key={offen}
                     konto={konto}
                     rollen={rollen}
-                    organisationen={organisationen}
                     fertig={() => setOffen(null)}
                 />
             ) : null}
-            <Tabellenrahmen className="mt-4">
+            <Tabellenrahmen className="stapelt mt-4">
                 <table>
                     <thead>
                         <tr>
@@ -79,16 +74,7 @@ export default function Konten({
                             <tr key={k.id}>
                                 <td>{k.name}</td>
                                 <td>{k.email}</td>
-                                <td>
-                                    {rollen[k.role]}
-                                    {k.role === 'editor' ? (
-                                        <div className="small muted">
-                                            {k.publishers.length
-                                                ? `${k.publishers.length} zugeteilte Sammlungen`
-                                                : 'ganzer Portal'}
-                                        </div>
-                                    ) : null}
-                                </td>
+                                <td>{rollen[k.role]}</td>
                                 <td>
                                     {k.is_active ? (
                                         <Badge
@@ -104,7 +90,9 @@ export default function Konten({
                                         />
                                     )}{' '}
                                     {k.zweiFaktor ||
-                                    k.role === 'reader' ? null : (
+                                    ['guardian', 'student'].includes(
+                                        k.role,
+                                    ) ? null : (
                                         <Badge
                                             cls="warnung"
                                             sym="!"
@@ -135,20 +123,17 @@ export default function Konten({
 function Formular({
     konto,
     rollen,
-    organisationen,
     fertig,
 }: {
     konto?: Konto;
     rollen: Record<string, string>;
-    organisationen: Organisation[];
     fertig: () => void;
 }) {
     const form = useForm({
         name: konto?.name ?? '',
         email: konto?.email ?? '',
-        role: konto?.role ?? 'editor',
+        role: konto?.role ?? 'guardian',
         is_active: konto?.is_active ?? true,
-        publishers: konto?.publishers ?? [],
     });
     const optionen = { preserveScroll: true, onSuccess: fertig };
     return (
@@ -210,39 +195,6 @@ function Formular({
                         </select>
                     )}
                 </Feld>
-                {form.data.role === 'editor' ? (
-                    <Feld
-                        name="Zugeteilte Sammlungen"
-                        fehler={form.errors.publishers}
-                        hinweis="Ohne Auswahl pflegt das Konto den ganzen Portal samt Hierarchien, Rechtsgrundlagen und Pflichtkatalog. Mehrere wählen mit Ctrl oder Cmd."
-                    >
-                        {(m) => (
-                            <select
-                                {...m}
-                                multiple
-                                size={8}
-                                value={form.data.publishers}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'publishers',
-                                        [...e.target.selectedOptions].map(
-                                            (o) => o.value,
-                                        ),
-                                    )
-                                }
-                            >
-                                {organisationen.map((o) => (
-                                    <option
-                                        key={o.publisher_key}
-                                        value={o.publisher_key}
-                                    >
-                                        {o.name}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    </Feld>
-                ) : null}
                 {konto ? (
                     <label className="haken">
                         <input

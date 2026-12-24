@@ -1,11 +1,8 @@
-import type { Bereich } from '@/lib/bestand';
-
 export type Auth = {
-    user: { id: string; name: string; email: string; role: string } | null;
-    can: { edit: boolean; editShared: boolean; administration: boolean };
-    /** Zugeteilte Organisationen; leer bei Redaktion der ganzen Sammlung. */
-    publishers: string[];
+    user: { id: string; name: string; email: string; role: Rolle } | null;
+    can: { administration: boolean; erfassen: boolean };
 };
+export type Rolle = 'guardian' | 'student' | 'teacher' | 'admin';
 
 export type AppVersion = {
     version: string;
@@ -16,10 +13,42 @@ export type AppVersion = {
     label: string;
 };
 
+export type Kind = {
+    id: string;
+    name: string;
+    vorname: string;
+    klasse: string | null;
+    volljaehrig: boolean;
+};
+
+export type Absenz = {
+    id: string;
+    art: string;
+    artText: string;
+    von: string;
+    bis: string;
+    teil: string;
+    bemerkung: string | null;
+    status: string;
+    statusText: string;
+    antwort: string | null;
+    gemeldetAm: string | null;
+    gemeldetVon: string | null;
+};
+
+export type Aufgabe = {
+    id: string;
+    fach: string;
+    titel: string;
+    text: string | null;
+    bis: string;
+    erledigt: boolean;
+    ueberfaellig: boolean;
+};
+
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
-            stand: string;
             auth: Auth;
             appVersion: AppVersion;
             links: {
@@ -27,14 +56,11 @@ declare module '@inertiajs/core' {
                 repository: string;
                 pages: string;
                 support: string;
-                datenlizenz: { name: string; url: string; attribution: string };
             };
-            /** «Fragen (KI)» ist eingeschaltet. */
-            ki: boolean;
-            karte: { kacheln: string };
+            /** Demobetrieb mit erfundenen Daten */
+            demo: boolean;
+            offen: { nachrichten: number; mitteilungen: number };
             flash: { status: string | null };
-            /** Bereiche der Daten, welche die Seite braucht. */
-            bereiche?: Bereich[];
         };
     }
 }

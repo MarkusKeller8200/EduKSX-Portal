@@ -33,14 +33,14 @@ export default function Dienstkonten({
     const form = useForm({
         name: '',
         purpose: '',
-        scopes: Object.keys(rechte),
+        scopes: [] as string[],
     });
     return (
-        <div className="mx-auto max-w-6xl p-6">
+        <div>
             <Head title="Dienstkonten" />
             <Kopf
                 titel="Dienstkonten"
-                unter="Zugänge für Programme, zum Beispiel für die Recherche. Sie liefern nur Entwürfe, veröffentlicht wird immer durch die Redaktion."
+                unter="Zugänge für Programme wie EduKSX-Registry oder die Schulverwaltung. Bitte nur die Rechte erteilen, die das Programm braucht."
             />
             {neu ? (
                 <Einmalig titel="Neuer Schlüssel" text={neu}>
@@ -236,7 +236,7 @@ function Schluessel({
                     <input
                         {...m}
                         type="text"
-                        placeholder="z. B. Recherche 2027"
+                        placeholder="z. B. Registry 2027"
                         value={form.data.name}
                         onChange={(e) => form.setData('name', e.target.value)}
                     />

@@ -105,7 +105,7 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
             <p className="muted">
                 Mit einem Passkey melden Sie sich ohne Passwort und Code an, zum
                 Beispiel mit Fingerabdruck, Gesicht oder PIN des Geräts. Die
-                Authenticator-App bleibt als zweiter Weg bestehen.
+                Anmeldung mit Passwort bleibt als zweiter Weg bestehen.
             </p>
             {passkeys.length ? (
                 <ul className="mt-3 grid gap-2">
@@ -159,7 +159,7 @@ export function PasskeyVerwaltung({ passkeys }: { passkeys: Passkey[] }) {
                     <Feld
                         name="Bezeichnung"
                         fehler={errors.name}
-                        hinweis="Damit Sie das Gerät wiedererkennen, zum Beispiel «Laptop Büro»."
+                        hinweis="Damit Sie das Gerät wiedererkennen, zum Beispiel «Handy» oder «Laptop»."
                     >
                         {(m) => (
                             <input

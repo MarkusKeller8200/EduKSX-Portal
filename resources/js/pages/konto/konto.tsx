@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Badge, Fakten, Kopf } from '@/components/bausteine';
 import { Feld } from '@/components/formular';
 import NeuesPasswort from '@/components/neues-passwort';
@@ -7,16 +7,12 @@ import { type Passkey, PasskeyVerwaltung } from '@/components/passkeys';
 export default function Konto({
     konto,
     passkeys,
-    sammlungen,
-    ki,
 }: {
     konto: { name: string; email: string; rolle: string; zweiFaktor: boolean };
     /** null: zuerst den zweiten Faktor einrichten */
     passkeys: Passkey[] | null;
-    sammlungen: string[];
-    /** hinterlegter Zugang zu einem KI-Anbieter */
-    ki: { name: string; ende: string } | null;
 }) {
+    const { auth } = usePage().props;
     const name = useForm({ name: konto.name });
     const passwort = useForm({
         current_password: '',
@@ -24,7 +20,7 @@ export default function Konto({
         password_confirmation: '',
     });
     return (
-        <div className="mx-auto max-w-3xl p-6">
+        <div>
             <Head title="Konto" />
             <Kopf
                 titel="Konto"
@@ -67,17 +63,20 @@ export default function Konto({
                                 </Link>
                             </>,
                         ],
-                        ...(sammlungen.length
-                            ? [
-                                  [
-                                      'Zugeteilte Sammlungen',
-                                      sammlungen.join(', '),
-                                  ] as [string, string],
-                              ]
-                            : []),
                     ]}
                 />
             </section>
+            {auth.user?.role === 'admin' ? null : (
+                <section className="karte">
+                    <h2>Benachrichtigungen</h2>
+                    <p className="mb-3">
+                        Meldungen auf dieses Gerät, E-Mail und Ruhezeit.
+                    </p>
+                    <Link className="btn" href="/konto/benachrichtigungen">
+                        Einstellen
+                    </Link>
+                </section>
+            )}
             {passkeys ? <PasskeyVerwaltung passkeys={passkeys} /> : null}
             <section className="karte">
                 <h2>Name</h2>
@@ -159,29 +158,10 @@ export default function Konto({
                     </div>
                 </form>
             </section>
-            {ki ? (
-                <section className="karte">
-                    <h2>Schlüssel für «Fragen (KI)»</h2>
-                    <p>
-                        {`${ki.name}, endet auf ${ki.ende}. Er ist verschlüsselt gespeichert und bleibt es, bis Sie ihn entfernen.`}
-                    </p>
-                    <button
-                        type="button"
-                        className="btn"
-                        onClick={() =>
-                            router.delete('/ki/schluessel', {
-                                preserveScroll: true,
-                            })
-                        }
-                    >
-                        Schlüssel entfernen
-                    </button>
-                </section>
-            ) : null}
             <section className="karte">
                 <h2>Meine Daten</h2>
                 <p>
-                    Alles, was Portal zu Ihrem Konto gespeichert hat, als
+                    Alles, was das Portal zu Ihrem Konto gespeichert hat, als
                     JSON-Datei. Passwort und Schlüssel sind nicht enthalten.
                 </p>
                 <a className="btn" href="/konto/meine-daten" download>

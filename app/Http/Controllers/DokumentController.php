@@ -52,7 +52,7 @@ final class DokumentController extends Controller
         $data = $request->validate([
             'entscheid' => ['required', Rule::in(['signed', 'declined'])], 'weg' => ['required', Rule::in(['drawn', 'typed'])],
             'bild' => ['nullable', 'string', 'max:450000'], 'name' => ['nullable', 'string', 'max:120'],
-            'gelesen' => [Rule::requiredIf($request->input('entscheid') === 'signed'), 'boolean', ...($request->input('entscheid') === 'signed' ? ['accepted'] : [])],
+            'gelesen' => [Rule::requiredIf($request->input('entscheid') === 'signed'), 'nullable', 'boolean', ...($request->input('entscheid') === 'signed' ? ['accepted'] : [])],
         ], ['gelesen.accepted' => 'Bitte bestätigen, dass Sie das Dokument gelesen haben.', 'gelesen.required' => 'Bitte bestätigen, dass Sie das Dokument gelesen haben.']);
         $this->signatures->answer($user, $signature, $data['entscheid'], $data['weg'], $data['bild'] ?? null, $data['name'] ?? null);
 
