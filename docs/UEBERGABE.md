@@ -25,7 +25,7 @@ danach wird er geschlossen.
 | #29 | 0.3.0 | `triage` | Übersetzungen durch Fachleute prüfen (F27) |
 | #2 | 0.3.0 | offen | Kanal für Meilenstein-Befehle, keine Aufgabe |
 
-Dazu Pull Request 18 (Actions).
+Dazu Pull Request 31 (Actions).
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
