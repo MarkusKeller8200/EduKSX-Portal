@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Konten\MeineRechte;
 use App\Models\Absence;
 use App\Models\Assessment;
 use App\Models\Notice;
@@ -77,6 +78,16 @@ final class SchnittstelleTest extends TestCase
     {
         $this->getJson('/api/openapi.json')->assertOk()->assertJsonPath('info.x-eduksx-module', 'portal');
         $this->get('/api/docs')->assertOk();
+    }
+
+    /** V1: «Wer Ihre Angaben sieht» nennt angeschlossene Programme, sobald eines Absenzen lesen darf */
+    public function test_meine_rechte_nennen_angeschlossene_programme(): void
+    {
+        $connected = fn (): bool => str_contains(implode(' ', MeineRechte::for($this->user())['sieht']), 'Angeschlossene Programme');
+        $this->key(['portal:master_data.write']);
+        $this->assertFalse($connected());
+        $this->key(['portal:absences.read']);
+        $this->assertTrue($connected());
     }
 
     /** @param  list<string>  $scopes */

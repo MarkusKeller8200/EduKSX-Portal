@@ -1,10 +1,10 @@
 # Konzept: EduKSX-Portal für Eltern und Lernende
 
-Stand: 2026-12-24 (Meilenstein 0.2.0) · Status: **IN ARBEIT**
+Stand: 2026-12-28 (Meilenstein 0.3.0) · Status: **IN ARBEIT**
 
 Auftrag von Projektverantwortliche:r am 24.12.2026: Portal für Eltern sowie Schülerinnen und Schüler (SuS) als
 Schnittstelle zum EduKSX-Universum, installierbar als Web-App (PWA), mit Benachrichtigungen und Messenger. Umsetzung
-selbständig; offene Fragen werden gesammelt und später beantwortet ([§12](#12-offene-fragen)).
+selbständig; die gesammelten Fragen sind seit dem 28.12.2026 beantwortet ([§12](#12-fragen)).
 
 **Verbindlichkeit** – jede Aussage trägt eine Stufe:
 
@@ -56,9 +56,10 @@ zum Inhalt, und jeder Weg geht auch ohne Handy-App.
 | **Connectors** | einziger Weg zu Fremdsystemen, z. B. Escola | liefert über die Schnittstelle des Portals | Offen |
 | **Sign** | fortgeschrittene und qualifizierte Signatur | Sign besteht erst als Konzept; das Portal hat den Anschluss vorbereitet und lehnt solche Anfragen ab, bis er eingerichtet ist | Offen |
 | **Flow** | Formulare und Anträge | zeigt später den Stand im Portal | Offen |
-| Fachmodule für Noten, Journal, Absenzen | führen die Daten | **Noch kein Modul im Register führt diese Daten.** Bis dahin erfassen Lehrpersonen sie im Portal (abschaltbar) oder ein Dienst liefert sie | Offen |
+| Fachmodule für Noten, Journal, Absenzen | führen die Daten | **Vorerst führt das Portal diese Daten** (BESCHLOSSEN 28.12.2026, F2), bis ein Fachmodul sie übernimmt. Lehrpersonen erfassen sie im Portal (abschaltbar) oder ein Dienst liefert sie | Im Test |
 
-**Abweichungen, die über EduKSX-Architektur zu bestätigen sind (OFFEN):**
+**Abweichungen vom Modulregister** (BESCHLOSSEN 28.12.2026, F1; Änderung im Register gemeldet als
+[EduKSX-Architektur #480](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/480), Status: Offen):
 
 1. Das Register nennt Eltern, Ärztinnen und Externe, aber keine Lernenden. Der Auftrag verlangt sie.
 2. Das Register schliesst Mitarbeitende aus. Ein Messenger braucht aber eine Gegenseite: Lehrpersonen haben im Portal
@@ -78,9 +79,9 @@ zum Inhalt, und jeder Weg geht auch ohne Handy-App.
 | --- | --- | --- |
 | PO1 | Lernende sehen nur eigene Daten, Eltern nur ihre Kinder (Architektur RO4). Geprüft wird jede Abfrage auf dem Server, eine fremde Kennung ergibt «nicht gefunden». | BESCHLOSSEN |
 | PO2 | Auskunfts- und Sorgerecht stehen getrennt an der Beziehung. Fehlt das Auskunftsrecht, ist das Kind für diese Person unsichtbar. | EMPFOHLEN |
-| PO3 | Mit der Volljährigkeit endet der Zugang der Eltern am selben Tag. | EMPFOHLEN, ZU PRÜFEN |
+| PO3 | Mit der Volljährigkeit endet der Zugang der Eltern am selben Tag, ausser das volljährige Kind stimmt freiwillig zu; es kann die Zustimmung jederzeit zurücknehmen. Die Zustimmung ist noch nicht gebaut (#32). | BESCHLOSSEN 28.12.2026 (F5) |
 | PO4 | Zweiter Faktor oder Passkey ist Pflicht für Eltern, Lehrpersonen und Administration (Architektur PP1), für Lernende freiwillig (§3e). | EMPFOHLEN |
-| PO5 | Konten entstehen nur durch Einladung, nie durch Selbstregistrierung. | EMPFOHLEN |
+| PO5 | Konten entstehen nur durch Einladung, nie durch Selbstregistrierung. Ab welchem Alter Lernende eines erhalten, entscheidet die Schule. | BESCHLOSSEN 28.12.2026 (F6) |
 
 ## 5. Bereiche
 
@@ -94,8 +95,8 @@ genügt. Andere vorhersehbare Absenzen brauchen ein Gesuch
 ([Kanton Zürich](https://zh.ch/de/bildung/schulen/volksschule/rechte-und-pflichten-der-eltern/volksschule-absenzen-jokertage-und-dispensation.html)).
 Das Portal zählt die Jokertage und fragt dort keinen Grund ab. Anzahl einstellbar; Sperrtage der Gemeinde lehnt die
 Lehrperson ab. Wer über Gesuche entscheidet, stellt die Schule unter «Betrieb» ein: die Lehrperson (ab Werk) oder die
-Schulleitung. Bei der Schulleitung sieht die Lehrperson das Gesuch und den Entscheid, kann ihn aber nicht fällen (F7, **OFFEN**, was
-die Vorgabe sein soll).
+Schulleitung. Bei der Schulleitung sieht die Lehrperson das Gesuch und den Entscheid, kann ihn aber nicht fällen
+(BESCHLOSSEN 28.12.2026, F7).
 
 Grund und Bemerkung können Gesundheitsdaten sein: verschlüsselt gespeichert, nie in einer Benachrichtigung.
 
@@ -128,7 +129,7 @@ Für eine Klasse oder ein Kind, mit Fach und Termin. Lernende haken ab, Eltern s
 - Ablehnen ist gleichwertig und braucht keinen Grund.
 - Der Nachweis nennt Dokument, Prüfsumme, Person, Zeit und Weg und lässt sich drucken.
 - Der getippte Name ist nötig, weil Zeichnen mit Tastatur oder Bildschirmleser nicht geht (WCAG 2.1 AA).
-- Ob eine einfache Signatur für ein bestimmtes Formular reicht, entscheidet die Schule (**ZU PRÜFEN** je Formular).
+- Ob eine einfache Signatur für ein bestimmtes Formular reicht, entscheidet die Schule je Dokument (BESCHLOSSEN 28.12.2026, F9).
 
 ### 5.6 Messenger
 
@@ -140,16 +141,17 @@ Für eine Klasse oder ein Kind, mit Fach und Termin. Lernende haken ab, Eltern s
   Schlüssel lesen. Das steht auch in der Hilfe.
 - Für dringende Fälle bleibt das Telefon; die Eingabe sagt das.
 - **Anhänge:** bis zu drei Bilder oder PDF je Nachricht, zusammen höchstens 10 MB, verschlüsselt abgelegt und nur für Beteiligte.
-  Der Browser verkleinert Fotos; Ort, Gerät und angehängte Videos entfernt der Server. Es gibt keine Prüfung auf Viren. Für die
-  ganze Schule abschaltbar (EMPFOHLEN, F13).
+  Der Browser verkleinert Fotos; Ort, Gerät und angehängte Videos entfernt der Server. Für die ganze Schule
+  abschaltbar. Eine Prüfung auf Viren auf dem eigenen Server ist beschlossen und noch nicht gebaut (#35) (BESCHLOSSEN 28.12.2026, F13).
 - Wer nicht mehr zur Klasse gehört, behält erhaltene Mitteilungen, bekommt aber keine Nachträge mehr.
-- Ohne Übersetzung von Nachrichten, Sprachnachrichten und Umfragen (F13).
+- Umfragen und Termine kommen dazu (#34). Ohne Übersetzung von Nachrichten und ohne Sprachnachrichten (BESCHLOSSEN 28.12.2026, F13).
+- Lernende dürfen ihren Lehrpersonen schreiben, Eltern sehen das nicht (BESCHLOSSEN 28.12.2026, F11).
 
 ### 5.7 Installieren und Benachrichtigen
 
 - Web-App-Manifest und Service Worker; Installation unter Android, Windows, macOS und iOS ohne App-Store.
 - Auf dem iPhone gehen Push-Meldungen nur, wenn das Portal auf dem Home-Bildschirm liegt. Die Seite erklärt das dort.
-- **Push ohne Inhalt** (EMPFOHLEN): Das Portal sendet eine leere Meldung. Auf dem Sperrbildschirm steht nur «Neue
+- **Push ohne Inhalt** (BESCHLOSSEN 28.12.2026, F4): Das Portal sendet eine leere Meldung. Auf dem Sperrbildschirm steht nur «Neue
   Mitteilung der Schule». Die Push-Dienste von Apple, Google, Mozilla und Microsoft erfahren so weder Namen noch Thema,
   aber dass ein Gerät eine Meldung erhält (Bekanntgabe ins Ausland, **ZU PRÜFEN** in der Vorabkontrolle).
 - Ruhezeit je Person; Meldungen in dieser Zeit folgen danach.
@@ -184,17 +186,17 @@ Das Skript legt beim ersten Start das Konto der Administration an und schreibt A
 Einmalpasswort nach `docker/einmalpasswort.txt` auf dem eigenen Rechner. Das Einmalpasswort meldet nicht an: Es führt nur zum
 Setzen des eigenen Passworts, gilt 72 Stunden und danach nicht mehr. Ist es benutzt, entfernt der nächste Lauf die Datei; ist
 sie verloren, legt er ein neues an. Die Datei gehört nie ins Repository oder ins Image. Im Demobetrieb stehen darin die
-Beispielkonten. (EMPFOHLEN, F24)
+Beispielkonten. (BESCHLOSSEN 28.12.2026, F24)
 
 ### 7.2 Core und UI
 
 | Baustein | Einsatz im Portal | Status |
 | --- | --- | --- |
 | `eduksx/core` | Sicherheitsprotokoll, zweiter Faktor, Passkeys, Schutz vor Fehlversuchen, Schnittstellen-Token, Datenklassen, Konformitätstests, CI und Release | Im Test |
-| Rollen und Rechte aus Core | nicht eingesetzt: Rechte hängen am Bezug zum Kind und stehen in `app/Zugriff/Zugriff.php` (F25) | Offen |
+| Rollen und Rechte aus Core | nicht eingesetzt: Rechte hängen am Bezug zum Kind und stehen in `app/Zugriff/Zugriff.php` (BESCHLOSSEN 28.12.2026, F25) | 🟢 Erledigt |
 | `@eduksx/ui` | Seitenrahmen, Navigation, Kopf- und Fusszeile, Karten, Tabellen, Formulare, Hinweise, Rückfragen | Im Test |
 | Eigene Teile | Kindkarte, Notenkachel, Nachrichtenblasen, Unterschriftfeld, Reiter als Links: dafür gibt es keinen Baustein | Im Test |
-| Übersicht aller Seiten, «Meine Rechte» | verlangt die UI-Richtlinie. In der Version 0.13.0 fehlen `Sitemap` und `RightsOverview`, darum eigene Teile unter `/sitemap` und «Konto» (F26) | Im Test |
+| Übersicht aller Seiten, «Meine Rechte» | `Sitemap` unter `/sitemap`, `RightsOverview` unter «Konto» (F26, #27). Für wen die Rechte gelten und was nicht geht, zeigt der Baustein nicht; das bleibt ein eigener Teil | Im Test |
 | `ModuleSwitcher` | erst mit Anbindung an Registry oder Connect, vorher gibt es keine Modulliste (F26) | Offen |
 
 ## 8. Datenschutz
@@ -204,20 +206,22 @@ hier als besondere Personendaten.
 
 | Daten | Frist (Vorgabe, einstellbar) | Stufe |
 | --- | --- | --- |
-| Absenzen, Resultate, Journal, Aufgaben im Portal | 12 Monate nach Ende des Schuljahrs | EMPFOHLEN, ZU PRÜFEN |
-| Nachrichten | 12 Monate nach der letzten Nachricht | EMPFOHLEN, ZU PRÜFEN |
-| Unterschriften und Dokumente | 24 Monate nach Abschluss | EMPFOHLEN, ZU PRÜFEN |
+| Absenzen, Resultate, Journal, Aufgaben im Portal | 12 Monate nach Ende des Schuljahrs | BESCHLOSSEN 28.12.2026 (F12) |
+| Nachrichten | 12 Monate nach der letzten Nachricht | BESCHLOSSEN 28.12.2026 (F12) |
+| Unterschriften und Dokumente | 24 Monate nach Abschluss | BESCHLOSSEN 28.12.2026 (F12) |
+| Konten von Eltern ohne Kind an der Schule | nach 3 Monaten gesperrt, danach 12 Monate; noch nicht gebaut (#38) | BESCHLOSSEN 28.12.2026 (F21) |
 | Mitteilungen | 90 Tage | EMPFOHLEN |
 | Push-Adressen | mit Abmelden des Geräts, bei Fehler «nicht mehr gültig» sofort | EMPFOHLEN |
 | Sicherheitsprotokoll | nach Core | BESCHLOSSEN |
 
 Gelöscht wird erst, wenn die Administration es einschaltet; vorher zeigt die Seite, was der nächste Lauf löschen würde.
-Vor dem Einschalten muss die Aufbewahrungs- und Anbietepflicht geklärt sein.
+Vor dem Einschalten muss die Schule die Aufbewahrungs- und Anbietepflicht klären (**ZU PRÜFEN**).
 
 - Freitexte (Bemerkung, Kommentar, Journal, Nachrichten) und das Bild der Unterschrift sind verschlüsselt.
-- Einsicht von Lehrpersonen in ein Kind und Exporte stehen im Sicherheitsprotokoll, ohne Inhalt.
+- Einsicht von Lehrpersonen in ein Kind oder ein Dokument, Zuteilungen zu Klassen und Exporte stehen im Sicherheitsprotokoll, ohne Inhalt.
 - «Meine Daten» gibt jeder Person ihre Daten als Datei.
-- **Vor dem Einsatz mit echten Daten:** Vorabkontrolle klären. Die [Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) liegt als Entwurf vor (#3).
+- **Vor dem Einsatz mit echten Daten:** Vorabkontrolle. Die [Unterlagen dafür](vorabkontrolle/README.md) liegen als Entwurf vor (#3),
+  einreichen muss sie die Schule (F3).
 
 ### 8.1 Sicherung
 
@@ -227,7 +231,8 @@ Vor dem Einschalten muss die Aufbewahrungs- und Anbietepflicht geklärt sein.
   spielt zurück und baut das Portal auf einem neuen Rechner auf.
 - Der private Schlüssel liegt nur in `docker/wiederherstellung.txt`. Die Datei gehört getrennt von den Kopien aufbewahrt und danach
   gelöscht. **Ohne sie ist keine Sicherung lesbar.**
-- Nach dem Zurückspielen bleibt gelöscht, was gelöscht wurde. Seither gesperrte Konten, entfernte Beziehungen und eingeschaltete
+- Verschlüsselte Kopien kommen zusätzlich in einen Speicher in der Schweiz (BESCHLOSSEN 28.12.2026, F23; noch nicht gebaut, #39).
+- Nach dem Zurückspielen bleiben gelöschte Konten und Lernende gelöscht. Von Hand gelöschte Einträge kommen zurück und sind erneut zu löschen. Seither gesperrte Konten, entfernte Beziehungen und eingeschaltete
   Fristen gelten weiter. Beim Umzug auf einen neuen Rechner geht das nicht, dort ist von Hand zu prüfen.
 
 | Grenze | Folge | Status |
@@ -241,8 +246,8 @@ Vor dem Einschalten muss die Aufbewahrungs- und Anbietepflicht geklärt sein.
 WCAG 2.1 AA, Bedienung ab 320 px Breite, alles mit Tastatur, hell und dunkel. Sprache Deutsch (Schweiz) in kurzen Sätzen.
 
 Eltern und Lernende wählen die Bedienung zusätzlich auf Englisch, Albanisch, Portugiesisch oder Italienisch, auch E-Mails und
-Meldungen (EMPFOHLEN, F14). Texte der Schule, Nachweise, Hilfe und Rechtstexte bleiben deutsch, ebenso die Bereiche der Schule.
-Deutsch gilt. Die Übersetzungen sind noch nicht durch Fachleute geprüft (**ZU PRÜFEN**, F27).
+Meldungen; Türkisch, Serbisch und Spanisch kommen dazu (#33) (BESCHLOSSEN 28.12.2026, F14). Texte der Schule, Nachweise, Hilfe und Rechtstexte bleiben deutsch, ebenso die Bereiche der Schule.
+Deutsch gilt. Personen der Schule, die die Sprache sprechen, lesen die Übersetzungen gegen (F27, #29, Status: Offen).
 
 ## 10. Entscheide
 
@@ -252,27 +257,33 @@ Deutsch gilt. Die Übersetzungen sind noch nicht durch Fachleute geprüft (**ZU 
 | E2 | Unterschrift | Finger oder EduKSX-Sign | BESCHLOSSEN 24.12.2026 | Im Test |
 | E3 | Name im Docker | `eduksx-portal` | BESCHLOSSEN 24.12.2026 | Im Test |
 | E4 | Datenbank | nur PostgreSQL 18 | BESCHLOSSEN (ST6, ST7) | Im Test |
-| E5 | Push mit oder ohne Inhalt | ohne | EMPFOHLEN | Im Test |
-| E6 | Erfassung durch Lehrpersonen im Portal | ja, abschaltbar, bis ein Fachmodul führt | EMPFOHLEN | Im Test |
+| E5 | Push mit oder ohne Inhalt | ohne | BESCHLOSSEN 28.12.2026 | Im Test |
+| E6 | Erfassung durch Lehrpersonen im Portal | ja, abschaltbar, bis ein Fachmodul führt | BESCHLOSSEN 28.12.2026 | Im Test |
 | E7 | Durchschnitt und Klassenvergleich | nein | EMPFOHLEN | Im Test |
 | E8 | Administration sieht Inhalte | nein | EMPFOHLEN | Im Test |
 | E9 | Eine Schule je Installation | ja, wie Betriebsart «eigener Host je Instanz» | EMPFOHLEN | Im Test |
-| E10 | Anhänge im Messenger | Bilder und PDF, abschaltbar | EMPFOHLEN | Im Test |
-| E11 | Sprachen | Deutsch, dazu Englisch, Albanisch, Portugiesisch, Italienisch | EMPFOHLEN | Im Test |
-| E12 | Entscheid über Gesuche | einstellbar: Lehrperson (ab Werk) oder Schulleitung | EMPFOHLEN | Im Test |
-| E13 | Sicherung | täglich, verschlüsselt, 30 Tage, Kopie über das Skript | EMPFOHLEN | Im Test |
+| E10 | Anhänge im Messenger | Bilder und PDF, abschaltbar; Prüfung auf Viren folgt (#35) | BESCHLOSSEN 28.12.2026 | Im Test |
+| E11 | Sprachen | Deutsch, dazu Englisch, Albanisch, Portugiesisch, Italienisch; Türkisch, Serbisch, Spanisch folgen (#33) | BESCHLOSSEN 28.12.2026 | Im Test |
+| E12 | Entscheid über Gesuche | einstellbar: Lehrperson (ab Werk) oder Schulleitung | BESCHLOSSEN 28.12.2026 | Im Test |
+| E13 | Sicherung | täglich, verschlüsselt, 30 Tage, Kopie über das Skript; Speicher in der Schweiz folgt (#39) | BESCHLOSSEN 28.12.2026 | Im Test |
+| E14 | Zugang der Eltern nach der Volljährigkeit | nur mit freiwilliger Zustimmung des Kindes (#32) | BESCHLOSSEN 28.12.2026 | Offen |
+| E15 | Umfragen und Termine | ja, im Messenger (#34) | BESCHLOSSEN 28.12.2026 | Offen |
+| E16 | Import aus CSV | ja, mit Vorschau (#37) | BESCHLOSSEN 28.12.2026 | Offen |
+| E17 | Testumgebung im Internet | ja, nur erfundene Daten (#36) | BESCHLOSSEN 28.12.2026 | Offen |
+| E18 | Elternkonten ohne Kind | nach 3 Monaten sperren (#38) | BESCHLOSSEN 28.12.2026 | Offen |
 
 ## 11. Issues
 
-Die Funktionen stehen als Issues im Meilenstein «0.2.0 – Portal für Eltern und Lernende», je mit Testliste. Reihenfolge und
+Die Funktionen stehen als Issues im Meilenstein der jeweiligen Version, je mit Testliste. Reihenfolge und
 Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md).
 
-## 12. Offene Fragen
+## 12. Fragen
 
-Gesammelt in [FRAGEN.md](FRAGEN.md), je mit der umgesetzten Annahme.
+Alle 27 Fragen sind beantwortet: [FRAGEN.md](FRAGEN.md), je mit Antwort und Issue.
 
 ## 13. Verlauf
 
+- 2026-12-28: Fragen F1 bis F27 beantwortet, Stufen nachgeführt, E14 bis E18 ergänzt, Folgearbeit als #32 bis #39.
 - 2026-12-28: Version 0.2.0 abgeschlossen, offene Punkte im Meilenstein 0.3.0.
 - 2026-12-24: Konzept angelegt nach Recherche in EduKSX-Architektur, Registry, Ident, UI, Core, Sign, Connectors und den
   öffentlichen Beschreibungen der vier Apps.

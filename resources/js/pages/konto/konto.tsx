@@ -89,7 +89,7 @@ export default function Konto({
                     </p>
                 </Card>
             ) : null}
-            <MeineRechte rechte={rechte} />
+            <MeineRechte rechte={rechte} rolle={konto.rolle} />
             {auth.user?.role === 'admin' ? null : (
                 <Card className="mb-4 px-5">
                     <h2>{t('Benachrichtigungen')}</h2>

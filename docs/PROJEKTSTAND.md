@@ -1,7 +1,7 @@
 # EduKSX-Portal – Projektstand
 
 > Stand 2026-12-28: Version 0.2.0 ist abgeschlossen (#5–#14, #19–#23, #26). Sie läuft lokal in Docker mit erfundenen Daten.
-> Als Nächstes: 0.3.0 mit den Bausteinen von EduKSX-UI (#27) und der Datenschutz-Folgenabschätzung (#3).
+> Als Nächstes: 0.3.0. #27 und die Unterlagen für die Vorabkontrolle (#3) liegen vor, #32 bis #39 warten auf die Freigabe.
 
 ## Umgesetzt
 
@@ -27,22 +27,30 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | Anhänge im Messenger | #22 | Erledigt | 0.2.0 |
 | Sprachen für Eltern und Lernende | #23 | Erledigt | 0.2.0 |
 | Oberfläche auf `@eduksx/ui` 0.18.0 | #26 | Erledigt | 0.2.0 |
+| Seitenübersicht und «Meine Rechte» aus `@eduksx/ui`, «Wer Ihre Angaben sieht» | #27 | Im Test | 0.3.0 |
 
 ## Offen bzw. geplant
 
 | Punkt | Status |
 | --- | --- |
-| [Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) prüfen lassen und Vorabkontrolle klären (#3), vorher keine echten Daten | In Arbeit |
-| Seitenübersicht und «Meine Rechte» auf die Bausteine von EduKSX-UI umstellen (#27, `triage`) | Offen |
+| [Unterlagen für die Vorabkontrolle](vorabkontrolle/README.md) (#3): prüfen, ergänzen und einreichen muss die Schule, vorher keine echten Daten | Im Test |
+| Zugang der Eltern nach der Volljährigkeit mit Zustimmung des Kindes (#32, `triage`) | Offen |
+| Türkisch, Serbisch und Spanisch (#33, `triage`) | Offen |
+| Umfragen und Termine im Messenger (#34, `triage`) | Offen |
+| Prüfung der Anhänge auf Viren auf dem eigenen Server (#35, `triage`) | Offen |
+| Testumgebung im Internet (#36, `triage`) | Offen |
+| Import aus CSV mit Vorschau (#37, `triage`) | Offen |
+| Elternkonten ohne Kind nach 3 Monaten sperren (#38, `triage`) | Offen |
+| Kopien der Sicherung in einen Speicher in der Schweiz (#39, `triage`) | Offen |
 | Fremdkomponenten prüfen (#17) | Offen |
 | Anbindung EduKSX-Sign, Ident, Connect, Registry: warten auf diese Module | Offen |
-| Übersetzungen durch Fachleute prüfen (#29, F27) | Offen |
+| Übersetzungen durch Personen der Schule gegenlesen (#29, F27) | Offen |
 | Abschliessende Datenschutzprüfung vor dem Echtbetrieb | Offen |
 
 ## Technik
 
 - Laravel 13, Inertia 3, React 19, PostgreSQL 18, `eduksx/core`, `@eduksx/ui`.
 - Wer was sieht, steht nur in `app/Zugriff/Zugriff.php`; Abläufe in `app/Dienste/`; Seiten in `resources/js/pages/`.
-- Der Container `eduksx-portal-zeitplan` verschickt Meldungen löscht nach Fristen und sichert täglich.
+- Der Container `eduksx-portal-zeitplan` verschickt Meldungen, löscht nach Fristen und sichert täglich.
 - Texte der Oberfläche stehen als `t('Deutsch')`; Übersetzungen in `lang/`, fehlende zeigt `php scripts/uebersetzung-schluessel.php --fehlend`.
 - Prüfen: `composer ci:check`; der Job `container` in der CI baut und startet das Image.

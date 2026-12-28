@@ -10,6 +10,7 @@ use App\Models\Signature;
 use App\Models\SignatureRequest;
 use App\Models\User;
 use App\Zugriff\Zugriff;
+use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,7 @@ final class DokumenteController extends LehrpersonController
     {
         $user = $this->person($request);
         $document = $this->own($user, $dokument);
+        self::logView($user, $document);
         $this->notices->seen($user, 'signature_done', target: $document->id);
 
         return Inertia::render('lehrperson/dokument', [
@@ -75,7 +77,9 @@ final class DokumenteController extends LehrpersonController
     public function proof(Request $request, string $dokument, string $anfrage): Response
     {
         $user = $this->person($request);
-        $signature = $this->requests($user, $this->own($user, $dokument))->with(['document', 'student', 'signatures'])->findOrFail($anfrage);
+        $document = $this->own($user, $dokument);
+        self::logView($user, $document);
+        $signature = $this->requests($user, $document)->with(['document', 'student', 'signatures'])->findOrFail($anfrage);
 
         return Inertia::render('nachweis', DokumentController::proofData($signature, $signature->signatures->all()));
     }
@@ -103,6 +107,14 @@ final class DokumenteController extends LehrpersonController
         $this->own($this->person($request), $dokument)->requests()->where('status', 'open')->get()->each(fn (SignatureRequest $r): bool => $r->update(['status' => 'withdrawn', 'closed_at' => now()]));
 
         return back()->with('status', 'Offene Anfragen sind zurückgezogen. Geleistete Unterschriften bleiben.');
+    }
+
+    /** Einsicht in ein Dokument mit seinen Antworten ist nachvollziehbar (F22), höchstens ein Eintrag je Stunde */
+    private static function logView(User $user, Document $document): void
+    {
+        if (Cache::add("einsicht:{$user->id}:{$document->id}", 1, 3600)) {
+            SecurityLog::record('document.viewed', details: ['document' => $document->id]);
+        }
     }
 
     private function own(User $user, string $id): Document

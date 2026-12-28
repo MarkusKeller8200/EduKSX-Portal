@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Demodaten;
 use App\Support\Loeschfristen;
 use EduKSX\Core\Settings\Settings;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -134,5 +135,28 @@ final class AuflagenTest extends TestCase
         $this->assertSame(0, $count());
         $this->travel(2)->days();
         $this->assertSame(1, $count());
+    }
+
+    public function test_v2_einsicht_in_dokumente_steht_im_protokoll(): void
+    {
+        app(Demodaten::class)->create();
+        config(['portal.demo' => true]);
+        $teacher = $this->demo('lehrperson@portal.example');
+        $document = Document::query()->where('created_by_id', $teacher->id)->whereHas('requests')->firstOrFail();
+        $this->actingAs($teacher)->get("/lehrperson/dokumente/{$document->id}")->assertOk();
+        $this->get("/lehrperson/dokumente/{$document->id}")->assertOk();
+        $this->assertSame(1, DB::table('security_events')->where('action', 'document.viewed')->count());
+    }
+
+    public function test_v3_zuteilung_zu_klassen_steht_im_protokoll(): void
+    {
+        [$old, $new] = [$this->user('teacher'), $this->user('teacher')];
+        $class = $this->schoolClass([$old]);
+        $save = ['name' => $class->name, 'school_year' => $class->school_year, 'is_active' => true, 'teachers' => [$new->id]];
+        $this->actingAs($this->user('admin'))->withSession($this->fresh())->put("/admin/klassen/{$class->id}", $save)->assertSessionHasNoErrors();
+        $this->put("/admin/klassen/{$class->id}", $save);   // unverändert: kein weiterer Eintrag
+        $events = DB::table('security_events')->where('action', 'like', 'class.teacher_%')->orderBy('id')->pluck('details', 'action')->map(fn (string $d): string => json_decode($d, true)['account'])->all();
+        $this->assertEquals(['class.teacher_added' => $new->id, 'class.teacher_removed' => $old->id], $events);
+        $this->assertSame(2, DB::table('security_events')->where('action', 'like', 'class.teacher_%')->count());
     }
 }
