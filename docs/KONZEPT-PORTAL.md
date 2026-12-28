@@ -273,6 +273,7 @@ Gesammelt in [FRAGEN.md](FRAGEN.md), je mit der umgesetzten Annahme.
 
 ## 13. Verlauf
 
+- 2026-12-28: Version 0.2.0 abgeschlossen, offene Punkte im Meilenstein 0.3.0.
 - 2026-12-24: Konzept angelegt nach Recherche in EduKSX-Architektur, Registry, Ident, UI, Core, Sign, Connectors und den
   öffentlichen Beschreibungen der vier Apps.
 - 2026-12-24: 0.2.0 umgesetzt, Datenschutzprüfung P1 mit 9 Auflagen, behoben und im Test ([Register](DATENSCHUTZ-AUFLAGEN.md)).

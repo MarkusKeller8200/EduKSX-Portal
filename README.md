@@ -2,7 +2,7 @@
 
 Portal für Eltern sowie Schülerinnen und Schüler: Absenzen, Noten, Prüfungen, Journal, Aufgaben, Unterschriften und Nachrichten als installierbare Web-App – die Schnittstelle nach aussen zur EduKSX-Plattform.
 
-**Stand:** 0.2.0 in Arbeit, zum Ausprobieren mit erfundenen Daten. Vor echten Daten sind Datenschutz-Folgenabschätzung und
+**Stand:** Version 0.2.0, zum Ausprobieren mit erfundenen Daten. Vor echten Daten sind Datenschutz-Folgenabschätzung und
 Vorabkontrolle offen ([docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md)).
 
 | Start | Noten | Unterschreiben | Mitteilung |
