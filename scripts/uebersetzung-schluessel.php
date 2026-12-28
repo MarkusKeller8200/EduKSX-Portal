@@ -29,7 +29,8 @@ foreach ($constants as $file => $block) {
     preg_match_all("/'([^'\\/]*[A-ZÄÖÜa-zäöü]{3,}[^'\\/]*)'/", implode("\n", $blocks[0]), $m);
     array_map($add, array_filter($m[1], fn (string $s): bool => preg_match('/^[a-z]+$/', $s) !== 1));
 }
-array_map($add, ['ungelesene Unterhaltung', 'ungelesene Unterhaltungen', 'Person', 'Personen', 'Kinder', 'Austausch', 'Schule', 'Information', 'Eltern', 'Lernende', 'Lehrperson']);
+array_map($add, ['ungelesene Unterhaltung', 'ungelesene Unterhaltungen', 'Person', 'Personen', 'Kinder', 'Austausch', 'Schule', 'Information', 'Eltern', 'Lernende', 'Lehrperson',
+    'Entwickler']); // Fusszeile aus @eduksx/ui, siehe sprache.ts
 
 // Server: __('…') sowie Meldungen, welche die Ausgabe übersetzt (Status, Fehler, Rechte, Bezeichnungen)
 foreach ($files('app', '/\.php$/') as $file) {
