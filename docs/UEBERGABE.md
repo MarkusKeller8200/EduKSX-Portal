@@ -23,7 +23,7 @@ danach wird er geschlossen.
 | #5–#14 | 0.2.0 | `_3 Beta-Test` | je eine Testliste im Issue |
 | #19–#23 | 0.2.0 | `_3 Beta-Test` | Sicherung, Meine Rechte, Schulleitung, Anhänge, Sprachen |
 | #26 | 0.2.0 | `_2 in Arbeit`, nach dem Merge `_3 Beta-Test` | EduKSX-UI 0.18.0 |
-| #27 | 0.2.0 | `triage` | Seitenübersicht und «Meine Rechte» auf Bausteine umstellen |
+| #27 | Verbesserungen | `triage` | Seitenübersicht und «Meine Rechte» auf Bausteine umstellen |
 | #3 | 0.2.0 | In Arbeit | Entwurf der Folgenabschätzung liegt vor; prüfen und einreichen muss die Schule |
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
