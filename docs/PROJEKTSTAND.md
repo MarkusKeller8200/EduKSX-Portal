@@ -1,7 +1,7 @@
 # EduKSX-Portal – Projektstand
 
-> Stand 2026-12-28: Version 0.2.0 ist abgeschlossen (#5–#14, #19–#23). Sie läuft lokal in Docker mit erfundenen Daten.
-> Als Nächstes: 0.3.0 mit EduKSX-UI 0.18.0 (#26, #27), Blueprint 0.17.0 und Datenschutz-Folgenabschätzung (#3).
+> Stand 2026-12-28: Version 0.2.0 ist abgeschlossen (#5–#14, #19–#23, #26). Sie läuft lokal in Docker mit erfundenen Daten.
+> Als Nächstes: 0.3.0 mit den Bausteinen von EduKSX-UI (#27) und der Datenschutz-Folgenabschätzung (#3).
 
 ## Umgesetzt
 
@@ -26,13 +26,14 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | Gesuche an die Schulleitung | #21 | Erledigt | 0.2.0 |
 | Anhänge im Messenger | #22 | Erledigt | 0.2.0 |
 | Sprachen für Eltern und Lernende | #23 | Erledigt | 0.2.0 |
+| Oberfläche auf `@eduksx/ui` 0.18.0 | #26 | Erledigt | 0.2.0 |
 
 ## Offen bzw. geplant
 
 | Punkt | Status |
 | --- | --- |
 | [Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) prüfen lassen und Vorabkontrolle klären (#3), vorher keine echten Daten | In Arbeit |
-| EduKSX-UI 0.18.0 (#26), Seitenübersicht und «Meine Rechte» auf die Bausteine (#27) | In Arbeit |
+| Seitenübersicht und «Meine Rechte» auf die Bausteine von EduKSX-UI umstellen (#27, `triage`) | Offen |
 | Fremdkomponenten prüfen (#17) | Offen |
 | Anbindung EduKSX-Sign, Ident, Connect, Registry: warten auf diese Module | Offen |
 | Übersetzungen durch Fachleute prüfen (#29, F27) | Offen |

@@ -6,7 +6,6 @@ import {
     buttonClasses,
     cn,
     Dock,
-    EduksxIcon,
     SidebarLayout,
     SideNav,
     SideNavHeader,
@@ -16,6 +15,7 @@ import {
     viewAlignClass,
     viewWidthClass,
 } from '@eduksx/ui';
+import { ModuleSymbol } from '@eduksx/ui/experimental';
 import { Link, router, usePage } from '@inertiajs/react';
 import { type ReactNode, useEffect, useRef } from 'react';
 import InertiaLinks from '@/components/inertia-links';
@@ -117,23 +117,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 legalHref="/rechtliches"
                 sourceUrl={links.quellcode}
                 issuesUrl={`${links.repository}/issues/new/choose`}
-                links={[
-                    { label: 'API', href: '/api/docs' },
-                    { label: t('Entwickler'), href: '/entwickler' },
-                    { label: 'KI-Hinweise', href: '/ki-hinweise' },
-                    { label: t('Impressum'), href: '/impressum' },
-                    {
-                        label: t('Projektseite'),
-                        href: links.pages,
-                        external: true,
-                    },
-                    {
-                        label: t('Unterstützen'),
-                        href: links.support,
-                        external: true,
-                    },
-                    { label: t('Sitemap'), href: '/sitemap' },
-                ].filter((l) => l.href)}
+                imprintHref="/impressum"
+                apiHref="/api/docs"
+                developerHref="/entwickler"
+                aiHref="/ki-hinweise"
+                dataLicense={t('Daten nicht freigegeben')}
+                pagesUrl={links.pages || undefined}
+                sponsorUrl={links.support || undefined}
+                links={[{ label: t('Sitemap'), href: '/sitemap' }]}
                 sticky={false}
                 widthClassName="max-w-none"
             />
@@ -182,7 +173,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                     suffix="Portal"
                                 />
                             }
-                            mark={<EduksxIcon name="portal" size={28} />}
+                            module="portal"
                             homeHref="/"
                         />
                     </InertiaLinks>
@@ -234,7 +225,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             aria-label={t('EduKSX-Portal, Start')}
                             className="mr-auto desk:hidden"
                         >
-                            <EduksxIcon name="portal" size={28} />
+                            <ModuleSymbol name="portal" size={28} />
                         </Link>
                         {werkzeuge}
                     </header>

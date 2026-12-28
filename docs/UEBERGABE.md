@@ -11,7 +11,7 @@ danach wird er geschlossen.
 
 **Stand Code und CI**
 
-- 0.2.0 enthält #5–#14 und #19–#23. Tag und Release legt `release.yml` nach dem Merge von «Version 0.2.0» an.
+- 0.2.0 enthält #5–#14, #19–#23, EduKSX-UI 0.18.0 (#26) und Blueprint 0.17.0. Tag und Release legt `release.yml` nach dem Merge von «Version 0.2.0» an.
 - Das nächste Release nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` (110 Tests, rund 20 Sekunden).
 
@@ -19,14 +19,13 @@ danach wird er geschlossen.
 
 | Issue | Meilenstein | Status | Inhalt / Testliste |
 | --- | --- | --- | --- |
-| #26 | 0.3.0 | `_2 in Arbeit` | EduKSX-UI 0.18.0, Pull Request 28 |
 | #27 | 0.3.0 | `triage` | Seitenübersicht und «Meine Rechte» auf die Bausteine von EduKSX-UI |
 | #3 | 0.3.0 | `triage` | Entwurf der Folgenabschätzung liegt vor; prüfen und einreichen muss die Schule |
 | #17 | 0.3.0 | offen | Fremdkomponenten prüfen |
 | #29 | 0.3.0 | `triage` | Übersetzungen durch Fachleute prüfen (F27) |
 | #2 | 0.3.0 | offen | Kanal für Meilenstein-Befehle, keine Aufgabe |
 
-Dazu die Pull Requests 18 (Actions), 25 (Blueprint 0.17.0) und 28 (EduKSX-UI 0.18.0).
+Dazu Pull Request 18 (Actions).
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
@@ -39,6 +38,9 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 - Die Vertiefung zum Datenschutz steht in [DATENSCHUTZ-AUFLAGEN.md](DATENSCHUTZ-AUFLAGEN.md); vor dem Echtbetrieb nachprüfen.
 - Sicherung: Migrationen ändern den Stand, zu dem eine Sicherung passt; vor jeder Aktualisierung entsteht darum eine.
 - Neuer Text in der Oberfläche der Eltern: mit `t()` und in allen vier Sprachen, sonst scheitert `SprachenTest`.
+- Bausteine aus `@eduksx/ui` übersetzt `spracheLaden()` mit den Texten aus `lang/`; auf Englisch kommt der Katalog des Pakets dazu.
+- `package-lock.json` mit npm 11 (Node 26) nachführen, ältere Versionen entfernen die Angaben `libc`.
+- Der Text in `app.blade.php` ist eine Kopie von `colorSchemeInitScript()`; bei jedem Update von `@eduksx/ui` vergleichen.
 - Der Kontrast des Logos (4.46) kommt aus `@eduksx/ui`; Logos sind von der Regel ausgenommen.
 
 **Arbeitsregeln** (siehe AGENTS.md)
@@ -56,8 +58,14 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 ### Sitzung 2026-12-28 – Version 0.2.0 abschliessen
 
 - #5–#14 und #19–#23 im Auftrag abgehakt und geschlossen, #1 der Version 0.2.0 zugeordnet, Offenes nach 0.3.0 verschoben.
-- Entscheid 2026-12-28: 0.2.0 wartet nicht auf EduKSX-UI 0.18.0 und Blueprint 0.17.0.
+- Entscheid 2026-12-28: EduKSX-UI 0.18.0 und Blueprint 0.17.0 gehören zu 0.2.0; Release nach dem Test von #26.
 - Offen: die Issues im Meilenstein 0.3.0.
+
+### Sitzung 2026-12-28 – EduKSX-UI 0.18.0 und Blueprint 0.17.0
+
+- UI von 0.13.0 auf 0.18.0 mit allen Punkten «Übernahme nötig», die das Portal betreffen (#26); Schrift Space Grotesk dazu.
+- Blueprint über den Workflow «Blueprint aktualisieren» (Pull Request 25), ohne Konflikte.
+- Entscheid 2026-12-28: beide vor dem Release 0.2.0 mergen. Offen: neue Oberfläche testen (#26), #27 freigeben.
 
 ### Sitzung 2026-12-24 (Abend) – Rest des Konzepts
 

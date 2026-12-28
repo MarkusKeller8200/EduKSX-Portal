@@ -35,6 +35,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Geändert
 
+- Oberfläche auf `@eduksx/ui` 0.18.0: wählbare Stile Klassisch, Campus, Bühne und Clay, Anzahl ungelesener Einträge in der
+  Seitenleiste, alle Pflichtlinks in der Fusszeile, übersetzte Bausteine. Neu ausgeliefert: Schrift Space Grotesk (#26)
 - **Repository-Einstellungen eingerichtet:** Die Einstellungen aus `.github/blueprint.toml` sind auf GitHub gesetzt
   (Workflow «Einstellungen anwenden»), die Schalter ohne API von Hand. Die erledigten Schalter und das Admin-Issue
   stehen in `.github/blueprint.toml`. (#1)

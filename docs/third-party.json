@@ -46,6 +46,19 @@
       }
     },
     {
+      "id": "npm:@fontsource-variable/space-grotesk",
+      "group": "laufzeit",
+      "name": "@fontsource-variable/space-grotesk",
+      "use": "Schrift Space Grotesk für Titel in den Stilen Campus und Bühne, vom eigenen Server",
+      "license": "OFL-1.1",
+      "vermarkten": "",
+      "url": "https://www.npmjs.com/package/@fontsource-variable/space-grotesk",
+      "check": {
+        "type": "npm",
+        "package": "@fontsource-variable/space-grotesk"
+      }
+    },
+    {
       "id": "npm:@inertiajs/react",
       "group": "laufzeit",
       "name": "@inertiajs/react",
