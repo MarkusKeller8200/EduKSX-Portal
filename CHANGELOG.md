@@ -6,6 +6,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+## [0.2.0] – 2026-12-28
+
+### In Kürze
+
+- Eltern und Lernende sehen im Portal Absenzen, Noten, Aufgaben und Nachrichten an einem Ort.
+- Eltern melden Absenzen, unterschreiben Dokumente und schreiben der Lehrperson direkt am Handy.
+- Diese Version ist zum Ausprobieren mit erfundenen Daten. Echte Daten kommen erst nach der Prüfung des Datenschutzes.
+
 ### Neu
 
 - Anmeldung mit Einladung, zweitem Faktor und Passkeys; Rollen Eltern, Lernende, Lehrperson, Administration (#5)
