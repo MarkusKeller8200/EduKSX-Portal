@@ -1,6 +1,6 @@
 # Übergabe an einen neuen Chat – EduKSX-Portal
 
-Stand: **2026-12-28** – 0.2.0 mit #19–#23 auf `main`, EduKSX-UI 0.18.0 und Blueprint 0.17.0 als Pull Requests, noch kein Release.
+Stand: **2026-12-28** – 0.2.0 mit #19–#23 auf `main`, dazu Blueprint 0.17.0 und EduKSX-UI 0.18.0, noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
@@ -12,7 +12,7 @@ danach wird er geschlossen.
 **Stand Code und CI**
 
 - 0.2.0 (#5–#14) ist mit Pull Request 16 auf `main`. #19–#23 und der Entwurf zu #3 mit Pull Request 24.
-- Blueprint 0.17.0 liegt als Pull Request 25 vor, EduKSX-UI 0.18.0 (#26) auf `claude/project-thread-4bspuc`.
+- Blueprint 0.17.0 ist mit Pull Request 25 auf `main`, EduKSX-UI 0.18.0 (#26) mit Pull Request 28.
 - Kein Release; das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` (110 Tests, rund 20 Sekunden).
 
@@ -22,8 +22,8 @@ danach wird er geschlossen.
 | --- | --- | --- | --- |
 | #5–#14 | 0.2.0 | `_3 Beta-Test` | je eine Testliste im Issue |
 | #19–#23 | 0.2.0 | `_3 Beta-Test` | Sicherung, Meine Rechte, Schulleitung, Anhänge, Sprachen |
-| #26 | 0.2.0 | `_2 in Arbeit`, nach dem Merge `_3 Beta-Test` | EduKSX-UI 0.18.0 |
-| #27 | Verbesserungen | `triage` | Seitenübersicht und «Meine Rechte» auf Bausteine umstellen |
+| #26 | 0.2.0 | `_3 Beta-Test` | EduKSX-UI 0.18.0 |
+| #27 | 0.3.0 | `triage` | Seitenübersicht und «Meine Rechte» auf Bausteine umstellen |
 | #3 | 0.2.0 | In Arbeit | Entwurf der Folgenabschätzung liegt vor; prüfen und einreichen muss die Schule |
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
@@ -58,7 +58,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
 - UI von 0.13.0 auf 0.18.0 mit allen Punkten «Übernahme nötig», die das Portal betreffen (#26); Schrift Space Grotesk dazu.
 - Blueprint über den Workflow «Blueprint aktualisieren» (Pull Request 25), ohne Konflikte.
-- Offen: beide Pull Requests mergen, #27 freigeben.
+- Entscheid 2026-12-28: beide vor dem Release 0.2.0 mergen. Offen: neue Oberfläche testen (#26), #27 freigeben.
 
 ### Sitzung 2026-12-24 (Abend) – Rest des Konzepts
 
