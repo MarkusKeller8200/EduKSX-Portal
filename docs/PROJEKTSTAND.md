@@ -1,6 +1,6 @@
 # EduKSX-Portal – Projektstand
 
-> Stand 2026-12-24 (23:00): 0.2.0 ist umgesetzt und im Beta-Test, die Ergänzungen #19–#23 liegen als Pull Request vor. Es läuft lokal in Docker mit erfundenen Daten.
+> Stand 2026-12-28: 0.2.0 mit den Ergänzungen #19–#23 und EduKSX-UI 0.18.0 (#26) ist umgesetzt und im Beta-Test. Es läuft lokal in Docker mit erfundenen Daten.
 > Als Nächstes: testen, Fragen in [FRAGEN.md](FRAGEN.md) beantworten, Entwurf der Datenschutz-Folgenabschätzung (#3) prüfen lassen.
 
 ## Umgesetzt
@@ -26,6 +26,7 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | Gesuche an die Schulleitung | #21 | Im Test | 0.2.0 |
 | Anhänge im Messenger | #22 | Im Test | 0.2.0 |
 | Sprachen für Eltern und Lernende | #23 | Im Test | 0.2.0 |
+| Oberfläche auf `@eduksx/ui` 0.18.0 | #26 | Im Test | 0.2.0 |
 
 ## Offen bzw. geplant
 
@@ -33,6 +34,7 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | --- | --- |
 | [Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) prüfen lassen und Vorabkontrolle klären (#3), vorher keine echten Daten | In Arbeit |
 | Anbindung EduKSX-Sign, Ident, Connect, Registry: warten auf diese Module | Offen |
+| Seitenübersicht und «Meine Rechte» auf die Bausteine von EduKSX-UI umstellen (#27, `triage`) | Offen |
 | Übersetzungen durch Fachleute prüfen (F27) | Offen |
 | Abschliessende Datenschutzprüfung vor dem Echtbetrieb | Offen |
 

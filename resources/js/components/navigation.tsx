@@ -88,9 +88,9 @@ export function useMenue(rolle: Rolle | undefined) {
         ([href, titel, Symbol, zaehler]) => ({
             id: href,
             href,
-            label: anzahl(zaehler)
-                ? `${t(titel)} (${anzahl(zaehler)})`
-                : t(titel),
+            label: t(titel),
+            count: anzahl(zaehler),
+            countLabel: t('ungelesen'),
             icon: <Symbol aria-hidden="true" />,
         }),
     );
