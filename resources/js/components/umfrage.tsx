@@ -74,7 +74,7 @@ export function Antworten({
                 {frage.offen
                     ? t('Antwort möglich :frist.', { frist: frist(frage.bis) })
                     : t(
-                          'Beendet. Antworten lassen sich nicht mehr ändern.',
+                          'Die Frist ist vorbei. Ihre Antwort lässt sich nicht mehr ändern.',
                       )}{' '}
                 {t('Ihre Antwort sieht nur die Lehrperson.')}
             </p>

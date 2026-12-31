@@ -41,6 +41,7 @@ const ADMIN: Seite[] = [
     ['/admin/konten', 'Konten'],
     ['/admin/klassen', 'Klassen'],
     ['/admin/lernende', 'Lernende und Bezugspersonen'],
+    ['/admin/lernende/import', 'Import aus CSV'],
     ['/admin/dienstkonten', 'Dienstkonten der Schnittstelle'],
     ['/admin/protokoll', 'Protokoll'],
     ['/admin/betrieb', 'Betrieb'],

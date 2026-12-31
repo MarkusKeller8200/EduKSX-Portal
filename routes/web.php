@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdministrationController;
 use App\Http\Controllers\Admin\DienstkontenController;
+use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\KlassenController;
 use App\Http\Controllers\Admin\KontenController;
 use App\Http\Controllers\Admin\LernendeController;
@@ -114,6 +115,8 @@ Route::prefix('admin')->middleware(['auth', 'zweiter-faktor', 'can:administratio
         });
         Route::controller(LernendeController::class)->prefix('lernende')->whereUuid(['person', 'beziehung'])->group(function (): void {
             Route::post('/', 'store')->name('admin.lernende.anlegen');
+            Route::get('/import', [ImportController::class, 'show'])->name('admin.import');
+            Route::post('/import', [ImportController::class, 'store'])->name('admin.import.uebernehmen');
             Route::put('/{person}', 'update')->name('admin.lernende.speichern');
             Route::put('/{person}/beziehungen', 'saveRelation')->name('admin.beziehung.speichern');
             Route::delete('/{person}/beziehungen/{beziehung}', 'removeRelation')->name('admin.beziehung.entfernen');

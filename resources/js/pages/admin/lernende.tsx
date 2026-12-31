@@ -69,9 +69,20 @@ export default function Lernende({
                 titel="Lernende"
                 unter="Wer darf was: Auskunft und Sorgerecht sind getrennt eingestellt."
                 aktionen={
-                    <Button size="lg" onClick={() => setOffen('neu')}>
-                        Lernende Person anlegen
-                    </Button>
+                    <>
+                        <Link
+                            href="/admin/lernende/import"
+                            className={buttonClasses({
+                                variant: 'outline',
+                                size: 'lg',
+                            })}
+                        >
+                            Aus CSV importieren
+                        </Link>
+                        <Button size="lg" onClick={() => setOffen('neu')}>
+                            Lernende Person anlegen
+                        </Button>
+                    </>
                 }
             />
             {offen === 'neu' || person ? (

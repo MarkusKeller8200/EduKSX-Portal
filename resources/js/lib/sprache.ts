@@ -16,6 +16,9 @@ const GEBIET: Record<string, string> = {
     sq: 'sq',
     pt: 'pt-PT',
     it: 'it-CH',
+    tr: 'tr-TR',
+    sr: 'sr-Latn-RS',
+    es: 'es-ES',
 };
 
 let texte: Record<string, string> = {};

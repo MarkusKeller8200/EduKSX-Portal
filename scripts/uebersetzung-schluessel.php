@@ -34,11 +34,11 @@ array_map($add, ['ungelesene Unterhaltung', 'ungelesene Unterhaltungen', 'Person
 
 // Server: __('…') sowie Meldungen, welche die Ausgabe übersetzt (Status, Fehler, Rechte, Bezeichnungen)
 foreach ($files('app', '/\.php$/') as $file) {
-    if (preg_match('#/(Admin|Lehrperson|Api|Console)/#', (string) $file) === 1) {
+    if (preg_match('#/(Admin|Lehrperson|Api|Console)/|/Stammdatenimport\.php$#', (string) $file) === 1) {
         continue;
     }
     $code = (string) file_get_contents((string) $file);
-    preg_match_all("/__\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/", $code, $m);
+    preg_match_all("/(?:__|self::fail)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/", $code, $m);
     array_map($add, $m[1]);
     preg_match_all("/(?:with\\('status', |withErrors|withMessages|\\], \\[')[^;]*;/", $code, $statements);
     preg_match_all("/'([^']*[a-zäöü]{2,} [^']*[.])'/u", implode("\n", $statements[0]), $m);
@@ -69,7 +69,8 @@ array_map($add, ['Hello!', 'Whoops!', 'Regards,', "If you're having trouble clic
 
 // Sieht nur, wer verwaltet oder unterrichtet
 $others = ['Das Einmalpasswort ist abgelaufen. Ein neues entsteht beim nächsten Lauf des Installationsskripts.', 'Bitte eine PDF-Datei wählen.', 'Diese Stufe braucht EduKSX-Sign. Die Anbindung ist noch nicht eingerichtet.',
-    'Das Gesuch ist abgelehnt.', 'Das Gesuch ist bewilligt.', 'Die Mitteilung ist verschickt.'];
+    'Das Gesuch ist abgelehnt.', 'Das Gesuch ist bewilligt.', 'Die Mitteilung ist verschickt.',
+    'Beendet. Antworten lassen sich nicht mehr ändern.', 'Der Termin ist wieder frei. Die Person erhält eine Mitteilung.', 'Das Ende eines Termins muss am selben Tag nach dem Beginn liegen.', 'Die Frist muss spätestens am Tag des ersten Termins enden.', 'Zwei Termine überschneiden sich.'];
 $keys = array_diff(array_map(strval(...), array_keys($keys)), $others);
 sort($keys);
 if (! isset($argv) || realpath($argv[0]) !== __FILE__) {

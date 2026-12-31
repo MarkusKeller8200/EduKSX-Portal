@@ -39,7 +39,7 @@ final class SprachenTest extends TestCase
         $this->post('/anmelden', ['email' => 'niemand@familie.example', 'password' => 'falsch'])->assertRedirect();
         $this->get('/anmelden')->assertInertia(fn (AssertableInertia $p) => $p->where('errors.email', 'Emaili ose fjalëkalimi nuk është i saktë.'));
         $parent = $this->user();
-        $this->actingAs($parent)->get('/konto')->assertSee('<html lang="sq">', false)->assertInertia(fn (AssertableInertia $p) => $p->where('konto.rolle', 'Prindërit')->has('sprachen', 5));
+        $this->actingAs($parent)->get('/konto')->assertSee('<html lang="sq">', false)->assertInertia(fn (AssertableInertia $p) => $p->where('konto.rolle', 'Prindërit')->has('sprachen', 8));
         $this->assertSame('sq', $parent->refresh()->locale);
         $this->post('/sprache', ['sprache' => 'it'])->assertCookieMissing(Sprachen::COOKIE);   // S10: gilt für das Konto, nicht das Gerät
         $this->assertSame('it', $parent->refresh()->locale);
