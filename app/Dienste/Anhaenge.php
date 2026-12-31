@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Dateien an Nachrichten (docs/KONZEPT-PORTAL.md §5.6), verschlüsselt in der Ablage. Die Art bestimmt der Inhalt, nie der Name;
- * aus Fotos verschwinden Aufnahmeort und Gerät.
+ * aus Fotos verschwinden Aufnahmeort und Gerät. Gespeichert wird nur, was die Virenprüfung bestanden hat.
  */
 final class Anhaenge
 {
@@ -26,6 +26,8 @@ final class Anhaenge
 
     private const MAGIC = ['application/pdf' => '%PDF-', 'image/jpeg' => "\xFF\xD8\xFF", 'image/png' => "\x89PNG\r\n\x1A\n"];
 
+    public function __construct(private readonly Virenpruefung $scanner) {}
+
     /**
      * @param  array<array-key, UploadedFile>  $files
      * @return list<array{file_name_encrypted: string, media_type: string, file_size: int, storage_path: string}>
@@ -37,6 +39,7 @@ final class Anhaenge
             throw ValidationException::withMessages(['dateien' => 'Die Dateien dürfen zusammen höchstens 10 MB gross sein.']);
         }
         $types = array_map(self::type(...), $contents);
+        $this->scanner->assertClean($contents, 'dateien');
         $out = [];
         foreach (array_values($files) as $i => $file) {
             $content = match ($types[$i]) {

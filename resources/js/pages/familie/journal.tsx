@@ -24,10 +24,12 @@ export default function Journal({
     kind,
     geschwister,
     eintraege,
+    darfBestaetigen,
 }: {
     kind: Kind;
     geschwister: Kind[];
     eintraege: Eintrag[];
+    darfBestaetigen: boolean;
 }) {
     const { auth } = usePage().props;
     return (
@@ -75,6 +77,7 @@ export default function Journal({
                             titel={e.titel}
                             gesehen={e.gesehen}
                             gesehenVon={e.gesehenVon}
+                            darf={darfBestaetigen}
                         />
                     </Card>
                 ))

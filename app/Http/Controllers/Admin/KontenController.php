@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Konten\Einladung;
 use App\Konten\MeineDaten;
+use App\Konten\OhneKind;
 use App\Konten\ZweiterFaktor;
 use App\Models\User;
 use EduKSX\Core\Security\SecurityLog;
@@ -28,6 +29,7 @@ final class KontenController extends Controller
         return Inertia::render('admin/konten', [
             'konten' => User::query()->orderBy('name')->get()->map(fn (User $u): array => [
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role, 'is_active' => $u->is_active, 'zweiFaktor' => $u->hasTwoFactor() || $u->hasPasskey(),
+                'sperre' => $u->is_active ? OhneKind::lockDay($u)?->format('d.m.Y') : null,
                 'zuletzt' => $u->last_login_at?->format('d.m.Y'),
             ])->all(),
             'rollen' => User::ROLES,
@@ -54,7 +56,8 @@ final class KontenController extends Controller
             if (($data['role'] !== 'admin' || ! $data['is_active']) && $user->isAdmin() && User::query()->where('role', 'admin')->where('is_active', true)->whereKeyNot($user->id)->doesntExist()) {
                 throw ValidationException::withMessages(['role' => 'Es braucht mindestens ein aktives Konto mit der Rolle Administration.']);
             }
-            $user->update($data);
+            // Wieder geöffnet: Die Frist ohne Kind beginnt von vorn
+            $user->forceFill($data['is_active'] && ! $user->is_active ? ['without_child_since' => null, 'lock_announced_on' => null] : [])->update($data);
         });
         if ($user->wasChanged(['role', 'is_active', 'email'])) {
             Einladung::endSessions($user, $request->user()?->is($user) ? $request->session()->getId() : null);

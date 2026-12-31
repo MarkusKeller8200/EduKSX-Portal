@@ -46,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*') || $request->expectsJson());
         // Laravel merkt sich Eingaben in der Sitzung; Bemerkungen, Nachrichten und Unterschriften gehören dort nicht im Klartext hin
-        $exceptions->dontFlash(['note', 'body', 'comment', 'bild', 'eintraege', 'code']);
+        $exceptions->dontFlash(['note', 'body', 'comment', 'bild', 'eintraege', 'code', 'passwort']);
         Problem::register($exceptions);
         $exceptions->respond(fn (Response $response, Throwable $e, Request $request): Response => Fehlerseite::render($response, $request));
     })->create();

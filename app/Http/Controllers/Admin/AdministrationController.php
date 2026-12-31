@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Dienste\Virenpruefung;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Loeschfristen;
@@ -38,11 +39,12 @@ final class AdministrationController extends Controller
     }
 
     /** Betrieb: Einstellungen und Löschfristen mit Vorschau dessen, was der nächste Lauf täte. */
-    public function operations(Loeschfristen $retention, Settings $settings): Response
+    public function operations(Loeschfristen $retention, Settings $settings, Virenpruefung $scanner): Response
     {
         return Inertia::render('admin/betrieb', [
             'einstellungen' => array_map(fn (SettingDefinition $d): array => ['key' => $d->key, 'typ' => $d->type, 'name' => $d->label, 'wert' => $settings->get($d->key), 'von' => $d->min, 'bis' => $d->max, 'gesperrt' => $settings->locked($d->key)], array_values(self::own($settings))),
             'versand' => MailConnections::configured(),
+            'viren' => $scanner->health(),
             'loeschen' => $retention->run(true),
             'sicherung' => [...BackupHealth::checks(), ...array_map(fn (array $c): array => [...$c, 'name' => "Löschregister: {$c['name']}"], ErasureRegister::health())],
         ]);
@@ -51,7 +53,7 @@ final class AdministrationController extends Controller
     /** @return array<string, SettingDefinition> Nur die Einstellungen dieser Seite; der Core bringt weitere mit */
     private static function own(Settings $settings): array
     {
-        return array_filter($settings->definitions(), fn (string $key): bool => in_array(strstr($key, '.', true), ['absenzen', 'erfassung', 'nachrichten', 'sprachen', 'push', 'loeschfristen'], true), ARRAY_FILTER_USE_KEY);
+        return array_filter($settings->definitions(), fn (string $key): bool => in_array(strstr($key, '.', true), ['konten', 'absenzen', 'erfassung', 'nachrichten', 'sprachen', 'push', 'loeschfristen'], true), ARRAY_FILTER_USE_KEY);
     }
 
     public function saveOperations(Request $request, Settings $settings): RedirectResponse

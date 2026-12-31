@@ -192,7 +192,7 @@ final class AnmeldungTest extends TestCase
         $this->artisan('portal:demo')->assertSuccessful();
         User::query()->where('role', 'principal')->delete();   // eine laufende Demo aus einer früheren Version
         $this->artisan('portal:demo')->assertSuccessful();
-        $this->get('/anmelden')->assertInertia(fn (AssertableInertia $p) => $p->has('demo', 5)->where('demo.3.name', 'Schulleitung'));
+        $this->get('/anmelden')->assertInertia(fn (AssertableInertia $p) => $p->has('demo', 6)->where('demo.4.name', 'Schulleitung'));
         $this->assertTrue(User::query()->where('role', 'principal')->exists());
     }
 

@@ -21,12 +21,15 @@ final class Demodaten
 {
     public const PASSWORD = 'portal-demo-2026';
 
+    private const ADULT = ['name' => 'Lernende, volljährig', 'email' => 'volljaehrig@portal.example'];
+
     private const PRINCIPAL = ['name' => 'Schulleitung', 'email' => 'schulleitung@portal.example'];
 
     /** Beispielkonten der Anmeldeseite im Demobetrieb */
     public const LOGINS = [
         ['name' => 'Eltern', 'email' => 'eltern@portal.example'],
         ['name' => 'Lernende', 'email' => 'lernende@portal.example'],
+        self::ADULT,
         ['name' => 'Lehrperson', 'email' => 'lehrperson@portal.example'],
         self::PRINCIPAL,
         ['name' => 'Administration', 'email' => 'admin@portal.example'],
@@ -46,13 +49,22 @@ final class Demodaten
         if (! User::query()->where('email', self::PRINCIPAL['email'])->exists()) {
             $this->account('Sam Leitung', self::PRINCIPAL['email'], 'principal');
         }
+        $parent = User::query()->where('email', 'eltern@portal.example')->first();
+        $teacher = User::query()->where('email', 'lehrperson@portal.example')->first();
+        if ($parent !== null && $teacher !== null && ! User::query()->where('email', self::ADULT['email'])->exists()) {
+            // Seit gestern volljährig: Die Eltern sehen erst etwas, wenn Lin den Zugang freigibt
+            $class = $this->schoolClass('G4c Musterhausen', Schuljahr::of(now()), [$teacher]);
+            $lin = $this->student('Lin', 'Muster', $class, 0, $this->account('Lin Muster', self::ADULT['email'], 'student'));
+            $lin->update(['of_age_on' => today()->subDay()->toDateString()]);
+            $this->relation($lin, $parent, true);
+            $this->records($lin, $class, $teacher);
+        }
     }
 
     public function create(): void
     {
         DB::transaction(function (): void {
             $this->account('Admin Beispiel', 'admin@portal.example', 'admin');
-            $this->complete();
             $teacher = $this->account('Lea Beispiel', 'lehrperson@portal.example', 'teacher');
             $second = $this->account('Urs Vorlage', 'lehrperson2@portal.example', 'teacher');
             $parent = $this->account('Kim Muster', 'eltern@portal.example', 'guardian');
@@ -72,6 +84,7 @@ final class Demodaten
                 $this->relation($this->student($first, $last, $i % 2 === 0 ? $five : $sek, 6), $this->account("Alex {$last}", "eltern{$i}@demo.example", 'guardian'), true);
             }
 
+            $this->complete();
             Auth::setUser($teacher);
             $this->records($mia, $five, $teacher);
             $this->records($noah, $sek, $teacher);

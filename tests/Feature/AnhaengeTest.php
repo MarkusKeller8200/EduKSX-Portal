@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Console\Commands\VirenCommand;
 use App\Dienste\Anhaenge;
+use App\Dienste\Virenpruefung;
 use App\Models\Conversation;
 use App\Models\MessageAttachment;
 use App\Models\Student;
@@ -103,6 +105,30 @@ final class AnhaengeTest extends TestCase
         Conversation::query()->sole()->delete();
         $this->assertSame([1, 1], [Anhaenge::sweep(true), Anhaenge::sweep(false)]);
         $this->assertSame([], Storage::disk('local')->files(Anhaenge::FOLDER));
+    }
+
+    public function test_viren_werden_abgewiesen(): void
+    {
+        $this->actingAs($this->parent)->post('/nachrichten', $this->message([$this->file('ok.pdf', self::PDF), $this->file('rechnung.pdf', VirenCommand::pdf(VirenCommand::eicar()))]))->assertSessionHasErrors('dateien');
+        $this->assertStringContainsString('Virus', (string) session('errors')->first('dateien'));
+        $this->assertSame(1, DB::table('security_events')->where('action', 'file.infected')->count());
+        $document = ['title' => 'Lager', 'signer_rule' => 'one', 'signature_level' => 'simple', 'klasse' => $this->student->school_class_id];
+        $this->actingAs($this->teacher)->post('/lehrperson/dokumente', [...$document, 'datei' => $this->file('lager.pdf', VirenCommand::pdf(VirenCommand::eicar()))])->assertSessionHasErrors('datei');
+        $this->assertSame([0, 0, []], [Conversation::query()->count(), DB::table('documents')->count(), Storage::disk('local')->allFiles()]);
+    }
+
+    public function test_ohne_virenpruefung_wird_nichts_gespeichert(): void
+    {
+        $document = ['title' => 'Lager', 'signer_rule' => 'one', 'signature_level' => 'simple', 'klasse' => $this->student->school_class_id];
+        $this->app->bind(Virenpruefung::class, fn (): Virenpruefung => new Virenpruefung);
+        foreach (['', '127.0.0.1'] as $host) {
+            config(['portal.viren.host' => $host, 'portal.viren.port' => 1]);
+            $this->actingAs($this->parent)->post('/nachrichten', $this->message([$this->file('a.pdf', self::PDF)]))->assertSessionHasErrors('dateien');
+            $this->assertStringContainsString('nicht erreichbar', (string) session('errors')->first('dateien'));
+            $this->actingAs($this->teacher)->post('/lehrperson/dokumente', [...$document, 'datei' => $this->file('lager.pdf', self::PDF)])->assertSessionHasErrors('datei');
+            $this->actingAs($this->user('admin'))->get('/admin/betrieb')->assertInertia(fn (AssertableInertia $p) => $p->where('viren.status', 'error'));
+        }
+        $this->assertSame([0, 0, []], [Conversation::query()->count(), DB::table('documents')->count(), Storage::disk('local')->allFiles()]);
     }
 
     private function file(string $name, string $content): UploadedFile

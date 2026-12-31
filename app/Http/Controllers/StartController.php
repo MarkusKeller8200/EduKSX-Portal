@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Dienste\Nachrichten;
+use App\Konten\OhneKind;
 use App\Models\Absence;
 use App\Models\Assignment;
 use App\Models\User;
@@ -44,9 +45,10 @@ final class StartController extends Controller
             ->map(fn ($r): array => ['art' => 'unterschrift', 'titel' => $r->document->title, 'kind' => $r->student->first_name, 'bis' => $r->document->due_on?->toDateString(), 'url' => "/dokumente/{$r->id}"])->values()->all();
         $children = [];
         foreach ($students as $student) {
+            $confirms = Zugriff::mayConfirm($user, $student);
             $open = Inhalte::assignments($student)->whereBetween('due_on', [today()->toDateString(), $soon])->orderBy('due_on')->get()->filter(fn (Assignment $a): bool => $a->completedBy->isEmpty());
-            $results = Inhalte::assessments($user, $student)->whereDoesntHave('acknowledgements', fn (Builder $q) => $q->where('user_id', $user->id))->count();
-            $journal = Inhalte::journal($user, $student)->whereDoesntHave('acknowledgements', fn (Builder $q) => $q->where('user_id', $user->id))->count();
+            $results = ! $confirms ? 0 : Inhalte::assessments($user, $student)->whereDoesntHave('acknowledgements', fn (Builder $q) => $q->where('user_id', $user->id))->count();
+            $journal = ! $confirms ? 0 : Inhalte::journal($user, $student)->whereDoesntHave('acknowledgements', fn (Builder $q) => $q->where('user_id', $user->id))->count();
             $children[] = [
                 ...Anzeige::student($student), 'darfMelden' => Zugriff::mayAct($user, $student), 'resultate' => $results, 'journal' => $journal,
                 'aufgaben' => array_values($open->take(4)->map(fn (Assignment $a): array => Anzeige::assignment($a, $student))->all()), 'weitereAufgaben' => max(0, $open->count() - 4),
@@ -54,7 +56,7 @@ final class StartController extends Controller
             ];
         }
 
-        return Inertia::render('familie/start', ['zuErledigen' => $todo, 'kinder' => $children, 'ungelesen' => Nachrichten::unread($user)]);
+        return Inertia::render('familie/start', ['zuErledigen' => $todo, 'kinder' => $children, 'ungelesen' => Nachrichten::unread($user), 'sperre' => $children === [] ? OhneKind::lockDay($user)?->toDateString() : null]);
     }
 
     private function teacher(User $user): Response

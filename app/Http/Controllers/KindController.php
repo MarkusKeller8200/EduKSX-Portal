@@ -127,7 +127,7 @@ final class KindController extends Controller
     public function acknowledge(Request $request, string $kind, string $art, string $eintrag): RedirectResponse
     {
         [$user, $student] = $this->open($request, $kind);
-        abort_unless($user->isFamily(), 403);
+        abort_unless(Zugriff::mayConfirm($user, $student), 403);
         $item = $art === 'resultate' ? Inhalte::assessments($user, $student)->findOrFail($eintrag) : Inhalte::journal($user, $student)->findOrFail($eintrag);
         Acknowledgement::query()->firstOrCreate(['user_id' => $user->id, $art === 'resultate' ? 'assessment_id' : 'journal_entry_id' => $item->id], ['acknowledged_at' => now()]);
 
@@ -151,7 +151,7 @@ final class KindController extends Controller
     private function page(string $page, User $user, Student $student, array $props): Response
     {
         return Inertia::render($page, [
-            'kind' => Anzeige::student($student), ...$props,
+            'kind' => Anzeige::student($student), 'darfBestaetigen' => Zugriff::mayConfirm($user, $student), ...$props,
             'geschwister' => $user->role === 'guardian' ? Zugriff::students($user)->with('schoolClass')->orderBy('first_name')->get()->map(fn (Student $s): array => Anzeige::student($s))->all() : [],
         ]);
     }

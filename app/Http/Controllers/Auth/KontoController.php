@@ -7,7 +7,9 @@ use App\Konten\Einladung;
 use App\Konten\MeineDaten;
 use App\Konten\MeineRechte;
 use App\Konten\ZweiterFaktor;
+use App\Models\Guardianship;
 use App\Models\User;
+use App\Zugriff\Zugriff;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\LoginThrottle;
 use EduKSX\Core\Auth\Passkeys;
@@ -34,6 +36,7 @@ final class KontoController extends Controller
             'konto' => ['name' => $user->name, 'email' => $user->email, 'rolle' => __(User::ROLES[$user->role]), 'zweiFaktor' => $user->hasTwoFactor()],
             'passkeys' => Passkeys::forOwner($user->id),
             'rechte' => MeineRechte::for($user),
+            'freigaben' => $user->studentRecord?->isOfAge() !== true ? null : Zugriff::releasable($user)->with('user')->get()->sortBy('user.name')->map(fn (Guardianship $g): array => ['id' => $g->id, 'name' => $g->user->name, 'seit' => $g->consented_at?->toDateString(), 'moeglich' => $g->isValid() && $g->user->is_active])->values()->all(),
         ]);
     }
 

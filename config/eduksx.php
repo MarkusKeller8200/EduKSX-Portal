@@ -15,6 +15,7 @@ return [
         'nachrichten.anhaenge' => ['type' => 'bool', 'label' => 'Bilder und PDF an Nachrichten anhängen', 'default' => true, 'env' => 'PORTAL_NACHRICHTEN_ANHAENGE'],
         'sprachen.aktiv' => ['type' => 'bool', 'label' => 'Bedienung in weiteren Sprachen anbieten (Übersetzungen noch nicht geprüft)', 'default' => true, 'env' => 'PORTAL_SPRACHEN'],
         'push.aktiv' => ['type' => 'bool', 'label' => 'Push-Meldungen auf Geräten (ohne Inhalt, über den Dienst des Browsers)', 'default' => true, 'env' => 'PORTAL_PUSH'],
+        'konten.ohne_kind_monate' => ['type' => 'int', 'label' => 'Elternkonten ohne Kind sperren nach', 'default' => 3, 'min' => 3, 'max' => 24, 'unit' => 'Monate'],
         'loeschfristen.aktiv' => ['type' => 'bool', 'label' => 'Löschfristen täglich anwenden', 'default' => false, 'env' => 'PORTAL_LOESCHFRISTEN'],
         'loeschfristen.konten_monate' => ['type' => 'int', 'label' => 'Gesperrte Konten und ausgetretene Lernende', 'default' => 12, 'min' => 1, 'max' => 60, 'unit' => 'Monate'],
         'loeschfristen.schuldaten_monate' => ['type' => 'int', 'label' => 'Absenzen, Noten, Journal, Aufgaben und Nachrichten', 'default' => 12, 'min' => 1, 'max' => 60, 'unit' => 'Monate'],

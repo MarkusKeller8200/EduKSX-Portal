@@ -27,7 +27,7 @@ final class Nachrichten
         return Conversation::query()->whereHas('participants', fn (Builder $q) => $q->whereKey($user->id))
             // Endet das Auskunftsrecht oder gibt die Lehrperson die Klasse ab, endet auch der Zugang zu Unterhaltungen über das Kind
             ->where(fn (Builder $w) => $w->whereNull('conversations.student_id')
-                ->orWhereIn('conversations.student_id', Zugriff::students($user)->select('students.id')));
+                ->orWhereIn('conversations.student_id', Zugriff::discussable($user)->select('students.id')));
     }
 
     public static function unread(User $user): int
@@ -57,9 +57,9 @@ final class Nachrichten
         if ($user->role === 'student' && ! $this->settings->enabled('nachrichten.lernende')) {
             return [];
         }
-        foreach (Zugriff::students($user)->with(['schoolClass', 'user'])->orderBy('last_name')->orderBy('first_name')->get() as $student) {
+        foreach (Zugriff::discussable($user)->with(['schoolClass', 'user'])->orderBy('last_name')->orderBy('first_name')->get() as $student) {
             $people = $user->isTeacher()
-                ? Zugriff::guardians($student)->map(fn (User $u): array => [$u, 'Eltern'])
+                ? ($student->isOfAge() ? new Collection : Zugriff::guardians($student))->map(fn (User $u): array => [$u, 'Eltern'])
                     ->when($this->settings->enabled('nachrichten.lernende'), fn (Collection $c) => $c->concat(array_map(fn (User $u): array => [$u, 'Lernende'], array_filter([$student->user], fn (?User $u): bool => $u?->is_active === true))))
                 : Zugriff::teachers($student)->map(fn (User $u): array => [$u, 'Lehrperson']);
             foreach ($people as [$person, $role]) {
@@ -104,7 +104,7 @@ final class Nachrichten
         $about = $conversation->student_id;
 
         return collect($conversation->participants()->whereKeyNot($from->id)->where('users.is_active', true)->wherePivotNull('ends_at')->get()->all())
-            ->filter(fn (User $u): bool => $about === null || Zugriff::sees($u, $about))->values();
+            ->filter(fn (User $u): bool => $about === null || Zugriff::discussable($u)->whereKey($about)->exists())->values();
     }
 
     /**

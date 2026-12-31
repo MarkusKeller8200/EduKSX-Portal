@@ -600,6 +600,14 @@
       "url": "https://www.postgresql.org"
     },
     {
+      "id": "clamav",
+      "group": "laufzeit",
+      "name": "ClamAV 1.5",
+      "use": "Virenprüfung in eigenem Container (Image clamav/clamav:1.5), nur über das Netz angesprochen",
+      "license": "GPL-2.0-only",
+      "url": "https://www.clamav.net"
+    },
+    {
       "id": "php-apache",
       "group": "laufzeit",
       "name": "PHP 8.5 mit Apache",

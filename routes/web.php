@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\PasskeyController;
 use App\Http\Controllers\Auth\PasswortController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DokumentController;
+use App\Http\Controllers\FreigabenController;
 use App\Http\Controllers\GeraeteController;
 use App\Http\Controllers\GesucheController;
 use App\Http\Controllers\InfoController;
@@ -73,6 +74,10 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/zwei-faktor', 'secondFactor')->name('konto.zwei-faktor');
         Route::post('/zwei-faktor', 'confirmSecondFactor')->name('konto.zwei-faktor.bestaetigen');
         Route::post('/zwei-faktor/codes', 'renewCodes')->name('konto.zwei-faktor.codes');
+    });
+    Route::controller(FreigabenController::class)->prefix('konto/freigaben')->middleware(['zweiter-faktor', 'rolle:student'])->whereUuid('beziehung')->group(function (): void {
+        Route::post('/{beziehung}', 'store')->middleware('throttle:freigaben')->name('konto.freigaben.erteilen');
+        Route::delete('/{beziehung}', 'destroy')->middleware('throttle:schreiben')->name('konto.freigaben.widerrufen');
     });
     Route::controller(PasskeyController::class)->prefix('konto/passkeys')->middleware('bestaetigt')->group(function (): void {
         Route::get('/bestaetigen', 'confirmed')->name('konto.passkeys.bestaetigen');

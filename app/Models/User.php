@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Sprachen;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use EduKSX\Core\Auth\Passkeys;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -31,6 +32,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $last_login_at
  * @property Carbon|null $one_time_password_until
  * @property string|null $locale
+ * @property CarbonImmutable|null $without_child_since
+ * @property CarbonImmutable|null $lock_announced_on
  * @property bool $notify_push
  * @property bool $notify_mail
  * @property string|null $quiet_from
@@ -68,6 +71,8 @@ class User extends Authenticatable implements HasLocalePreference
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
             'one_time_password_until' => 'datetime',
+            'without_child_since' => 'immutable_date:Y-m-d',
+            'lock_announced_on' => 'immutable_date:Y-m-d',
         ];
     }
 

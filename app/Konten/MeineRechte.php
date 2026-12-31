@@ -39,12 +39,12 @@ final class MeineRechte
     {
         return match ($user->role) {
             'guardian' => ['Lehrpersonen der Klassen Ihrer Kinder: Ihren Namen, Nachrichten an sie, gemeldete Absenzen und was Sie als gesehen bestätigen', 'Lehrperson, die ein Dokument verschickt: die Unterschrift dazu',
-                'Ihr Kind und weitere Personen mit Auskunftsrecht: gemeldete Absenzen, ohne Ihren Namen',
+                'Ihr Kind und weitere Personen mit Auskunftsrecht: gemeldete Absenzen, ohne Ihren Namen', 'Ihr Kind ab der Volljährigkeit: Ihren Namen, damit es Ihnen den Zugang freigeben kann',
                 ...(Absenzen::principalDecides() ? ['Schulleitung: Ihre Gesuche um Dispensation'] : []),
                 ...self::connected(),
                 'Schulverwaltung: Ihren Namen, die E-Mail, die Kinder und Ihr Auskunfts- und Sorgerecht, keine Nachrichten'],
             'student' => ['Lehrpersonen der eigenen Klasse: Absenzen, Noten, Journal, Aufgaben und Nachrichten an sie', 'Lehrperson, die ein Dokument verschickt: die Unterschrift dazu',
-                'Eltern mit Auskunftsrecht bis zur Volljährigkeit: Absenzen, Noten, Journal und Aufgaben, keine Nachrichten',
+                $user->studentRecord?->isOfAge() === true ? 'Eltern, denen Sie den Zugang freigeben: Absenzen mit Grund, Noten, Journal und Aufgaben, keine Nachrichten' : 'Eltern mit Auskunftsrecht bis zur Volljährigkeit: Absenzen, Noten, Journal und Aufgaben, keine Nachrichten',
                 ...(Absenzen::principalDecides() ? ['Schulleitung: eigene Gesuche um Dispensation'] : []),
                 ...self::connected(),
                 'Schulverwaltung: Name, E-Mail, Klasse, Eltern und Datum der Volljährigkeit, keine Noten und Nachrichten'],

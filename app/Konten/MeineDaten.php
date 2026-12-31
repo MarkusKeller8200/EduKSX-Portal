@@ -47,13 +47,14 @@ final class MeineDaten
         $visible = fn (): Builder => ($withContent ? Zugriff::students($user) : Student::query())->select('students.id');
         $sections = [
             'account' => ['Konto', collect([(object) [
-                ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'locale', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),
+                ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'locale', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'without_child_since', 'lock_announced_on', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),
                 'has_password' => $user->password !== '', 'remaining_recovery_codes' => count($user->two_factor_recovery_codes ?? []),
             ]])],
             'passkeys' => ['Passkeys', DB::table('auth_passkeys')->where('account_id', $id)->get(['label', 'transports', 'created_on', 'last_used_on'])],
             'sessions' => ['Aktive Sitzungen', DB::table('sessions')->where('user_id', $id)->get(['ip_address', 'user_agent', 'last_activity'])],
             'pending_links' => ['Offene Links zum Setzen des Passworts', DB::table('invitation_tokens')->where('email', $email)->get(['email', 'created_at'])->concat(DB::table('password_reset_tokens')->where('email', $email)->get(['email', 'created_at']))],
-            'relationships' => ['Beziehungen zu Kindern', Guardianship::query()->where('user_id', $id)->whereIn('student_id', $visible())->with('student')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['student' => $g->student->name(), 'relation' => $g->relation, 'can_view' => $g->can_view, 'can_act' => $g->can_act, 'ends_on' => $g->ends_on?->toDateString()])],
+            'relationships' => ['Beziehungen zu Kindern', Guardianship::query()->where('user_id', $id)->whereIn('student_id', $visible())->with('student')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['student' => $g->student->name(), 'relation' => $g->relation, 'can_view' => $g->can_view, 'can_act' => $g->can_act, 'ends_on' => $g->ends_on?->toDateString(), 'released_at' => $g->consented_at?->toIso8601String()])],
+            'releases' => ['Freigaben für Eltern', Zugriff::releasable($user)->whereNotNull('consented_at')->with('user')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['name' => $g->user->name, 'released_at' => $g->consented_at?->toIso8601String()])],
             'classes' => ['Zugeteilte Klassen', DB::table('class_teachers')->join('school_classes', 'school_classes.id', '=', 'school_class_id')->where('user_id', $id)->get(['school_classes.name', 'school_year'])],
             'student_record' => ['Eigene Einträge als lernende Person', self::studentRecord($user)],
             'reported_absences' => ['Gemeldete Absenzen', Absence::query()->where('reported_by_id', $id)->whereIn('student_id', $visible())->with('student')->orderBy('starts_on')->get()->toBase()->map(self::absence(...))],

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lehrperson;
 
 use App\Dienste\Mitteilungen;
 use App\Dienste\Unterschriften;
+use App\Dienste\Virenpruefung;
 use App\Http\Controllers\DokumentController;
 use App\Models\Document;
 use App\Models\Signature;
@@ -23,7 +24,7 @@ use Inertia\Response;
 /** Dokumente zum Unterschreiben verschicken und den Stand verfolgen. Jede Lehrperson sieht nur ihre eigenen. */
 final class DokumenteController extends LehrpersonController
 {
-    public function __construct(private readonly Unterschriften $signatures, private readonly Mitteilungen $notices) {}
+    public function __construct(private readonly Unterschriften $signatures, private readonly Mitteilungen $notices, private readonly Virenpruefung $scanner) {}
 
     public function index(Request $request): Response
     {
@@ -47,7 +48,9 @@ final class DokumenteController extends LehrpersonController
             'datei' => ['required', 'file', 'max:10240', 'mimes:pdf'], 'klasse' => ['nullable', 'uuid', 'required_without:lernende'], 'lernende' => ['nullable', 'array', 'max:60', 'required_without:klasse'], 'lernende.*' => ['uuid'],
         ], ['datei.max' => 'Die Datei darf höchstens 10 MB gross sein.', 'datei.mimes' => 'Bitte eine PDF-Datei wählen.', 'klasse.required_without' => 'Bitte eine Klasse oder Lernende wählen.', 'lernende.required_without' => 'Bitte eine Klasse oder Lernende wählen.']);
         $students = ($data['klasse'] ?? null) !== null ? $this->schoolClass($user, $data['klasse'])->students()->get() : $this->students($user, $data['lernende'] ?? []);
-        $document = $this->signatures->request($data, $request->file('datei') ?? abort(422), $students);
+        $file = $request->file('datei') ?? abort(422);
+        $this->scanner->assertClean([(string) $file->get()], 'datei');
+        $document = $this->signatures->request($data, $file, $students);
 
         return redirect("/lehrperson/dokumente/{$document->id}")->with('status', 'Das Dokument ist verschickt.');
     }
