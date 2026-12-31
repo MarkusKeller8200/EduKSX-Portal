@@ -87,6 +87,18 @@ final class ImportTest extends TestCase
         $this->assertTrue($child->guardianships()->sole()->can_act);
     }
 
+    public function test_ein_schluessel_trifft_nie_still_ein_anderes_kind(): void
+    {
+        $class = $this->schoolClass();
+        $child = $this->student($class, ['external_ref' => 'A', 'of_age_on' => '2034-05-14']);
+        $row = fn (string $name, string $day): string => $this->csv(["A;{$name};5a;{$class->school_year};{$day};;Alex Probe;alex@schule.example;Elternteil;ja;ja;"]);
+        $this->send($row('Noah;Probe', '02.11.2033'))->assertInertia(fn (AssertableInertia $p) => $p->has('vorschau.fehler', 1));
+        $this->send($row('Mia;Probe', '14.05.2034'))->assertInertia(fn (AssertableInertia $p) => $p->where('vorschau.fehler', [])->has('vorschau.hinweise', 1)->where('vorschau.lernende.0.warnung', true));
+        // Eine neue Beziehung zu einem bestehenden Kind gibt mehr Zugang
+        $this->send($row('Mia;Muster', '14.05.2034'))->assertInertia(fn (AssertableInertia $p) => $p->where('vorschau.hinweise', [])->where('vorschau.beziehungen.0.warnung', true));
+        $this->assertSame('Mia', $child->refresh()->first_name);
+    }
+
     public function test_excel_datei_mit_windows_zeichensatz_und_komma(): void
     {
         $csv = $this->csv(['A;Zoë;Müller;5a;2026/27;14.05.2034;;"Müller; Kim";kim@schule.example;"Beistand, Vormund";JA;Nein;'], true);

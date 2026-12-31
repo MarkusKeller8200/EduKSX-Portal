@@ -22,11 +22,12 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P3 | 2026-12-24 | Umsetzung #19–#23 (Sicherung, Rechte, Gesuche, Anhänge, Sprachen), vor dem Pull Request | unbedenklich mit Auflagen | S1–S10 |
 | P4 | 2026-12-28 | «Wer Ihre Angaben sieht» (#27), Dauer der Anmeldung, Unterlagen für die Vorabkontrolle (#3), vor dem Pull Request | unbedenklich mit Auflagen | V1–V4 |
 | P5 | 2026-12-31 | Freigabe durch Volljährige (#32), Virenprüfung (#35), Elternkonten ohne Kind (#38), vor dem Pull Request | unbedenklich mit Auflagen | W1–W12 |
+| P6 | 2026-12-31 | Umfragen und Termine (#34), Import aus CSV (#37), Sprachen (#33), vor dem Pull Request | unbedenklich mit Auflagen | X1–X6 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6, S1–S10, V1–V4 und W1–W12 ist noch nicht nachgeprüft.
+**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6, S1–S10, V1–V4, W1–W12 und X1–X6 ist noch nicht nachgeprüft.
 
 ## Auflagen
 
@@ -78,6 +79,12 @@ die Umsetzung.
 | W10 | P5 | Hinweis | Text der Freigabe nannte die Grenze des Widerrufs nicht, die Fassung war nicht festgehalten | Satz ergänzt, Fassung steht im Protokoll, Auskunft nennt Freigaben auch nach dem Austritt | Im Test |
 | W11 | P5 | Hinweis | Folgenabschätzung und Konzept nannten die Funktionen als nicht gebaut | nachgeführt | Im Test |
 | W12 | P5 | Hinweis | ClamAV holt Definitionen aus dem Ausland; der Anbieter erfährt die Adresse des Servers | keine Personendaten; bei Bedarf eigener Spiegel im Netz der Schule | Im Test |
+| X1 | P6 | vor dem Echtbetrieb | Ein wiederverwendeter Schlüssel im Import hätte ein Kind still durch ein anderes ersetzt | anderer Name und anderes Datum sind ein Fehler, ein anderer Name ein Hinweis mit Warnung | Im Test |
+| X2 | P6 | vor dem Echtbetrieb | Neue Beziehungen und Konten zu bestehenden Kindern fielen in der Vorschau nicht auf | Warnung «mehr Zugang», zuoberst und aufgeklappt; Klassenwechsel stehen als Änderung ohne Warnung da | Im Test |
+| X3 | P6 | vor dem Echtbetrieb | Nach Abgabe der Klasse konnte die Lehrperson Umfragen beenden und Termine freigeben | nur noch mit aktiver Zuteilung zur Klasse | Im Test |
+| X4 | P6 | Hinweis | Ohne Auskunftsrecht blieb lesbar, welche Termine frei sind | nur noch der eigene Termin | Im Test |
+| X5 | P6 | Hinweis | Antworten und Buchen genügt das Auskunftsrecht | als Annahme F29 festgehalten, Entscheid offen | Offen |
+| X6 | P6 | Hinweis | Ein Datenbankfehler beim Import hätte Namen ins Protokoll des Servers geschrieben | nur der Fehlercode wird festgehalten | Im Test |
 
 Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen; N1–N3 bei B5, B4 und B8. B6 prüft der Job `container`. S1, S3–S5 prüft `SicherungTest`, S7 und S8 `AnhaengeTest`, S10 `SprachenTest`, W1, W2 und W9 `FreigabeTest`, W3 `SicherungTest`, W4 und W5 `OhneKindTest`, W6 `AnhaengeTest`. Ohne eigenen Test: H2, H3, N4–N6, S2, S6.
 

@@ -32,6 +32,7 @@ Status: Im Test
 - **Absenzen:** Datum, Halbtag, Art, Grund und Bemerkung; Gesuche um Dispensation mit Entscheid
 - **Leistung und Verhalten:** Noten, Prüfungsresultate, Journaleinträge, Aufgaben
 - **Nachrichten:** Texte, Bilder und PDF zwischen Lehrpersonen und Eltern bzw. Lernenden
+- **Umfragen und Termine:** gewählte Antwort oder gebuchter Termin je Person und Kind
 - **Dokumente:** Schreiben der Schule mit Unterschrift, Zeitpunkt und Prüfsumme
 - **Technik:** Adresse des Geräts beim Push-Dienst, Sicherheitsprotokoll, Verlauf der Änderungen, Sicherungen
 
@@ -53,6 +54,9 @@ Status: Im Test
 - **Melden und unterschreiben:** Eltern mit Sorgerecht melden Absenzen und unterschreiben mit dem Finger oder mit getipptem Namen. Mit der
   Volljährigkeit gehen diese Rechte an das Kind.
 - **Schreiben:** Eltern und Lernende schreiben mit Lehrpersonen, nie untereinander. Eltern sehen die Nachrichten ihrer Kinder nicht.
+- **Umfragen und Termine:** Die Antworten sieht nur die Lehrperson, die gefragt hat, nie andere Eltern.
+- **Import:** Die Administration kann Klassen, Lernende, Eltern und Beziehungen aus einer CSV-Datei übernehmen, nach einer Vorschau. Die Datei
+  wird nicht aufbewahrt.
 - **Benachrichtigen:** Auf dem Gerät erscheint nur «Neue Mitteilung der Schule», in E-Mails ein neutraler Text.
 - **Löschen:** nach festen Fristen: 12 Monate für Schuldaten und Nachrichten, 24 Monate für Unterschriften, 30 Tage für Sicherungen.
   Eingeschaltet wird das Löschen erst, wenn die Schule Aufbewahrungs- und Anbietepflicht geklärt hat.

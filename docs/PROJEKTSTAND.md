@@ -1,8 +1,8 @@
 # EduKSX-Portal – Projektstand
 
 > Stand 2026-12-31: Version 0.2.0 ist abgeschlossen (#5–#14, #19–#23, #26). Sie läuft lokal in Docker mit erfundenen Daten.
-> Als Nächstes: 0.3.0. #27 und die Unterlagen für die Vorabkontrolle (#3) liegen vor, #32, #35 und #38 sind im Test,
-> #33, #34 und #37 freigegeben. #36 und #39 warten auf Anbieter und Vertrag.
+> Als Nächstes: 0.3.0. #27 und die Unterlagen für die Vorabkontrolle (#3) liegen vor, #32 bis #35,
+> #37 und #38 sind im Test. #36 und #39 warten auf Anbieter und Vertrag.
 
 ## Umgesetzt
 
@@ -32,16 +32,16 @@ Konzept für alle Bereiche: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 | Zugang der Eltern nach der Volljährigkeit mit Zustimmung des Kindes | #32 | Im Test | 0.3.0 |
 | Virenprüfung für Anhänge und Dokumente auf dem eigenen Server | #35 | Im Test | 0.3.0 |
 | Elternkonten ohne Kind nach 3 Monaten sperren | #38 | Im Test | 0.3.0 |
+| Umfragen und Termine im Messenger | #34 | Im Test | 0.3.0 |
+| Import aus CSV mit Vorschau | #37 | Im Test | 0.3.0 |
+| Türkisch, Serbisch und Spanisch | #33 | Im Test | 0.3.0 |
 
 ## Offen bzw. geplant
 
 | Punkt | Status |
 | --- | --- |
 | [Unterlagen für die Vorabkontrolle](vorabkontrolle/README.md) (#3): prüfen, ergänzen und einreichen muss die Schule, vorher keine echten Daten | Im Test |
-| Türkisch, Serbisch und Spanisch (#33, freigegeben) | Offen |
-| Umfragen und Termine im Messenger (#34, freigegeben) | Offen |
 | Testumgebung im Internet (#36, `triage`) | Offen |
-| Import aus CSV mit Vorschau (#37, freigegeben) | Offen |
 | Kopien der Sicherung in einen Speicher in der Schweiz (#39, `triage`) | Offen |
 | Fremdkomponenten prüfen (#17) | Offen |
 | Anbindung EduKSX-Sign, Ident, Connect, Registry: warten auf diese Module | Offen |

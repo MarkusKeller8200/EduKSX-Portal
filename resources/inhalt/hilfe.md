@@ -36,6 +36,10 @@ Unter [Dokumente](/dokumente) das PDF lesen und mit dem Finger unterschreiben od
 
 An eine Nachricht passen bis zu drei Bilder oder PDF, zusammen höchstens 10 MB. Sehen können sie nur die Beteiligten der Unterhaltung. Der Aufnahmeort wird aus Fotos entfernt. Die Schule prüft jede Datei auf Viren. PDF mit Passwort oder Schutz lassen sich nicht prüfen und werden abgewiesen. Bitte keine Bilder anderer Kinder schicken.
 
+## Umfragen und Termine
+
+Manche Mitteilungen enthalten eine Frage oder Termine, zum Beispiel für Elterngespräche. Tippen Sie auf eine Antwort, sie ist sofort gespeichert. Bis zur Frist können Sie ändern oder absagen. Ihre Antwort sieht nur die Lehrperson, auch der andere Elternteil sieht sie nicht. Vergebene Termine erscheinen nicht mehr. Die Uhrzeiten gelten am Ort der Schule.
+
 ## Noten und Journal
 
 Neue Einträge tragen einen blauen Punkt. «Als gesehen bestätigen» ersetzt die Unterschrift unter einer Prüfung und zeigt der Lehrperson, dass Sie den Eintrag kennen.

@@ -105,12 +105,14 @@ final class Umfragen
             return null;
         }
         $own = $poll->answers()->where('user_id', $user->id)->get();
+        $children = self::answerable($user, $conversation)->orderBy('first_name')->get();
+        // Wer nicht mehr antworten darf, sieht auch nicht mehr, welche Termine noch frei sind
+        $open = $poll->isOpen() && $children->isNotEmpty();
         $chosen = $own->pluck('poll_option_id')->all();
         $taken = $poll->kind === 'appointment' ? $poll->answers()->pluck('poll_option_id')->all() : [];
-        $options = $poll->options->filter(fn (PollOption $o): bool => in_array($o->id, $chosen, true) || ($poll->isOpen() && ! in_array($o->id, $taken, true) && $o->starts_at?->isPast() !== true));
+        $options = $poll->options->filter(fn (PollOption $o): bool => in_array($o->id, $chosen, true) || (($open || $poll->kind === 'choice') && ! in_array($o->id, $taken, true) && $o->starts_at?->isPast() !== true));
 
-        return [...self::head($poll), 'optionen' => $options->map(self::option(...))->values()->all(), 'personen' => self::answerable($user, $conversation)->orderBy('first_name')->get()
-            ->map(fn (Student $s): array => ['id' => $s->id, 'name' => $s->name(), 'antwort' => $own->firstWhere('student_id', $s->id)?->poll_option_id])->all()];
+        return [...self::head($poll), 'optionen' => $options->map(self::option(...))->values()->all(), 'personen' => $children->map(fn (Student $s): array => ['id' => $s->id, 'name' => $s->name(), 'antwort' => $own->firstWhere('student_id', $s->id)?->poll_option_id])->all()];
     }
 
     /**
@@ -139,7 +141,7 @@ final class Umfragen
         }
 
         return [...self::head($poll), 'optionen' => $poll->options->map(fn (PollOption $o): array => [...self::option($o), 'antworten' => $answers->where('poll_option_id', $o->id)
-            ->map(fn (PollAnswer $a): array => ['id' => $a->id, 'name' => ($s = $students->get($a->student_id)) === null ? null : $name($a->user, $s)])->values()->all()])->all(), 'ausstehend' => $missing];
+            ->map(fn (PollAnswer $a): array => ['id' => $a->id, 'name' => ($s = $students->get($a->student_id)) === null ? null : $name($a->user, $s)])->values()->all()])->all(), 'ausstehend' => $missing, 'darf' => $user->classes()->where('school_classes.is_active', true)->whereKey($conversation->school_class_id)->exists()];
     }
 
     /** @return array{art: string, bis: string, offen: bool} */

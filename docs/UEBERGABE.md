@@ -24,15 +24,15 @@ danach wird er geschlossen.
 | #17 | 0.3.0 | offen | Fremdkomponenten prüfen |
 | #29 | 0.3.0 | `triage` | Übersetzungen durch Personen der Schule gegenlesen (F27) |
 | #32, #35, #38 | 0.3.0 | `_2 in Arbeit` | Freigabe durch Volljährige, Virenprüfung, Elternkonten ohne Kind: umgesetzt, nach dem Merge `_3 Beta-Test` |
-| #33, #34, #37 | 0.3.0 | `_1 bereit` | Sprachen, Umfragen und Termine, CSV-Import: freigegeben am 31.12.2026 |
+| #33, #34, #37 | 0.3.0 | `_2 in Arbeit` | Sprachen, Umfragen und Termine, CSV-Import: umgesetzt, nach dem Merge `_3 Beta-Test` |
 | #36, #39 | 0.3.0 | `triage` | Testumgebung und Speicher in der Schweiz: Anbieter und Vertrag fehlen |
 | #2 | 0.3.0 | offen | Kanal für Meilenstein-Befehle, keine Aufgabe |
 
-Dazu Pull Request 31 (Actions).
+Dazu Pull Request 31 (Actions); Pull Request 41 (`vite-plus`) ist mit 42 erledigt.
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
-**Aufgaben für die nächste Version:** siehe oben. Neue Fragen in [FRAGEN.md](FRAGEN.md) sammeln, F28 ist offen, die nächste ist F29.
+**Aufgaben für die nächste Version:** siehe oben. Neue Fragen in [FRAGEN.md](FRAGEN.md) sammeln, F28 bis F30 sind offen, die nächste ist F31.
 
 **Hinweise für die Arbeit**
 
@@ -40,8 +40,10 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 - Nur erfundene Daten, Adressen nur mit `.example`.
 - Die Vertiefung zum Datenschutz steht in [DATENSCHUTZ-AUFLAGEN.md](DATENSCHUTZ-AUFLAGEN.md); vor dem Echtbetrieb nachprüfen.
 - Sicherung: Migrationen ändern den Stand, zu dem eine Sicherung passt; vor jeder Aktualisierung entsteht darum eine.
-- Neuer Text in der Oberfläche der Eltern: mit `t()` und in allen vier Sprachen, sonst scheitert `SprachenTest`.
+- Neuer Text in der Oberfläche der Eltern: mit `t()` und in allen sieben Sprachen, sonst scheitert `SprachenTest`.
 - Bausteine aus `@eduksx/ui` übersetzt `spracheLaden()` mit den Texten aus `lang/`; auf Englisch kommt der Katalog des Pakets dazu.
+- Eine neue Spalte im CSV-Import gehört in `Stammdatenimport::COLUMNS` und in `public/vorlagen/lernende-import.csv`.
+- Termine gehen als Ortszeit der Schule ohne Zeitzone an den Browser, damit sie auch im Ausland stimmen.
 - Virenprüfung in der Entwicklung: `docker run -p 127.0.0.1:3310:3310 clamav/clamav:1.5` und `PORTAL_VIREN_HOST=127.0.0.1`, sonst weist das Portal Dateien ab.
 - Ändert sich der Text der Freigabe (`freigaben.tsx`) inhaltlich, die Fassung in `FreigabenController::TEXT` nachführen.
 - `composer.lock` mit Composer 2.11 nachführen, ältere Versionen entfernen Angaben.
@@ -64,8 +66,8 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 ### Sitzung 2026-12-31 – Datenschutz zuerst
 
 - Entscheid 2026-12-31: Pull Request 40 mergen; #32 bis #35, #37 und #38 umsetzen, zuerst #32, #35 und #38. #36 und #39 warten.
-- Umgesetzt: #32, #35, #38, Datenschutzprüfung P5 mit Behebung; Lücken in Fremdpaketen geschlossen.
-- Offen: #33, #34, #37; Frage F28.
+- Umgesetzt: #32, #35, #38 (Datenschutzprüfung P5), dann #33, #34, #37 (P6), je mit Behebung; Lücken in Fremdpaketen geschlossen.
+- Offen: Nachprüfung zu P5 und P6; Fragen F28 bis F30; Listen zum Gegenlesen (#29) liegen für sieben Sprachen bereit.
 
 ### Sitzung 2026-12-28 – Fragen beantwortet
 

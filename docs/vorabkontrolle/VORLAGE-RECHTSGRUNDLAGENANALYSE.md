@@ -42,7 +42,7 @@ Keine Personendaten eintragen. Status je Zeile: Offen · In Arbeit · Im Test ·
 | B10 | Sicherung | Verlust vermeiden | alle Daten, verschlüsselt | alle | [eintragen] | 30 Tage | Offen |
 | B11 | Lieferung durch andere Module der Schule | doppelte Erfassung vermeiden | Klassen, Beziehungen, Schuldaten | Lernende, Eltern | [eintragen oder streichen] | nur, wenn Dienstkonten eingerichtet sind | Offen |
 
-Vor dem Einsatz zu ergänzen: Zugang der Eltern mit Zustimmung des volljährigen Kindes (#32, gebaut), Umfragen und Termine (#34, geplant).
+Vor dem Einsatz zu ergänzen: Zugang der Eltern mit Zustimmung des volljährigen Kindes (#32, gebaut), Umfragen und Termine (#34, gebaut), Import aus CSV (#37, gebaut).
 
 ## 3. Fragen je Bearbeitung
 

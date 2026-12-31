@@ -28,6 +28,8 @@ export type Auswertungsdaten = Kopfdaten & {
         antworten: { id: string; name: string | null }[];
     })[];
     ausstehend: string[];
+    /** Unterrichtet die Klasse noch: beenden und freigeben */
+    darf: boolean;
 };
 
 const zeit = (o: Moeglichkeit) =>
@@ -219,23 +221,25 @@ export function Auswertung({
                                                 >
                                                     {a.name ??
                                                         'nicht mehr in der Klasse'}
-                                                    <Rueckfrage
-                                                        variant="ghost"
-                                                        frage="Diesen Termin freigeben?"
-                                                        folge="Die Person erhält eine Mitteilung, aber keinen Grund. Schreiben Sie ihr dazu eine Nachricht."
-                                                        knopf="Freigeben"
-                                                        aria-label={`Termin ${zeit(o)} freigeben`}
-                                                        tun={() =>
-                                                            router.delete(
-                                                                `${adresse}/umfrage/${a.id}`,
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Freigeben
-                                                    </Rueckfrage>
+                                                    {daten.darf ? (
+                                                        <Rueckfrage
+                                                            variant="ghost"
+                                                            frage="Diesen Termin freigeben?"
+                                                            folge="Die Person erhält eine Mitteilung, aber keinen Grund. Schreiben Sie ihr dazu eine Nachricht."
+                                                            knopf="Freigeben"
+                                                            aria-label={`Termin ${zeit(o)} freigeben`}
+                                                            tun={() =>
+                                                                router.delete(
+                                                                    `${adresse}/umfrage/${a.id}`,
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            Freigeben
+                                                        </Rueckfrage>
+                                                    ) : null}
                                                 </span>
                                             ))
                                           : o.antworten
@@ -256,7 +260,7 @@ export function Auswertung({
                     ? `Ohne Antwort (${daten.ausstehend.length}): ${daten.ausstehend.join(', ')}`
                     : 'Alle haben geantwortet.'}
             </p>
-            {daten.offen ? (
+            {daten.offen && daten.darf ? (
                 <Rueckfrage
                     variant="outline"
                     className="justify-self-start"

@@ -170,8 +170,15 @@ final class Stammdatenimport
                 $student->is_active ? null : 'ausgetreten → wieder aktiv',
                 $account === null ? null : self::change('Konto', $student->user->email ?? 'keines', $account->email),
             ]));
+            $renamed = Str::lower($student->name()) !== Str::lower($name);
+            // Derselbe Schlüssel, aber eine andere Person: Sonst sähen ihre Eltern die Noten des bisherigen Kindes
+            if ($renamed && $student->of_age_on->toDateString() !== $r['of_age_on']) {
+                $this->error($r['zeile'], "Der Schlüssel «{$r['ref']}» gehört im Portal zu «{$student->name()}» mit anderem Datum. Ist es dieselbe Person, bitte zuerst von Hand anpassen.");
+            } elseif ($renamed) {
+                $this->hints[] = ['zeile' => $r['zeile'], 'grund' => "«{$student->name()}» heisst neu «{$name}». Ist es dieselbe Person? Alle bisherigen Einträge bleiben bei ihr."];
+            }
             // Ein anderes Konto, ein späteres Datum oder ein Wiedereintritt öffnet jemandem den Zugang
-            $opens = ! $student->is_active || $r['of_age_on'] > $student->of_age_on->toDateString() || ($account !== null && $student->user_id !== null && $student->user_id !== $account->id);
+            $opens = $renamed || $student->external_ref === null || ! $student->is_active || $r['of_age_on'] > $student->of_age_on->toDateString() || ($account !== null && $student->user_id !== $account->id);
             $changes === [] ? $same++ : $plan['lernende'][] = self::entry($r['zeile'], $name, 'geändert', $changes, $opens);
         }
         if ($write) {
@@ -196,7 +203,7 @@ final class Stammdatenimport
         $relation = $student === null || ! $account->exists ? null : $student->guardianships->firstWhere('user_id', $account->id);
         $values = array_diff_key($wanted, ['name' => 1, 'email' => 1]);
         if ($relation === null) {
-            $plan['beziehungen'][] = self::entry($r['zeile'], $name, 'neu', [Guardianship::RELATIONS[$wanted['relation']], 'Auskunftsrecht: '.$yes($wanted['can_view']), 'Sorgerecht: '.$yes($wanted['can_act']), ...($wanted['ends_on'] === null ? [] : ['gilt bis '.self::day($wanted['ends_on'])])]);
+            $plan['beziehungen'][] = self::entry($r['zeile'], $name, 'neu', [Guardianship::RELATIONS[$wanted['relation']], 'Auskunftsrecht: '.$yes($wanted['can_view']), 'Sorgerecht: '.$yes($wanted['can_act']), ...($wanted['ends_on'] === null ? [] : ['gilt bis '.self::day($wanted['ends_on'])])], $student?->exists === true && ! $student->wasRecentlyCreated && $wanted['can_view']);
         } else {
             $before = $relation->ends_on?->toDateString();
             $changes = array_values(array_filter([

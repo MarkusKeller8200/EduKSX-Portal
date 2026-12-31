@@ -6,7 +6,7 @@ Verantwortlich ist die Schule, die dieses Portal betreibt. Kontakt: [Impressum](
 
 - **Konto:** Name, E-Mail-Adresse, Rolle, Sprache, Zeitpunkt der letzten Anmeldung. Das Passwort ist nur als Prüfwert gespeichert.
 - **Lernende:** Name, Klasse, Bezugspersonen mit ihren Rechten.
-- **Schulalltag:** Absenzen, Noten und Prüfungsresultate, Journal, Aufgaben, Dokumente mit Unterschriften, Nachrichten mit Bildern und PDF.
+- **Schulalltag:** Absenzen, Noten und Prüfungsresultate, Journal, Aufgaben, Dokumente mit Unterschriften, Nachrichten mit Bildern und PDF, Antworten auf Umfragen und gebuchte Termine.
 - **Geräte:** Wer Benachrichtigungen einschaltet, hinterlegt die Adresse des Geräts beim Push-Dienst.
 
 Bemerkungen zu Absenzen, Kommentare zu Noten, Journaltexte und Nachrichten sind verschlüsselt gespeichert, auch Bilder und PDF an Nachrichten.
@@ -17,7 +17,7 @@ Bemerkungen zu Absenzen, Kommentare zu Noten, Journaltexte und Nachrichten sind 
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Eltern         | nur eigene Kinder, solange die Schule das Auskunftsrecht eingetragen hat; ab der Volljährigkeit nur mit Zustimmung des Kindes |
 | Lernende       | nur sich selbst; Journaleinträge nur, wenn die Lehrperson sie freigibt                                                        |
-| Lehrpersonen   | nur Lernende der eigenen Klassen                                                                                              |
+| Lehrpersonen   | nur Lernende der eigenen Klassen; Antworten auf Umfragen nur die eigenen                                                      |
 | Schulleitung   | nur Gesuche um Dispensation, wenn die Schule es so einstellt                                                                  |
 | Administration | Konten, Klassen und Rechte, aber keine Noten, Journale oder Nachrichten                                                       |
 

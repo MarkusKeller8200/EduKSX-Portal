@@ -42,7 +42,9 @@ final class UmfragenController extends Controller
     {
         $user = $this->person($request);
 
-        return Nachrichten::visible($user)->where('created_by_id', $user->id)->where('kind', 'announcement')->findOrFail($id);
+        // Mit der Klasse endet auch das Recht, an ihren Antworten etwas zu ändern (B8)
+        return Nachrichten::visible($user)->where('created_by_id', $user->id)->where('kind', 'announcement')
+            ->whereIn('school_class_id', $user->classes()->where('school_classes.is_active', true)->select('school_classes.id'))->findOrFail($id);
     }
 
     /**

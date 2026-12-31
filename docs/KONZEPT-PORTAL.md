@@ -146,7 +146,14 @@ Für eine Klasse oder ein Kind, mit Fach und Termin. Lernende haken ab, Eltern s
 - **Viren:** ClamAV im eigenen Container prüft Anhänge und Dokumente, bevor sie gespeichert werden (BESCHLOSSEN 28.12.2026, F13,
   #35). Antwortet er nicht oder ist eine Datei geschützt und darum nicht prüfbar, wird sie abgewiesen.
 - Wer nicht mehr zur Klasse gehört, behält erhaltene Mitteilungen, bekommt aber keine Nachträge mehr.
-- Umfragen und Termine kommen dazu (#34). Ohne Übersetzung von Nachrichten und ohne Sprachnachrichten (BESCHLOSSEN 28.12.2026, F13).
+- **Umfragen und Termine** (BESCHLOSSEN 28.12.2026, F13, #34): Eine Mitteilung an eine Klasse trägt auf Wunsch zwei bis sechs Antworten oder
+  bis zu 60 Termine, dazu eine Frist. Geantwortet wird je Person und Kind mit einem Tippen, änderbar bis zur Frist.
+  - Die Antworten sieht nur die Lehrperson, die gefragt hat. Eltern sehen nie, wer sonst geantwortet oder gebucht hat, auch nicht den anderen
+    Elternteil; vergebene Termine erscheinen nicht mehr.
+  - Ein Termin lässt sich nur einmal buchen: Eine Sperre reiht gleichzeitige Buchungen auf, ein eindeutiger Index sichert ab.
+  - Antworten darf, wer Auskunftsrecht hat (Annahme F29), bei Volljährigen nur sie selbst. Mit der Klasse endet beides.
+  - Verbindliche Zustimmungen laufen weiter über ein Dokument zum Unterschreiben.
+- Ohne Übersetzung von Nachrichten und ohne Sprachnachrichten (BESCHLOSSEN 28.12.2026, F13).
 - Lernende dürfen ihren Lehrpersonen schreiben, Eltern sehen das nicht (BESCHLOSSEN 28.12.2026, F11).
 
 ### 5.7 Installieren und Benachrichtigen
@@ -159,6 +166,20 @@ Für eine Klasse oder ein Kind, mit Fach und Termin. Lernende haken ab, Eltern s
 - Ruhezeit je Person; Meldungen in dieser Zeit folgen danach.
 - Ohne Push: E-Mail mit dem gleichen neutralen Text. Alles steht unter «Mitteilungen».
 - Der Service Worker speichert nur Programmdateien und eine Offline-Seite, **nie** persönliche Daten.
+
+### 5.8 Import aus CSV
+
+Für Schulen ohne angebundenes Modul (BESCHLOSSEN 28.12.2026, F19, #37). Eine Zeile je Kind und Elternteil; die Vorlage liegt unter
+`/vorlagen/lernende-import.csv`.
+
+- **Vorschau zuerst:** neu, geändert (vorher und nachher) und fehlerhaft mit Zeile und Grund. Übernommen wird nur genau diese Vorschau; bei
+  Fehlern oder wenn sich inzwischen etwas geändert hat, gar nichts.
+- **Wiedererkennen** am Schlüssel der Schulverwaltung; ein zweiter Import derselben Datei ändert nichts. Trifft ein Schlüssel ein Kind mit
+  anderem Namen und Datum, ist das ein Fehler.
+- **Rechte:** Auskunfts- und Sorgerecht müssen mit «ja» oder «nein» dastehen. Was bei einem bestehenden Kind mehr Zugang gibt, steht zuoberst
+  und trägt eine Warnung.
+- Der Import löscht und sperrt nichts und verschickt keine Einladungen. Name und Rolle bestehender Konten bleiben.
+- Die Datei bleibt im Browser; der Server liest sie zweimal und bewahrt sie nicht auf. Im Protokoll stehen nur Anzahl und Kennungen.
 
 ## 6. Schnittstelle
 
@@ -247,8 +268,8 @@ Vor dem Einschalten muss die Schule die Aufbewahrungs- und Anbietepflicht kläre
 
 WCAG 2.1 AA, Bedienung ab 320 px Breite, alles mit Tastatur, hell und dunkel. Sprache Deutsch (Schweiz) in kurzen Sätzen.
 
-Eltern und Lernende wählen die Bedienung zusätzlich auf Englisch, Albanisch, Portugiesisch oder Italienisch, auch E-Mails und
-Meldungen; Türkisch, Serbisch und Spanisch kommen dazu (#33) (BESCHLOSSEN 28.12.2026, F14). Texte der Schule, Nachweise, Hilfe und Rechtstexte bleiben deutsch, ebenso die Bereiche der Schule.
+Eltern und Lernende wählen die Bedienung zusätzlich auf Englisch, Albanisch, Portugiesisch, Italienisch, Türkisch, Serbisch (lateinische Schrift, Annahme F30)
+oder Spanisch, auch E-Mails und Meldungen (#33) (BESCHLOSSEN 28.12.2026, F14). Texte der Schule, Nachweise, Hilfe und Rechtstexte bleiben deutsch, ebenso die Bereiche der Schule.
 Deutsch gilt. Personen der Schule, die die Sprache sprechen, lesen die Übersetzungen gegen (F27, #29, Status: Offen).
 
 ## 10. Entscheide
@@ -265,12 +286,12 @@ Deutsch gilt. Personen der Schule, die die Sprache sprechen, lesen die Übersetz
 | E8 | Administration sieht Inhalte | nein | EMPFOHLEN | Im Test |
 | E9 | Eine Schule je Installation | ja, wie Betriebsart «eigener Host je Instanz» | EMPFOHLEN | Im Test |
 | E10 | Anhänge im Messenger | Bilder und PDF, abschaltbar, auf Viren geprüft (#35) | BESCHLOSSEN 28.12.2026 | Im Test |
-| E11 | Sprachen | Deutsch, dazu Englisch, Albanisch, Portugiesisch, Italienisch; Türkisch, Serbisch, Spanisch folgen (#33) | BESCHLOSSEN 28.12.2026 | Im Test |
+| E11 | Sprachen | Deutsch, dazu Englisch, Albanisch, Portugiesisch, Italienisch, Türkisch, Serbisch, Spanisch (#23, #33) | BESCHLOSSEN 28.12.2026 | Im Test |
 | E12 | Entscheid über Gesuche | einstellbar: Lehrperson (ab Werk) oder Schulleitung | BESCHLOSSEN 28.12.2026 | Im Test |
 | E13 | Sicherung | täglich, verschlüsselt, 30 Tage, Kopie über das Skript; Speicher in der Schweiz folgt (#39) | BESCHLOSSEN 28.12.2026 | Im Test |
 | E14 | Zugang der Eltern nach der Volljährigkeit | nur mit freiwilliger Zustimmung des Kindes (#32) | BESCHLOSSEN 28.12.2026 | Im Test |
-| E15 | Umfragen und Termine | ja, im Messenger (#34) | BESCHLOSSEN 28.12.2026 | Offen |
-| E16 | Import aus CSV | ja, mit Vorschau (#37) | BESCHLOSSEN 28.12.2026 | Offen |
+| E15 | Umfragen und Termine | ja, im Messenger (#34) | BESCHLOSSEN 28.12.2026 | Im Test |
+| E16 | Import aus CSV | ja, mit Vorschau (#37) | BESCHLOSSEN 28.12.2026 | Im Test |
 | E17 | Testumgebung im Internet | ja, nur erfundene Daten (#36) | BESCHLOSSEN 28.12.2026 | Offen |
 | E18 | Elternkonten ohne Kind | nach 3 Monaten sperren (#38) | BESCHLOSSEN 28.12.2026 | Im Test |
 
@@ -281,11 +302,11 @@ Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md).
 
 ## 12. Fragen
 
-F1 bis F27 sind beantwortet, F28 ist offen: [FRAGEN.md](FRAGEN.md), je mit Antwort und Issue.
+F1 bis F27 sind beantwortet, F28 bis F30 sind offen: [FRAGEN.md](FRAGEN.md), je mit Antwort und Issue.
 
 ## 13. Verlauf
 
-- 2026-12-31: #32 bis #35, #37 und #38 freigegeben; #32, #35 und #38 umgesetzt.
+- 2026-12-31: #32 bis #35, #37 und #38 freigegeben; alle sechs umgesetzt.
 - 2026-12-28: Fragen F1 bis F27 beantwortet, Stufen nachgeführt, E14 bis E18 ergänzt, Folgearbeit als #32 bis #39.
 - 2026-12-28: Version 0.2.0 abgeschlossen, offene Punkte im Meilenstein 0.3.0.
 - 2026-12-24: Konzept angelegt nach Recherche in EduKSX-Architektur, Registry, Ident, UI, Core, Sign, Connectors und den

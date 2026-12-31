@@ -142,7 +142,7 @@ Merkmale nach § 24 IDV und dem Merkblatt «Vorabkontrolle» (V 3.1, Oktober 202
 | P12 | Übersetzungen gegenlesen, durch Personen der Schule (F27, 28.12.2026, #29) | Schule | Offen |
 | P13 | Lehrpersonen sehen, wie viele Eltern eine Mitteilung gelesen haben: im Umfang richtig? | Fachperson | Offen |
 | P14 | Volljährige Kinder dürfen den Eltern den Zugang freiwillig lassen (F5, 28.12.2026, #32): gebaut je Elternteil, mit Passwort, im Protokoll und jederzeit widerrufbar; Form und Freiwilligkeit prüfen | Projekt, Fachperson | Offen |
-| P15 | Umfragen und Termine (#34), Import aus CSV (#37): vor dem Bau hier nachführen | Projekt | Offen |
+| P15 | Umfragen und Termine (#34) und Import aus CSV (#37) sind gebaut (Prüfung P6). Zu klären: Wer darf antworten (F29), woher stammt die Datei, wer prüft Auskunfts- und Sorgerecht vor dem Import und löscht sie danach auf dem eigenen Rechner? | Schule, Fachperson | Offen |
 
 ## 8. Nachführen und Quellen
 

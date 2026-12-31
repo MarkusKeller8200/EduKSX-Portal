@@ -111,6 +111,19 @@ final class UmfragenTest extends TestCase
         $this->actingAs($this->teacher)->get("/nachrichten/{$talk->id}")->assertInertia(fn (AssertableInertia $p) => $p->where('auswertung.optionen.0.antworten.0.name', null)->where('auswertung.ausstehend', []));
     }
 
+    public function test_ohne_klasse_endet_der_zugriff_auf_beiden_seiten(): void
+    {
+        $talk = $this->ask($this->slots());
+        [$first, $second] = $this->optionIds();
+        $this->actingAs($this->parent)->put("/nachrichten/{$talk->id}/umfrage", ['person' => $this->child->id, 'auswahl' => $first])->assertSessionHasNoErrors();
+        $this->child->guardianships()->update(['can_view' => false, 'can_act' => false]);
+        $this->get("/nachrichten/{$talk->id}")->assertDontSee($second)->assertInertia(fn (AssertableInertia $p) => $p->where('frage.personen', [])->has('frage.optionen', 1));
+        $this->class->assignTeachers([]);
+        $this->actingAs($this->teacher)->delete("/nachrichten/{$talk->id}/umfrage/".PollAnswer::query()->sole()->id)->assertNotFound();
+        $this->post("/nachrichten/{$talk->id}/umfrage/beenden")->assertNotFound();
+        $this->assertSame([1, null], [PollAnswer::query()->count(), Poll::query()->sole()->closed_at]);
+    }
+
     public function test_unbrauchbare_fragen_werden_abgewiesen(): void
     {
         $day = today()->addDays(10)->toDateString();

@@ -13,12 +13,13 @@ Alle Namen auf den Bildern sind erfunden.
 
 ## Was es kann
 
-- **Eltern:** Absenzen melden, Noten und Prüfungen, Journal, Aufgaben, Dokumente mit dem Finger unterschreiben, Nachrichten mit Bildern und PDF.
-  Bedienung auf Deutsch, Englisch, Albanisch, Portugiesisch oder Italienisch.
+- **Eltern:** Absenzen melden, Noten und Prüfungen, Journal, Aufgaben, Dokumente mit dem Finger unterschreiben, Nachrichten mit Bildern und PDF,
+  Umfragen beantworten und Gesprächstermine buchen. Bedienung auf Deutsch, Englisch, Albanisch, Portugiesisch, Italienisch, Türkisch,
+  Serbisch oder Spanisch.
 - **Lernende:** dieselben Bereiche für sich selbst, ab Volljährigkeit mit allen Rechten; dann entscheiden sie selbst, ob die Eltern noch mitlesen.
-- **Lehrpersonen:** erfassen, Absenzen bestätigen, Dokumente verschicken, Nachrichten an Einzelne und Klassen.
+- **Lehrpersonen:** erfassen, Absenzen bestätigen, Dokumente verschicken, Nachrichten, Umfragen und Termine an Klassen.
 - **Schulleitung:** entscheidet auf Wunsch der Schule über Gesuche um Dispensation, sieht sonst nichts.
-- **Administration:** Konten, Klassen, Beziehungen, Dienstkonten, Protokoll. Inhalte zu Kindern sieht sie nicht.
+- **Administration:** Konten, Klassen, Beziehungen (auch als CSV-Import), Dienstkonten, Protokoll. Inhalte zu Kindern sieht sie nicht.
 - **App:** auf Handy und Computer installierbar, mit Meldungen ohne Inhalt auf dem Sperrbildschirm.
 - **Schnittstelle:** `/api/v1` für Fachmodule und Connectors, beschrieben unter `/api/docs`.
 
