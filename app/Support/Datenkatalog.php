@@ -56,7 +56,7 @@ final class Datenkatalog
             'users' => ['art' => TableKind::Helper, 'text' => ['Konto', 'Portal', 'Einladung durch die Administration oder Lieferung eines Moduls'], 'spalten' => [
                 'internal' => [
                     'id' => 'Schlüssel', 'role' => ['Rolle', 'bestimmt die Rechte', User::ROLES], 'is_active' => 'Aktiv', 'two_factor_confirmed_at' => 'Zweiter Faktor seit', 'two_factor_last_step' => 'Letzter Zeitschritt des Codes',
-                    'locale' => 'Sprache der Bedienung', 'notify_push' => 'Push gewünscht', 'notify_mail' => 'E-Mail gewünscht', 'quiet_from' => 'Ruhezeit ab', 'quiet_until' => 'Ruhezeit bis', 'without_child_since' => 'Ohne Kind seit', 'lock_announced_on' => 'Sperre angekündigt am', 'created_at' => 'Erstellt am', 'updated_at' => 'Geändert am',
+                    'locale' => 'Sprache der Bedienung', 'notify_push' => 'Push gewünscht', 'notify_mail' => 'E-Mail gewünscht', 'quiet_from' => 'Ruhezeit ab', 'quiet_until' => 'Ruhezeit bis', 'without_child_since' => 'Ohne Kind seit', 'locks_on' => 'Sperre angekündigt auf', 'created_at' => 'Erstellt am', 'updated_at' => 'Geändert am',
                 ],
                 'personal' => ['name' => 'Name', 'email' => 'E-Mail', 'last_login_at' => 'Letzte Anmeldung'],
                 'secret' => ['password' => 'Passwort (Hash)', 'one_time_password_until' => 'Einmalpasswort gültig bis', 'two_factor_secret' => 'Schlüssel des zweiten Faktors', 'two_factor_recovery_codes' => 'Wiederherstellungscodes (Hash)', 'remember_token' => 'Merker der Anmeldung'],

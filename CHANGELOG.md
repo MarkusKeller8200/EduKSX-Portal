@@ -11,6 +11,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - «Meine Rechte» zeigt zusätzlich, wer die eigenen Angaben sieht (#27)
 - Unterlagen für die Vorabkontrolle als Entwurf: Texte für das Formular, ISDS-Konzept, Vorlage der Rechtsgrundlagenanalyse (#3)
 
+- Volljährige Lernende geben ihren Eltern den Zugang frei, je Person und jederzeit widerrufbar; Eltern lesen dann nur (#32)
+- Anhänge und Dokumente werden auf dem eigenen Server auf Viren geprüft; ohne Prüfung und bei geschützten PDF wird nichts gespeichert (#35)
+- Elternkonten ohne Kind an der Schule werden nach 3 Monaten gesperrt, mit Ankündigung mindestens 14 Tage vorher (#38)
+
 ### Geändert
 
 - Seitenübersicht mit Suche und «Meine Rechte» aus den Bausteinen von `@eduksx/ui` (#27)
@@ -18,6 +22,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Behoben
 
+- Gemeldete Lücken in Fremdpaketen geschlossen (`egulias/email-validator`, `league/commonmark` und weitere)
+- Bild der Unterschrift wird ohne angehängte Daten gespeichert
 - Einsicht von Lehrpersonen in Dokumente und die Zuteilung zu Klassen stehen im Sicherheitsprotokoll
 - Im Container endete die Anmeldung schon nach 2 statt nach 8 Stunden ohne Nutzung
 

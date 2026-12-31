@@ -38,6 +38,12 @@ final class Zugriff
         };
     }
 
+    /** Besteht eine gültige Beziehung zu einem Kind an der Schule? Auch zu einem volljährigen, das den Zugang nicht freigegeben hat. */
+    public static function hasChild(User $user): bool
+    {
+        return self::valid(Guardianship::query())->where('user_id', $user->id)->whereHas('student', fn (Builder $q) => $q->where('is_active', true))->exists();
+    }
+
     /**
      * Unterhaltungen über eine lernende Person: Bei Eltern enden sie mit der Volljährigkeit, auch mit Zustimmung. Diese gilt
      * nur fürs Lesen, und die lernende Person sähe nicht, was über sie geschrieben wird (F11).

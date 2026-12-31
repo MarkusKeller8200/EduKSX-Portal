@@ -70,7 +70,7 @@ zum Inhalt, und jeder Weg geht auch ohne Handy-App.
 | Rolle | Sieht | Darf |
 | --- | --- | --- |
 | Eltern (`guardian`) | eigene Kinder mit Auskunftsrecht | mit Sorgerecht zusätzlich Absenzen melden und unterschreiben; Lehrpersonen der Klasse schreiben |
-| Lernende (`student`) | nur die eigenen Daten; Journal nur, wenn freigegeben | Aufgaben abhaken, Lehrpersonen schreiben; ab Volljährigkeit Absenzen melden und unterschreiben |
+| Lernende (`student`) | nur die eigenen Daten; Journal nur, wenn freigegeben | Aufgaben abhaken, Lehrpersonen schreiben; ab Volljährigkeit Absenzen melden, unterschreiben und den Eltern den Zugang freigeben |
 | Lehrperson (`teacher`) | Lernende der eigenen Klassen | Absenzen entscheiden, erfassen, Unterschriften einholen, Eltern und Lernenden der eigenen Klassen schreiben |
 | Schulleitung (`principal`) | nur Gesuche um Dispensation aller Klassen, sonst keine Schuldaten | darüber entscheiden, wenn die Schule es so einstellt |
 | Administration (`admin`) | Konten, Klassen, Beziehungen, Protokoll | verwalten; **sieht keine Noten, Journale oder Nachrichten** |
@@ -79,7 +79,7 @@ zum Inhalt, und jeder Weg geht auch ohne Handy-App.
 | --- | --- | --- |
 | PO1 | Lernende sehen nur eigene Daten, Eltern nur ihre Kinder (Architektur RO4). Geprüft wird jede Abfrage auf dem Server, eine fremde Kennung ergibt «nicht gefunden». | BESCHLOSSEN |
 | PO2 | Auskunfts- und Sorgerecht stehen getrennt an der Beziehung. Fehlt das Auskunftsrecht, ist das Kind für diese Person unsichtbar. | EMPFOHLEN |
-| PO3 | Mit der Volljährigkeit endet der Zugang der Eltern am selben Tag, ausser das volljährige Kind stimmt freiwillig zu; es kann die Zustimmung jederzeit zurücknehmen. Die Zustimmung ist noch nicht gebaut (#32). | BESCHLOSSEN 28.12.2026 (F5) |
+| PO3 | Mit der Volljährigkeit endet der Zugang der Eltern am selben Tag, ausser das volljährige Kind stimmt freiwillig zu; es kann die Zustimmung jederzeit zurücknehmen. Sie gilt je Elternteil und nur fürs Lesen; Unterhaltungen über das Kind bleiben beendet (#32). | BESCHLOSSEN 28.12.2026 (F5) |
 | PO4 | Zweiter Faktor oder Passkey ist Pflicht für Eltern, Lehrpersonen und Administration (Architektur PP1), für Lernende freiwillig (§3e). | EMPFOHLEN |
 | PO5 | Konten entstehen nur durch Einladung, nie durch Selbstregistrierung. Ab welchem Alter Lernende eines erhalten, entscheidet die Schule. | BESCHLOSSEN 28.12.2026 (F6) |
 
@@ -142,7 +142,9 @@ Für eine Klasse oder ein Kind, mit Fach und Termin. Lernende haken ab, Eltern s
 - Für dringende Fälle bleibt das Telefon; die Eingabe sagt das.
 - **Anhänge:** bis zu drei Bilder oder PDF je Nachricht, zusammen höchstens 10 MB, verschlüsselt abgelegt und nur für Beteiligte.
   Der Browser verkleinert Fotos; Ort, Gerät und angehängte Videos entfernt der Server. Für die ganze Schule
-  abschaltbar. Eine Prüfung auf Viren auf dem eigenen Server ist beschlossen und noch nicht gebaut (#35) (BESCHLOSSEN 28.12.2026, F13).
+  abschaltbar. 
+- **Viren:** ClamAV im eigenen Container prüft Anhänge und Dokumente, bevor sie gespeichert werden (BESCHLOSSEN 28.12.2026, F13,
+  #35). Antwortet er nicht oder ist eine Datei geschützt und darum nicht prüfbar, wird sie abgewiesen.
 - Wer nicht mehr zur Klasse gehört, behält erhaltene Mitteilungen, bekommt aber keine Nachträge mehr.
 - Umfragen und Termine kommen dazu (#34). Ohne Übersetzung von Nachrichten und ohne Sprachnachrichten (BESCHLOSSEN 28.12.2026, F13).
 - Lernende dürfen ihren Lehrpersonen schreiben, Eltern sehen das nicht (BESCHLOSSEN 28.12.2026, F11).
@@ -175,7 +177,7 @@ Nachrichten sind **nicht** über die Schnittstelle lesbar. Der Steckbrief steht 
 ## 7. Technik
 
 Laravel 13, PHP 8.5, Inertia 3, React 19, Tailwind 4, `eduksx/core`, `@eduksx/ui`, PostgreSQL 18 (Architektur ST6, ST7).
-Ein Image, drei Container: Anwendung, Zeitplan, Datenbank. Aufbau und Anmeldung folgen EduKSX-Codex.
+Vier Container: Anwendung und Zeitplan aus einem Image, Datenbank, Virenprüfung. Aufbau und Anmeldung folgen EduKSX-Codex.
 
 Neue Abhängigkeiten sind keine nötig: Push nach RFC 8030 und 8292 (VAPID) braucht ohne Inhalt nur eine ES256-Signatur aus
 OpenSSL. Versand nur an bekannte Push-Dienste, damit niemand den Server an fremde Adressen schickt.
@@ -209,7 +211,7 @@ hier als besondere Personendaten.
 | Absenzen, Resultate, Journal, Aufgaben im Portal | 12 Monate nach Ende des Schuljahrs | BESCHLOSSEN 28.12.2026 (F12) |
 | Nachrichten | 12 Monate nach der letzten Nachricht | BESCHLOSSEN 28.12.2026 (F12) |
 | Unterschriften und Dokumente | 24 Monate nach Abschluss | BESCHLOSSEN 28.12.2026 (F12) |
-| Konten von Eltern ohne Kind an der Schule | nach 3 Monaten gesperrt, danach 12 Monate; noch nicht gebaut (#38) | BESCHLOSSEN 28.12.2026 (F21) |
+| Konten von Eltern ohne Kind an der Schule | nach 3 Monaten gesperrt, danach 12 Monate (#38) | BESCHLOSSEN 28.12.2026 (F21) |
 | Mitteilungen | 90 Tage | EMPFOHLEN |
 | Push-Adressen | mit Abmelden des Geräts, bei Fehler «nicht mehr gültig» sofort | EMPFOHLEN |
 | Sicherheitsprotokoll | nach Core | BESCHLOSSEN |
@@ -262,15 +264,15 @@ Deutsch gilt. Personen der Schule, die die Sprache sprechen, lesen die Übersetz
 | E7 | Durchschnitt und Klassenvergleich | nein | EMPFOHLEN | Im Test |
 | E8 | Administration sieht Inhalte | nein | EMPFOHLEN | Im Test |
 | E9 | Eine Schule je Installation | ja, wie Betriebsart «eigener Host je Instanz» | EMPFOHLEN | Im Test |
-| E10 | Anhänge im Messenger | Bilder und PDF, abschaltbar; Prüfung auf Viren folgt (#35) | BESCHLOSSEN 28.12.2026 | Im Test |
+| E10 | Anhänge im Messenger | Bilder und PDF, abschaltbar, auf Viren geprüft (#35) | BESCHLOSSEN 28.12.2026 | Im Test |
 | E11 | Sprachen | Deutsch, dazu Englisch, Albanisch, Portugiesisch, Italienisch; Türkisch, Serbisch, Spanisch folgen (#33) | BESCHLOSSEN 28.12.2026 | Im Test |
 | E12 | Entscheid über Gesuche | einstellbar: Lehrperson (ab Werk) oder Schulleitung | BESCHLOSSEN 28.12.2026 | Im Test |
 | E13 | Sicherung | täglich, verschlüsselt, 30 Tage, Kopie über das Skript; Speicher in der Schweiz folgt (#39) | BESCHLOSSEN 28.12.2026 | Im Test |
-| E14 | Zugang der Eltern nach der Volljährigkeit | nur mit freiwilliger Zustimmung des Kindes (#32) | BESCHLOSSEN 28.12.2026 | Offen |
+| E14 | Zugang der Eltern nach der Volljährigkeit | nur mit freiwilliger Zustimmung des Kindes (#32) | BESCHLOSSEN 28.12.2026 | Im Test |
 | E15 | Umfragen und Termine | ja, im Messenger (#34) | BESCHLOSSEN 28.12.2026 | Offen |
 | E16 | Import aus CSV | ja, mit Vorschau (#37) | BESCHLOSSEN 28.12.2026 | Offen |
 | E17 | Testumgebung im Internet | ja, nur erfundene Daten (#36) | BESCHLOSSEN 28.12.2026 | Offen |
-| E18 | Elternkonten ohne Kind | nach 3 Monaten sperren (#38) | BESCHLOSSEN 28.12.2026 | Offen |
+| E18 | Elternkonten ohne Kind | nach 3 Monaten sperren (#38) | BESCHLOSSEN 28.12.2026 | Im Test |
 
 ## 11. Issues
 
@@ -279,10 +281,11 @@ Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md).
 
 ## 12. Fragen
 
-Alle 27 Fragen sind beantwortet: [FRAGEN.md](FRAGEN.md), je mit Antwort und Issue.
+F1 bis F27 sind beantwortet, F28 ist offen: [FRAGEN.md](FRAGEN.md), je mit Antwort und Issue.
 
 ## 13. Verlauf
 
+- 2026-12-31: #32 bis #35, #37 und #38 freigegeben; #32, #35 und #38 umgesetzt.
 - 2026-12-28: Fragen F1 bis F27 beantwortet, Stufen nachgeführt, E14 bis E18 ergänzt, Folgearbeit als #32 bis #39.
 - 2026-12-28: Version 0.2.0 abgeschlossen, offene Punkte im Meilenstein 0.3.0.
 - 2026-12-24: Konzept angelegt nach Recherche in EduKSX-Architektur, Registry, Ident, UI, Core, Sign, Connectors und den

@@ -12,13 +12,13 @@ return new class extends Migration
         Schema::table('guardianships', fn (Blueprint $t) => $t->timestampTz('consented_at')->nullable());
         Schema::table('users', function (Blueprint $t): void {
             $t->date('without_child_since')->nullable();
-            $t->date('lock_announced_on')->nullable();
+            $t->date('locks_on')->nullable();
         });
     }
 
     public function down(): void
     {
         Schema::table('guardianships', fn (Blueprint $t) => $t->dropColumn('consented_at'));
-        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['without_child_since', 'lock_announced_on']));
+        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['without_child_since', 'locks_on']));
     }
 };

@@ -103,7 +103,7 @@ final class SicherungTest extends TestCase
         [$locked, $other, $lost] = [$this->user(), $this->user(), $this->user()];
         $this->relate($locked, $this->student);
         $removed = $this->relate($other, $this->student);
-        $this->relate($lost, $this->student);
+        $this->relate($lost, $this->student, ['consented_at' => now()]);
         DB::table('guardianships')->where('user_id', $this->parent->id)->update(['consented_at' => now()]);
         $id = Sicherung::create('manual')['id'];
         $this->travel(5)->seconds();
@@ -113,8 +113,9 @@ final class SicherungTest extends TestCase
         DB::table('guardianships')->where('user_id', $this->parent->id)->update(['can_act' => false, 'consented_at' => null]);
         DB::table('guardianships')->where('user_id', $lost->id)->delete();   // verloren, nicht entzogen: kein Eintrag im Protokoll
 
-        $this->assertSame(3, Sicherung::restore($id, $this->keypair, false, false)['entzogen']);
+        $this->assertSame(4, Sicherung::restore($id, $this->keypair, false, false)['entzogen']);
         $this->assertNull(DB::table('guardianships')->where('user_id', $this->parent->id)->value('consented_at'), 'Widerrufene Freigabe bleibt widerrufen');
+        $this->assertNull(DB::table('guardianships')->where('user_id', $lost->id)->value('consented_at'), 'W3');
         $this->assertSame([false, true], [(bool) DB::table('users')->where('id', $locked->id)->value('is_active'), app(Settings::class)->enabled('loeschfristen.aktiv')]);
         $this->assertSame([0, 1, 0], [
             DB::table('guardianships')->where('user_id', $other->id)->count(), DB::table('guardianships')->where('user_id', $lost->id)->count(),

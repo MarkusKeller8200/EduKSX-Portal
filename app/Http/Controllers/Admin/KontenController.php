@@ -57,7 +57,7 @@ final class KontenController extends Controller
                 throw ValidationException::withMessages(['role' => 'Es braucht mindestens ein aktives Konto mit der Rolle Administration.']);
             }
             // Wieder geöffnet: Die Frist ohne Kind beginnt von vorn
-            $user->forceFill($data['is_active'] && ! $user->is_active ? ['without_child_since' => null, 'lock_announced_on' => null] : [])->update($data);
+            $user->forceFill($data['is_active'] && ! $user->is_active ? ['without_child_since' => null, 'locks_on' => null] : [])->update($data);
         });
         if ($user->wasChanged(['role', 'is_active', 'email'])) {
             Einladung::endSessions($user, $request->user()?->is($user) ? $request->session()->getId() : null);

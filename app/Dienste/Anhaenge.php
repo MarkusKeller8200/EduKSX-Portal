@@ -126,7 +126,7 @@ final class Anhaenge
     }
 
     /** PNG nur mit den Abschnitten für Bild und Farbe, ohne Texte, Exif, Zeitpunkt und alles nach dem Bildende */
-    private static function cleanPng(string $png): string
+    public static function cleanPng(string $png): string
     {
         $out = substr($png, 0, 8);
         $at = 8;

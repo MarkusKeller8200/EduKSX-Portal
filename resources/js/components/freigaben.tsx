@@ -27,7 +27,7 @@ export default function Freigaben({ freigaben }: { freigaben: Freigabe[] }) {
             </p>
             <p className="small muted">
                 {t(
-                    'Mit der Freigabe liest die Person Absenzen mit Grund, Noten, Journal und Aufgaben, auch frühere. Melden und unterschreiben können nur Sie. Nachrichten bleiben privat.',
+                    'Mit der Freigabe liest die Person Absenzen mit Grund, Noten, Journal und Aufgaben, auch frühere. Melden und unterschreiben können nur Sie. Nachrichten bleiben privat. Was die Person vor einem Widerruf gelesen hat, bleibt ihr bekannt.',
                 )}
             </p>
             {freigaben.length ? (

@@ -49,9 +49,10 @@ der Datenschutzbeauftragten des Kantons Zürich (V 3.1, Oktober 2025):
 | --- | --- | --- |
 | Das Formular lag beim Schreiben nicht im Original vor. Der Aufbau folgt den Merkblättern und den Unterlagen von EduKSX-Core | Vor dem Übertragen mit dem aktuellen Formular vergleichen | Offen |
 | Anmeldung über Ident, Unterschrift über Sign und Stammdaten aus Connect sind nicht angebunden | Kommt eines dazu, das Paket nachführen; für Ident gibt es ein [eigenes Paket](https://github.com/MarkusKeller8200/EduKSX-Core/blob/main/docs/vorabkontrolle/README.md) | Offen |
-| Beschlossen, aber nicht gebaut: Zugang der Eltern mit Zustimmung des volljährigen Kindes (#32), Umfragen und Termine (#34), Prüfung auf Viren (#35), CSV-Import (#37), Sperre von Elternkonten ohne Kind (#38), Kopien in einen Speicher in der Schweiz (#39) | Die Unterlagen nennen sie als geplant. Vor der Einreichung den Stand nachführen | Offen |
+| Beschlossen, aber nicht gebaut: Umfragen und Termine (#34), CSV-Import (#37), Kopien in einen Speicher in der Schweiz (#39) | Die Unterlagen nennen sie als geplant. Vor der Einreichung den Stand nachführen | Offen |
 | Das totalrevidierte IDG ist beschlossen (23. März 2026), aber noch nicht in Kraft | Begriffe und Paragrafen vor der Einreichung prüfen | Offen |
 
 ## 4. Verlauf
 
+- 2026-12-31: Zustimmung Volljähriger (#32), Virenprüfung (#35) und Sperre ohne Kind (#38) als gebaut nachgeführt.
 - 2026-12-28: angelegt als Entwurf (#3).

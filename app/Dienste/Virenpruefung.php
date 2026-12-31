@@ -23,6 +23,9 @@ class Virenpruefung
     public function assertClean(array $contents, string $field): void
     {
         foreach ($contents as $content) {
+            if (self::isEncryptedPdf($content)) {
+                throw self::unscannable($field);
+            }
             try {
                 $found = $this->scan($content);
             } catch (Throwable $e) {
@@ -31,11 +34,33 @@ class Virenpruefung
                 throw ValidationException::withMessages([$field => 'Die Virenprüfung ist gerade nicht erreichbar. Die Datei wurde darum nicht gespeichert. Bitte in einigen Minuten nochmals versuchen.']);
             }
             if ($found !== null) {
+                if (str_starts_with($found, 'Heuristics.Encrypted') || str_starts_with($found, 'Heuristics.Limits')) {
+                    throw self::unscannable($field);
+                }
                 SecurityLog::record('file.infected', details: ['signature' => $found]);
 
                 throw ValidationException::withMessages([$field => 'In einer Datei wurde ein Virus gefunden. Sie wurde nicht gespeichert und nicht verschickt. Bitte prüfen Sie Ihr Gerät.']);
             }
         }
+    }
+
+    /**
+     * Auch ohne Passwort zum Öffnen kann ein PDF verschlüsselt sein (gesperrtes Drucken oder Ändern). ClamAV meldet dann «OK»,
+     * ohne eingebettete Dateien zu sehen. Namen dürfen in PDF als «#45ncrypt» geschrieben sein.
+     */
+    private static function isEncryptedPdf(string $content): bool
+    {
+        if (! str_starts_with($content, '%PDF-')) {
+            return false;
+        }
+        $letters = array_map(fn (string $c): string => sprintf('(?:%s|#(?i:%02x))', $c, ord($c)), str_split('Encrypt'));
+
+        return preg_match('~/'.implode('', $letters).'(?![A-Za-z#])~', $content) !== 0;
+    }
+
+    private static function unscannable(string $field): ValidationException
+    {
+        return ValidationException::withMessages([$field => 'Eine Datei lässt sich nicht auf Viren prüfen, weil sie geschützt oder verschlüsselt ist. Bitte ohne Schutz speichern, zum Beispiel über «Als PDF drucken», und nochmals wählen.']);
     }
 
     /** @return string|null Name des Fundes, null ohne Fund */

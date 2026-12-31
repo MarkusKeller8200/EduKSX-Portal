@@ -71,7 +71,7 @@ final class Unterschriften
                 throw ValidationException::withMessages(['name' => "Bitte den Namen wie im Konto eingeben: {$user->name}"]);
             }
             if ($method === 'drawn') {
-                self::assertImage((string) $image);
+                $image = self::image((string) $image);
             }
         }
         if (! hash_equals($document->file_sha256, hash('sha256', self::content($document)))) {
@@ -106,15 +106,17 @@ final class Unterschriften
         return (string) Storage::disk('local')->get($document->storage_path);
     }
 
-    /** Nur ein kleines PNG, wie es das Zeichenfeld erzeugt */
-    private static function assertImage(string $image): void
+    /** Nur ein kleines PNG, wie es das Zeichenfeld erzeugt, ohne alles, was nicht zum Bild gehört */
+    private static function image(string $image): string
     {
         $prefix = 'data:image/png;base64,';
         $binary = str_starts_with($image, $prefix) ? base64_decode(substr($image, strlen($prefix)), true) : false;
         $size = is_string($binary) && strlen($binary) <= self::MAX_IMAGE_BYTES ? @getimagesizefromstring($binary) : false;
-        if ($size === false || $size[2] !== IMAGETYPE_PNG || $size[0] < 50 || $size[1] < 20 || $size[0] > 2400 || $size[1] > 1200) {
+        if ($binary === false || $size === false || $size[2] !== IMAGETYPE_PNG || $size[0] < 50 || $size[1] < 20 || $size[0] > 2400 || $size[1] > 1200) {
             throw ValidationException::withMessages(['unterschrift' => 'Bitte im Feld unterschreiben.']);
         }
+
+        return $prefix.base64_encode(Anhaenge::cleanPng($binary));
     }
 
     private static function plain(string $name): string

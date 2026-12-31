@@ -58,7 +58,9 @@ final class Entzuege
             foreach (self::relations() as $key => $row) {
                 $today = $this->relations->get($key);
                 if ($today === null) {
-                    $count += in_array($key, $removed, true) ? DB::table('guardianships')->where('id', $row->id)->delete() : 0;
+                    // Ob eine Freigabe seither widerrufen wurde, lässt sich ohne die Zeile nicht sagen: neu zustimmen
+                    $count += in_array($key, $removed, true) ? DB::table('guardianships')->where('id', $row->id)->delete()
+                        : DB::table('guardianships')->where('id', $row->id)->whereNotNull('consented_at')->update(['consented_at' => null]);
 
                     continue;
                 }

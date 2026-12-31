@@ -1,11 +1,11 @@
 # Übergabe an einen neuen Chat – EduKSX-Portal
 
-Stand: **2026-12-28** – Version 0.2.0 abgeschlossen, offene Arbeit im Meilenstein 0.3.0.
+Stand: **2026-12-31** – Version 0.2.0 abgeschlossen, offene Arbeit im Meilenstein 0.3.0.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe 2026-12-28)
+## Start nächster Chat (Übergabe 2026-12-31)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md).
 
@@ -13,7 +13,7 @@ danach wird er geschlossen.
 
 - 0.2.0 enthält #5–#14, #19–#23, EduKSX-UI 0.18.0 (#26) und Blueprint 0.17.0. Tag und Release legt `release.yml` nach dem Merge von «Version 0.2.0» an.
 - Das nächste Release nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (114 Tests, rund 20 Sekunden).
+- Prüfen: `composer ci:check` (131 Tests, rund 20 Sekunden).
 
 **Offene Issues und ihr Status**
 
@@ -23,14 +23,16 @@ danach wird er geschlossen.
 | #3 | 0.3.0 | `_2 in Arbeit` | [Unterlagen für die Vorabkontrolle](vorabkontrolle/README.md) liegen als Entwurf vor; prüfen, ergänzen und einreichen muss die Schule |
 | #17 | 0.3.0 | offen | Fremdkomponenten prüfen |
 | #29 | 0.3.0 | `triage` | Übersetzungen durch Personen der Schule gegenlesen (F27) |
-| #32–#39 | 0.3.0 | `triage` | Folgearbeit aus den Antworten vom 28.12.2026, warten auf die Freigabe ([FRAGEN.md](FRAGEN.md)) |
+| #32, #35, #38 | 0.3.0 | `_2 in Arbeit` | Freigabe durch Volljährige, Virenprüfung, Elternkonten ohne Kind: umgesetzt, nach dem Merge `_3 Beta-Test` |
+| #33, #34, #37 | 0.3.0 | `_1 bereit` | Sprachen, Umfragen und Termine, CSV-Import: freigegeben am 31.12.2026 |
+| #36, #39 | 0.3.0 | `triage` | Testumgebung und Speicher in der Schweiz: Anbieter und Vertrag fehlen |
 | #2 | 0.3.0 | offen | Kanal für Meilenstein-Befehle, keine Aufgabe |
 
 Dazu Pull Request 31 (Actions).
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
-**Aufgaben für die nächste Version:** siehe oben. Neue Fragen in [FRAGEN.md](FRAGEN.md) sammeln, ab F28.
+**Aufgaben für die nächste Version:** siehe oben. Neue Fragen in [FRAGEN.md](FRAGEN.md) sammeln, F28 ist offen, die nächste ist F29.
 
 **Hinweise für die Arbeit**
 
@@ -40,6 +42,9 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 - Sicherung: Migrationen ändern den Stand, zu dem eine Sicherung passt; vor jeder Aktualisierung entsteht darum eine.
 - Neuer Text in der Oberfläche der Eltern: mit `t()` und in allen vier Sprachen, sonst scheitert `SprachenTest`.
 - Bausteine aus `@eduksx/ui` übersetzt `spracheLaden()` mit den Texten aus `lang/`; auf Englisch kommt der Katalog des Pakets dazu.
+- Virenprüfung in der Entwicklung: `docker run -p 127.0.0.1:3310:3310 clamav/clamav:1.5` und `PORTAL_VIREN_HOST=127.0.0.1`, sonst weist das Portal Dateien ab.
+- Ändert sich der Text der Freigabe (`freigaben.tsx`) inhaltlich, die Fassung in `FreigabenController::TEXT` nachführen.
+- `composer.lock` mit Composer 2.11 nachführen, ältere Versionen entfernen Angaben.
 - `package-lock.json` mit npm 11 (Node 26) nachführen, ältere Versionen entfernen die Angaben `libc`.
 - Der Text in `app.blade.php` ist eine Kopie von `colorSchemeInitScript()`; bei jedem Update von `@eduksx/ui` vergleichen.
 - Der Kontrast des Logos (4.46) kommt aus `@eduksx/ui`; Logos sind von der Regel ausgenommen.
@@ -55,6 +60,12 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-31 – Datenschutz zuerst
+
+- Entscheid 2026-12-31: Pull Request 40 mergen; #32 bis #35, #37 und #38 umsetzen, zuerst #32, #35 und #38. #36 und #39 warten.
+- Umgesetzt: #32, #35, #38, Datenschutzprüfung P5 mit Behebung; Lücken in Fremdpaketen geschlossen.
+- Offen: #33, #34, #37; Frage F28.
 
 ### Sitzung 2026-12-28 – Fragen beantwortet
 

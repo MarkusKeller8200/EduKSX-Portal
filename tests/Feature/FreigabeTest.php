@@ -114,6 +114,25 @@ final class FreigabeTest extends TestCase
         $this->actingAs($this->adult)->post($this->url(), ['passwort' => UserFactory::PASSWORD])->assertNotFound();
     }
 
+    /** W1, W2, W9 */
+    public function test_wer_neu_verbunden_ist_braucht_eine_neue_freigabe(): void
+    {
+        $this->grant();
+        $this->relation->refresh()->update(['ends_on' => today()->addDays(5)->toDateString()]);
+        $this->assertNotNull($this->relation->refresh()->consented_at);
+        $this->travel(6)->days();
+        $this->relation->update(['ends_on' => null]);
+        $this->assertNull($this->relation->refresh()->consented_at);
+
+        $this->grant();
+        $this->student->update(['user_id' => $this->user('student')->id]);
+        $this->assertNull($this->relation->refresh()->consented_at);
+
+        $this->student->update(['user_id' => $this->adult->id]);
+        $this->parent->update(['is_active' => false]);
+        $this->actingAs($this->adult)->post($this->url(), ['passwort' => UserFactory::PASSWORD])->assertNotFound();
+    }
+
     public function test_die_auskunft_nennt_die_freigabe(): void
     {
         $this->grant();

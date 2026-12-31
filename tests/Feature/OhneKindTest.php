@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Konten\OhneKind;
 use App\Models\User;
 use App\Notifications\KontoWirdGesperrt;
+use EduKSX\Core\Settings\Settings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
@@ -58,7 +59,7 @@ final class OhneKindTest extends TestCase
         $this->runUntil('2027-04-09');
         $relation = $this->relate($user, $this->student());
         $this->runUntil('2027-04-12');
-        $this->assertSame([true, null, null], [$user->refresh()->is_active, $user->without_child_since, $user->lock_announced_on]);
+        $this->assertSame([true, null, null], [$user->refresh()->is_active, $user->without_child_since, $user->locks_on]);
         $relation->delete();
         $this->runUntil('2027-07-11');
         $this->assertTrue($user->refresh()->is_active);
@@ -81,6 +82,32 @@ final class OhneKindTest extends TestCase
         $this->actingAs($this->user('admin'))->withSession($this->fresh())->put("/admin/konten/{$user->id}", ['name' => $user->name, 'email' => $user->email, 'role' => 'guardian', 'is_active' => true])->assertSessionHasNoErrors();
         $this->runUntil('2027-06-20');
         $this->assertTrue($user->refresh()->is_active);
+    }
+
+    /** W4: Sonst könnte das volljährige Kind den Zugang später nicht mehr freigeben */
+    public function test_ein_volljaehriges_kind_an_der_schule_haelt_das_konto_offen(): void
+    {
+        $student = $this->student(null, ['of_age_on' => '2027-01-01']);
+        $this->relate($user = $this->user(), $student);
+        $this->runUntil('2027-05-01');
+        $this->assertSame([true, null], [$user->refresh()->is_active, $user->without_child_since]);
+        $student->update(['is_active' => false]);
+        $this->runUntil('2027-08-01');
+        $this->assertFalse($user->refresh()->is_active);
+    }
+
+    /** W5 */
+    public function test_die_sperre_kommt_nie_vor_dem_angekuendigten_tag(): void
+    {
+        app(Settings::class)->set(['konten.ohne_kind_monate' => 6]);
+        $user = $this->user();
+        $this->runUntil('2027-06-26');
+        $this->assertSame('2027-07-10', OhneKind::lockDay($user->refresh())?->toDateString());
+        app(Settings::class)->set(['konten.ohne_kind_monate' => 3]);
+        $this->runUntil('2027-07-09');
+        $this->assertTrue($user->refresh()->is_active);
+        $this->runUntil('2027-07-10');
+        $this->assertFalse($user->refresh()->is_active);
     }
 
     /** Täglicher Lauf bis und mit diesem Tag */

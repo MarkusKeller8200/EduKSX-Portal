@@ -33,7 +33,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $one_time_password_until
  * @property string|null $locale
  * @property CarbonImmutable|null $without_child_since
- * @property CarbonImmutable|null $lock_announced_on
+ * @property CarbonImmutable|null $locks_on
  * @property bool $notify_push
  * @property bool $notify_mail
  * @property string|null $quiet_from
@@ -72,7 +72,7 @@ class User extends Authenticatable implements HasLocalePreference
             'last_login_at' => 'datetime',
             'one_time_password_until' => 'datetime',
             'without_child_since' => 'immutable_date:Y-m-d',
-            'lock_announced_on' => 'immutable_date:Y-m-d',
+            'locks_on' => 'immutable_date:Y-m-d',
         ];
     }
 

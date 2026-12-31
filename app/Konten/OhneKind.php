@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Elternkonten, die kein Kind mehr sehen, werden nach einer Frist gesperrt (F21); danach greift die Löschfrist. Gezählt wird
+ * Elternkonten ohne gültige Beziehung zu einem Kind an der Schule werden nach einer Frist gesperrt (F21); danach greift die
+ * Löschfrist. Ein volljähriges Kind zählt auch ohne Freigabe, sonst könnte es sie später nicht mehr erteilen. Gezählt wird
  * ab dem Tag, an dem der tägliche Lauf es zum ersten Mal feststellt, nie rückwirkend. Zwischen Ankündigung und Sperre
  * liegen immer mindestens 14 Tage, auch wenn der Lauf einmal ausfällt.
  */
@@ -40,11 +41,8 @@ final class OhneKind
     /** Tag der Sperre, sobald sie angekündigt ist */
     public static function lockDay(User $user): ?CarbonImmutable
     {
-        if ($user->without_child_since === null || $user->lock_announced_on === null) {
-            return null;
-        }
-
-        return self::deadline($user)->max(CarbonImmutable::parse($user->lock_announced_on)->addDays(self::NOTICE_DAYS));
+        // Nie vor dem angekündigten Tag; später, wenn die Schule die Frist verlängert
+        return $user->without_child_since === null || $user->locks_on === null ? null : $user->locks_on->max(self::deadline($user));
     }
 
     private static function deadline(User $user): CarbonImmutable
@@ -60,7 +58,7 @@ final class OhneKind
             if ($user === null) {
                 return null;
             }
-            if (Zugriff::students($user)->exists()) {
+            if (Zugriff::hasChild($user)) {
                 if ($user->without_child_since !== null) {
                     self::remember($user, null, null);
                 }
@@ -72,7 +70,7 @@ final class OhneKind
 
                 return 'neu';
             }
-            if ($user->lock_announced_on === null) {
+            if ($user->locks_on === null) {
                 return today()->addDays(self::NOTICE_DAYS)->gte(self::deadline($user)) && $this->announce($user) ? 'angekuendigt' : null;
             }
             if (self::lockDay($user)?->gt(today()) !== false) {
@@ -89,7 +87,7 @@ final class OhneKind
     /** Scheitert der Versand, versucht es der nächste Lauf nochmals, und die Sperre rückt nach hinten. */
     private function announce(User $user): bool
     {
-        self::remember($user, $user->without_child_since, today());
+        self::remember($user, $user->without_child_since, self::deadline($user)->max(today()->addDays(self::NOTICE_DAYS)));
         if (! MailConnections::configured()) {
             return true;   // Der Hinweis steht auf der Startseite und bei den Konten
         }
@@ -105,8 +103,8 @@ final class OhneKind
         }
     }
 
-    private static function remember(User $user, ?CarbonImmutable $since, ?CarbonImmutable $announced): void
+    private static function remember(User $user, ?CarbonImmutable $since, ?CarbonImmutable $locks): void
     {
-        $user->forceFill(['without_child_since' => $since, 'lock_announced_on' => $announced])->save();
+        $user->forceFill(['without_child_since' => $since, 'locks_on' => $locks])->save();
     }
 }

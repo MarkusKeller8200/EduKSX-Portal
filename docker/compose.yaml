@@ -76,6 +76,8 @@ services:
             CLAMD_CONF_ConcurrentDatabaseReload: 'no'
             # Zu gross oder zu tief verschachtelt gilt als Fund, nie als geprüft
             CLAMD_CONF_AlertExceedsMax: 'yes'
+            # Mit Passwort geschützte Dateien lassen sich nicht prüfen und werden abgewiesen
+            CLAMD_CONF_AlertEncryptedDoc: 'yes'
         volumes:
             - portal-viren:/var/lib/clamav
         # Der erste Start dauert etwa eine Minute; die Anwendung wartet nicht darauf

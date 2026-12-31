@@ -117,6 +117,17 @@ final class AnhaengeTest extends TestCase
         $this->assertSame([0, 0, []], [Conversation::query()->count(), DB::table('documents')->count(), Storage::disk('local')->allFiles()]);
     }
 
+    /** ClamAV meldet solche Dateien als «OK», ohne hineinzusehen */
+    public function test_geschuetzte_pdf_werden_abgewiesen(): void
+    {
+        foreach (["trailer\n<< /Encrypt 5 0 R >>", '<</Type/XRef/#45ncr#79pt<</V 4>>>>'] as $protection) {
+            $this->actingAs($this->parent)->post('/nachrichten', $this->message([$this->file('a.pdf', self::PDF."\n".$protection)]))->assertSessionHasErrors('dateien');
+            $this->assertStringContainsString('geschützt', (string) session('errors')->first('dateien'));
+        }
+        $this->post('/nachrichten', $this->message([$this->file('a.pdf', self::PDF."\n<< /EncryptMetadata false >>")]))->assertSessionHasNoErrors();
+        $this->assertSame(1, MessageAttachment::query()->count());
+    }
+
     public function test_ohne_virenpruefung_wird_nichts_gespeichert(): void
     {
         $document = ['title' => 'Lager', 'signer_rule' => 'one', 'signature_level' => 'simple', 'klasse' => $this->student->school_class_id];

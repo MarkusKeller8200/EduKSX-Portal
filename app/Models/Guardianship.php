@@ -27,11 +27,13 @@ class Guardianship extends Grundlage
 
     protected $casts = ['can_view' => 'boolean', 'can_act' => 'boolean', 'ends_on' => 'date:Y-m-d', 'consented_at' => 'datetime'];
 
-    /** Die Zustimmung gilt genau dieser Person. Wechselt sie oder endet ihr Auskunftsrecht, ist neu zuzustimmen. */
+    /** Die Zustimmung gilt genau dieser Person. Wechselt sie oder war ihr Auskunftsrecht beendet, ist neu zuzustimmen. */
     protected static function booted(): void
     {
         static::updating(function (Guardianship $g): void {
-            if ($g->isDirty(['user_id', 'student_id']) || ! $g->can_view) {
+            $before = $g->getOriginal('ends_on');
+            $ended = $before !== null && $g->isDirty('ends_on') && Carbon::parse($before)->toDateString() < today()->toDateString();
+            if ($g->isDirty(['user_id', 'student_id']) || ! $g->can_view || $ended) {
                 $g->consented_at = null;
             }
         });
