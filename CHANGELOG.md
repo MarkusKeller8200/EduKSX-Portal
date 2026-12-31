@@ -22,7 +22,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Behoben
 
-- Gemeldete Lücken in Fremdpaketen geschlossen (`egulias/email-validator`, `league/commonmark` und weitere)
+- Gemeldete Lücken in Fremdpaketen geschlossen (`egulias/email-validator`, `league/commonmark`, `vite-plus` und weitere)
 - Bild der Unterschrift wird ohne angehängte Daten gespeichert
 - Einsicht von Lehrpersonen in Dokumente und die Zuteilung zu Klassen stehen im Sicherheitsprotokoll
 - Im Container endete die Anmeldung schon nach 2 statt nach 8 Stunden ohne Nutzung
