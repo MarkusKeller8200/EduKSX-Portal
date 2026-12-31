@@ -24,7 +24,7 @@ danach wird er geschlossen.
 | #17 | 0.3.0 | offen | Fremdkomponenten prüfen |
 | #29 | 0.3.0 | `triage` | Übersetzungen durch Personen der Schule gegenlesen (F27) |
 | #32, #35, #38 | 0.3.0 | `_2 in Arbeit` | Freigabe durch Volljährige, Virenprüfung, Elternkonten ohne Kind: umgesetzt, nach dem Merge `_3 Beta-Test` |
-| #33, #34, #37 | 0.3.0 | `_2 in Arbeit` | Sprachen, Umfragen und Termine, CSV-Import: umgesetzt, nach dem Merge `_3 Beta-Test` |
+| #33, #34, #37 | 0.3.0 | `_2 in Arbeit` | Sprachen, Umfragen und Termine, CSV-Import: umgesetzt (Pull Request 42), nach dem Merge `_3 Beta-Test` |
 | #36, #39 | 0.3.0 | `triage` | Testumgebung und Speicher in der Schweiz: Anbieter und Vertrag fehlen |
 | #2 | 0.3.0 | offen | Kanal für Meilenstein-Befehle, keine Aufgabe |
 
