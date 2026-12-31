@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $last_message_at
  * @property Student|null $student
  * @property SchoolClass|null $schoolClass
+ * @property Poll|null $poll
  */
 class Conversation extends Grundlage
 {
@@ -38,6 +40,12 @@ class Conversation extends Grundlage
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'conversation_participants')->withPivot('last_read_at', 'ends_at');
+    }
+
+    /** @return HasOne<Poll, $this> */
+    public function poll(): HasOne
+    {
+        return $this->hasOne(Poll::class);
     }
 
     /** @return HasMany<Message, $this> */

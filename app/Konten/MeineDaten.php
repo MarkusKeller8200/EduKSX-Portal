@@ -5,6 +5,7 @@ namespace App\Konten;
 use App\Models\Absence;
 use App\Models\Guardianship;
 use App\Models\Message;
+use App\Models\PollAnswer;
 use App\Models\Signature;
 use App\Models\Student;
 use App\Models\User;
@@ -25,7 +26,7 @@ use stdClass;
 final class MeineDaten
 {
     /** Inhalte zu Lernenden, Nachrichten und Unterschriftsbilder: in der Auskunft durch die Administration nur als Anzahl (E8) */
-    private const CONTENT = ['student_record', 'reported_absences', 'signatures', 'sent_messages'];
+    private const CONTENT = ['student_record', 'reported_absences', 'signatures', 'sent_messages', 'poll_answers'];
 
     public static function download(User $user, bool $withContent = true): JsonResponse
     {
@@ -61,6 +62,7 @@ final class MeineDaten
             'acknowledgements' => ['Kenntnisnahmen', DB::table('acknowledgements')->where('user_id', $id)->get(['assessment_id', 'journal_entry_id', 'acknowledged_at'])],
             'signatures' => ['Unterschriften', Signature::query()->where('user_id', $id)->get()->toBase()->map(fn (Signature $s): stdClass => (object) [...$s->only(['decision', 'method', 'signer_name', 'document_sha256']), 'signed_at' => $s->signed_at->toIso8601String(), 'image' => $s->image_encrypted])],
             'sent_messages' => ['Geschriebene Nachrichten', Message::query()->where('sender_id', $id)->with('attachments')->orderBy('sent_at')->get()->toBase()->map(fn (Message $m): stdClass => (object) ['conversation_id' => $m->conversation_id, 'sent_at' => $m->sent_at->toIso8601String(), 'text' => $m->body_encrypted, 'attachments' => $m->attachments->pluck('file_name_encrypted')->all()])],
+            'poll_answers' => ['Antworten auf Umfragen und gebuchte Termine', PollAnswer::query()->where('user_id', $id)->with('option')->orderBy('answered_at')->get()->toBase()->map(fn (PollAnswer $a): stdClass => (object) ['poll_id' => $a->poll_id, 'student_id' => $a->student_id, 'answered_at' => $a->answered_at->toIso8601String(), 'answer' => $a->option->label_encrypted, 'starts_at' => $a->option->starts_at?->toIso8601String()])],
             'conversations' => ['Beteiligt an Unterhaltungen', DB::table('conversation_participants')->where('user_id', $id)->get(['conversation_id', 'last_read_at'])],
             'notices' => ['Mitteilungen', DB::table('notices')->where('user_id', $id)->orderBy('created_at')->get(['kind', 'created_at', 'read_at'])],
             'push_devices' => ['Geräte für Push-Meldungen (die Adresse selbst steht nicht hier)', DB::table('push_subscriptions')->where('user_id', $id)->get(['label', 'created_at', 'last_success_at'])],

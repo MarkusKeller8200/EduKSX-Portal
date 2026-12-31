@@ -8,6 +8,7 @@ use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
 use App\Zugriff\Zugriff;
+use Carbon\CarbonInterface;
 use EduKSX\Core\Settings\Settings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class Nachrichten
 {
-    public function __construct(private readonly Mitteilungen $notices, private readonly Settings $settings, private readonly Anhaenge $attachments) {}
+    public function __construct(private readonly Mitteilungen $notices, private readonly Settings $settings, private readonly Anhaenge $attachments, private readonly Umfragen $polls) {}
 
     /** @return Builder<Conversation> */
     public static function visible(User $user): Builder
@@ -77,11 +78,12 @@ final class Nachrichten
     }
 
     /**
-     * Mitteilung an Eltern, Lernende oder beide einer Klasse, ohne Antwort
+     * Mitteilung an Eltern, Lernende oder beide einer Klasse, ohne Antwort, auf Wunsch mit Umfrage oder Terminen
      *
      * @param  list<array{file_name_encrypted: string, media_type: string, file_size: int, storage_path: string}>  $files
+     * @param  array{kind: string, closes_on: string, options: list<array{label_encrypted?: string, starts_at?: CarbonInterface, ends_at?: CarbonInterface}>}|null  $poll
      */
-    public function announce(User $from, SchoolClass $class, string $audience, string $subject, string $body, array $files = []): Conversation
+    public function announce(User $from, SchoolClass $class, string $audience, string $subject, string $body, array $files = [], ?array $poll = null): Conversation
     {
         $people = $class->students()->with('user')->get()->flatMap(fn (Student $s): Collection => match ($audience) {
             'guardians' => Zugriff::guardians($s),
@@ -89,7 +91,7 @@ final class Nachrichten
             default => Zugriff::audience($s),
         })->unique('id');
 
-        return $this->open($from, ['kind' => 'announcement', 'school_class_id' => $class->id], $people->all(), $subject, $body, $files);
+        return $this->open($from, ['kind' => 'announcement', 'school_class_id' => $class->id], $people->all(), $subject, $body, $files, $poll);
     }
 
     /** Liest jemand die Antwort? Nach einem Klassenwechsel oder dem Ende der Beziehung nicht mehr. */
@@ -157,13 +159,17 @@ final class Nachrichten
      * @param  array<string, string>  $attributes
      * @param  array<array-key, User>  $to
      * @param  list<array{file_name_encrypted: string, media_type: string, file_size: int, storage_path: string}>  $files
+     * @param  array{kind: string, closes_on: string, options: list<array{label_encrypted?: string, starts_at?: CarbonInterface, ends_at?: CarbonInterface}>}|null  $poll
      */
-    private function open(User $from, array $attributes, array $to, string $subject, string $body, array $files): Conversation
+    private function open(User $from, array $attributes, array $to, string $subject, string $body, array $files, ?array $poll = null): Conversation
     {
-        $conversation = DB::transaction(function () use ($from, $attributes, $to, $subject, $body, $files): Conversation {
+        $conversation = DB::transaction(function () use ($from, $attributes, $to, $subject, $body, $files, $poll): Conversation {
             $conversation = Conversation::query()->create([...$attributes, 'subject_encrypted' => $subject, 'last_message_at' => now()]);
             $conversation->participants()->attach([$from->id => ['last_read_at' => now()->format('Y-m-d H:i:s.u')], ...array_fill_keys(array_map(fn (User $u): string => $u->id, $to), ['last_read_at' => null])], ['created_at' => now(), 'created_by_id' => $from->id]);
             $this->write($from, $conversation, $body, $files);
+            if ($poll !== null) {
+                $this->polls->create($conversation, $poll);
+            }
 
             return $conversation;
         });

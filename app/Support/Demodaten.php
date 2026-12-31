@@ -95,6 +95,9 @@ final class Demodaten
                 ['title' => 'Vereinbarung Tablet', 'description' => null, 'signer_rule' => 'all', 'signature_level' => 'simple', 'due_on' => today()->addDays(20)->toDateString()],
                 self::upload('tablet.pdf', ['Nutzung des Schultablets', 'Beispieldokument mit erfundenen Angaben', '', 'Wir haben die Regeln gelesen und besprochen.']), $sek->students()->get());
             $this->messages->announce($teacher, $five, 'guardians', 'Turnhalle geschlossen', "Liebe Eltern\n\nDie Turnhalle ist diese Woche geschlossen. Der Sport findet draussen statt, bitte warme Kleidung mitgeben.\n\nFreundliche Grüsse\nLea Beispiel");
+            $day = today()->addWeekdays(12);
+            $this->messages->announce($teacher, $five, 'guardians', 'Elterngespräche', "Liebe Eltern\n\nBitte wählen Sie einen Termin für das Gespräch im Schulzimmer der 5a.\n\nFreundliche Grüsse\nLea Beispiel", poll: ['kind' => 'appointment', 'closes_on' => today()->addWeekdays(8)->toDateString(), 'options' => array_map(fn (int $i): array => ['starts_at' => $day->copy()->setTime(16, 0)->addMinutes(20 * $i), 'ends_at' => $day->copy()->setTime(16, 20)->addMinutes(20 * $i)], range(0, 5))]);
+            $this->messages->announce($teacher, $five, 'guardians', 'Besuchsmorgen', "Liebe Eltern\n\nWelcher Tag passt Ihnen besser für den Besuchsmorgen?\n\nFreundliche Grüsse\nLea Beispiel", poll: ['kind' => 'choice', 'closes_on' => today()->addDays(7)->toDateString(), 'options' => [['label_encrypted' => 'Dienstag'], ['label_encrypted' => 'Donnerstag'], ['label_encrypted' => 'Beide passen'], ['label_encrypted' => 'Keiner passt']]]);
             $talk = $this->messages->start($teacher, $mia, $parent, 'Standortgespräch', "Guten Tag\n\nPasst Ihnen der kommende Dienstag um 16.30 Uhr für das Standortgespräch?");
             Auth::setUser($parent);
             $this->messages->reply($parent, $talk, 'Danke, das passt gut. Bis Dienstag.');

@@ -53,6 +53,16 @@ export function zeitpunkt(wert: string): string {
         : `${datum(wert)}, ${formatieren(d, uhr)}`;
 }
 
+/** «Mo., 18. Januar 2027»: Tag eines Termins, immer mit Wochentag */
+export function termintag(wert: string): string {
+    return formatieren(tag(wert), { weekday: 'short', ...mitJahr });
+}
+
+/** «16:20» */
+export function uhrzeit(wert: string): string {
+    return formatieren(tag(wert), uhr);
+}
+
 /** Wie weit weg ist die Frist? */
 export function frist(wert: string): string {
     const tage = Math.round(

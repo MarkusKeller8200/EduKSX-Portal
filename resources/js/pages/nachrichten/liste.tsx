@@ -1,7 +1,7 @@
 import { buttonClasses } from '@eduksx/ui';
 import { MessageCircle } from '@eduksx/ui/lucide';
 import { Head, Link } from '@inertiajs/react';
-import { Kopf, Leer } from '@/components/bausteine';
+import { Badge, Kopf, Leer } from '@/components/bausteine';
 import { zeitpunkt } from '@/lib/anzeige';
 import { t } from '@/lib/sprache';
 
@@ -12,6 +12,8 @@ type Unterhaltung = {
     kind: string | null;
     am: string;
     ungelesen: boolean;
+    /** Umfrage oder Termine */
+    frage: string | null;
 };
 
 export default function Nachrichten({
@@ -63,6 +65,19 @@ export default function Nachrichten({
                                     <span className="small muted">
                                         {zeitpunkt(u.am)}
                                     </span>
+                                    {u.frage ? (
+                                        <span className="ml-2">
+                                            <Badge
+                                                cls="info"
+                                                sym="?"
+                                                text={
+                                                    u.frage === 'choice'
+                                                        ? t('Umfrage')
+                                                        : t('Termine')
+                                                }
+                                            />
+                                        </span>
+                                    ) : null}
                                 </span>
                             </Link>
                         </li>

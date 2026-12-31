@@ -21,6 +21,7 @@ use App\Http\Controllers\MitteilungenController;
 use App\Http\Controllers\NachrichtenController;
 use App\Http\Controllers\SpracheController;
 use App\Http\Controllers\StartController;
+use App\Http\Controllers\UmfragenController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', StartController::class)->name('start');
@@ -165,6 +166,11 @@ Route::middleware(['auth', 'zweiter-faktor', 'rolle:guardian,student,teacher'])-
             Route::post('/', 'store')->name('nachrichten.senden');
             Route::post('/{unterhaltung}', 'reply')->name('nachrichten.antworten');
         });
+    });
+    Route::controller(UmfragenController::class)->prefix('nachrichten/{unterhaltung}')->middleware('throttle:schreiben')->whereUuid(['unterhaltung', 'antwort'])->group(function (): void {
+        Route::put('/umfrage', 'answer')->middleware('rolle:guardian,student')->name('nachrichten.umfrage.antworten');
+        Route::post('/umfrage/beenden', 'close')->middleware('rolle:teacher')->name('nachrichten.umfrage.beenden');
+        Route::delete('/umfrage/{antwort}', 'release')->middleware('rolle:teacher')->name('nachrichten.umfrage.freigeben');
     });
 });
 

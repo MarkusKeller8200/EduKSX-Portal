@@ -9,6 +9,12 @@ import {
 } from '@/components/anhaenge';
 import { Kopf } from '@/components/bausteine';
 import { Textfeld } from '@/components/formular';
+import {
+    Antworten,
+    Auswertung,
+    type Auswertungsdaten,
+    type Frage,
+} from '@/components/umfrage';
 import { anzahl, zeitpunkt } from '@/lib/anzeige';
 import { t } from '@/lib/sprache';
 
@@ -27,6 +33,8 @@ export default function Unterhaltung({
     darfAntworten,
     gelesen,
     anhaenge,
+    frage,
+    auswertung,
 }: {
     kopf: {
         id: string;
@@ -40,6 +48,10 @@ export default function Unterhaltung({
     gelesen: { gelesen: number; von: number } | null;
     /** Dateien anhängen ist eingeschaltet */
     anhaenge: boolean;
+    /** Umfrage oder Termine: für die angefragte Person */
+    frage: Frage | null;
+    /** … und für die Lehrperson, die gefragt hat */
+    auswertung: Auswertungsdaten | null;
 }) {
     const form = useForm({ body: '', dateien: [] as File[] });
     const fehler = form.errors as Record<string, string | undefined>;
@@ -81,6 +93,15 @@ export default function Unterhaltung({
                     </div>
                 ))}
             </div>
+            {frage ? (
+                <Antworten adresse={`/nachrichten/${kopf.id}`} frage={frage} />
+            ) : null}
+            {auswertung ? (
+                <Auswertung
+                    adresse={`/nachrichten/${kopf.id}`}
+                    daten={auswertung}
+                />
+            ) : null}
             {gelesen ? (
                 <p className="small muted mb-3">
                     {gelesen.von === 1
@@ -134,7 +155,7 @@ export default function Unterhaltung({
                         {t('Senden')}
                     </Button>
                 </form>
-            ) : (
+            ) : frage ? null : (
                 <Alert>
                     {kopf.art === 'direct'
                         ? t(
