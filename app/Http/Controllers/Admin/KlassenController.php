@@ -48,7 +48,7 @@ final class KlassenController extends Controller
         ]);
         DB::transaction(function () use ($class, $data, $request): void {
             $class->fill(array_diff_key($data, ['teachers' => 1]))->save();
-            $class->teachers()->syncWithPivotValues($data['teachers'] ?? [], ['created_at' => now(), 'created_by_id' => $this->person($request)->id]);
+            $class->assignTeachers($data['teachers'] ?? [], $this->person($request)->id);
         });
     }
 }

@@ -20,11 +20,12 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P1 | 2026-12-24 | Umsetzung 0.2.0 (#5–#14), Zweig vor dem Pull Request | unbedenklich mit Auflagen | B1–B9, H1–H5 |
 | P2 | 2026-12-24 | Nachprüfung der Behebung am Code (Commit f380e45) | unbedenklich mit Auflagen | N1–N6 |
 | P3 | 2026-12-24 | Umsetzung #19–#23 (Sicherung, Rechte, Gesuche, Anhänge, Sprachen), vor dem Pull Request | unbedenklich mit Auflagen | S1–S10 |
+| P4 | 2026-12-28 | «Wer Ihre Angaben sieht» (#27), Dauer der Anmeldung, Unterlagen für die Vorabkontrolle (#3), vor dem Pull Request | unbedenklich mit Auflagen | V1–V4 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6 und S1–S10 ist noch nicht nachgeprüft.
+**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6, S1–S10 und V1–V4 ist noch nicht nachgeprüft.
 
 ## Auflagen
 
@@ -39,10 +40,10 @@ die Umsetzung.
 | B7 | P1 | vor dem Echtbetrieb | Ohne Datum der Volljährigkeit behielten Eltern den Zugang | Datum ist Pflicht, auch in der Schnittstelle | Im Test |
 | B8 | P1 | vor dem Echtbetrieb | Lehrpersonen sahen Unterhaltungen und Unterschriften nach Abgabe der Klasse | Zugang endet mit der Klasse | Im Test |
 | B9 | P1 | vor dem Echtbetrieb | Demobetrieb lockerte den zweiten Faktor für alle Konten, Beispielkonten blieben offen | gilt nur für Beispielkonten; ohne Demobetrieb sperrt der Start sie | Im Test |
-| H1 | P1 | Hinweis | Fristen liefen ab Ereignis statt ab Ende des Schuljahrs; Konten von Eltern ohne Kind bleiben | Fristen angepasst; Konten ohne Kind: Frage F21 | In Arbeit |
+| H1 | P1 | Hinweis | Fristen liefen ab Ereignis statt ab Ende des Schuljahrs; Konten von Eltern ohne Kind bleiben | Fristen angepasst; Konten ohne Kind werden nach 3 Monaten gesperrt (F21, 28.12.2026), noch zu bauen (#38) | In Arbeit |
 | H2 | P1 | Hinweis | «Alle Sorgeberechtigten» zählt gesperrte Konten nicht mit | Lehrperson sieht einen Hinweis | Im Test |
 | H3 | P1 | Hinweis | Cookie ohne «Secure» hinter HTTPS möglich | bei `https` in `APP_URL` immer «Secure» | Im Test |
-| H4 | P1 | Hinweis | Aufrufe von Listen stehen nicht im Protokoll | Frage F22 | Offen |
+| H4 | P1 | Hinweis | Aufrufe von Listen stehen nicht im Protokoll | bestätigt: nur einzelne Kinder und Dokumente (F22, 28.12.2026); die Nachprüfung beurteilt es | Im Test |
 | H5 | P1 | Hinweis | Titel, Aufgabentexte und PDF liegen unverschlüsselt in Datenbank und Ablage | Datenträger und Sicherungen verschlüsseln (Betrieb) | Offen |
 | N1 | P2 | vor dem Echtbetrieb | Verlauf im Browser blieb nach abgelaufener Sitzung lesbar | Schlüssel verfällt auch auf der Seite «Anmelden» | Im Test |
 | N2 | P2 | vor dem Echtbetrieb | Auskunft durch die Administration liess beendete Beziehungen weg | nennt alles Gespeicherte, ohne Inhalte | Im Test |
@@ -60,6 +61,10 @@ die Umsetzung.
 | S8 | P3 | Hinweis | Bilder behielten Texte (PNG) und angehängte Videos (JPG) | beides wird entfernt; Angaben zum Verfasser in PDF bleiben | Im Test |
 | S9 | P3 | Hinweis | Frist der Kopien ausserhalb gilt nur mit dem Skript im selben Ordner | Betriebskonzept der Schule | Offen |
 | S10 | P3 | Hinweis | Sprache einer Person ging auf dem gleichen Gerät auf das nächste Konto über | Wahl nach der Anmeldung bleibt im Konto | Im Test |
+| V1 | P4 | vor dem Echtbetrieb | «Wer Ihre Angaben sieht» war unvollständig oder zu weit | Kenntnisnahmen, Sorgerecht, angeschlossene Programme und andere Lehrpersonen ergänzt | Im Test |
+| V2 | P4 | vor dem Echtbetrieb | Einsicht in Dokumente stand nicht im Protokoll, obwohl F22 das festhält | `document.viewed`, höchstens einmal je Stunde | Im Test |
+| V3 | P4 | vor dem Echtbetrieb | Zuteilung von Lehrpersonen zu Klassen stand nicht im Protokoll | `class.teacher_added` und `class.teacher_removed`, auch über die Schnittstelle | Im Test |
+| V4 | P4 | vor dem Echtbetrieb | Unterlagen sagten, alles Gelöschte bleibe nach dem Zurückspielen gelöscht | Text eingeschränkt: Einzelne Einträge sind erneut zu löschen | Im Test |
 
 Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen; N1–N3 bei B5, B4 und B8. B6 prüft der Job `container`. S1, S3–S5 prüft `SicherungTest`, S7 und S8 `AnhaengeTest`, S10 `SprachenTest`. Ohne eigenen Test: H2, H3, N4–N6, S2, S6.
 

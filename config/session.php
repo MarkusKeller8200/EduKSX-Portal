@@ -30,9 +30,12 @@ return [
     | to expire immediately when the browser is closed then you may
     | indicate that via the expire_on_close configuration option.
     |
+    | EduKSX: 720 Minuten sind die Obergrenze. Schon nach 480 Minuten ohne Nutzung meldet SessionTimeout aus eduksx/core
+    | ab; ein kleinerer Wert hier käme dem zuvor (F18).
+    |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    'lifetime' => (int) env('SESSION_LIFETIME', 720),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

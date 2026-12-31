@@ -30,7 +30,7 @@ foreach ($constants as $file => $block) {
     array_map($add, array_filter($m[1], fn (string $s): bool => preg_match('/^[a-z]+$/', $s) !== 1));
 }
 array_map($add, ['ungelesene Unterhaltung', 'ungelesene Unterhaltungen', 'Person', 'Personen', 'Kinder', 'Austausch', 'Schule', 'Information', 'Eltern', 'Lernende', 'Lehrperson',
-    'Entwickler']); // Fusszeile aus @eduksx/ui, siehe sprache.ts
+    'Entwickler', 'Unbefristet gültig']); // aus @eduksx/ui: Fusszeile und Rechteübersicht, siehe sprache.ts
 
 // Server: __('…') sowie Meldungen, welche die Ausgabe übersetzt (Status, Fehler, Rechte, Bezeichnungen)
 foreach ($files('app', '/\.php$/') as $file) {
@@ -56,8 +56,8 @@ array_map($add, array_diff($m[1], ['Neue Absenzmeldung', 'Neues Gesuch um Dispen
 preg_match_all("/=> \\['([^']+)', '([^']+)'\\]/u", (string) file_get_contents("{$root}/app/Support/Fehlerseite.php"), $m);
 array_map($add, [...$m[1], ...$m[2]]);
 $rights = (string) file_get_contents("{$root}/app/Konten/MeineRechte.php");
-preg_match("/'guardian' => .*?'teacher' =>/s", $rights, $family);
-preg_match_all("/'([A-ZÄÖÜ][^']+ [^']+)'/u", ($family[0] ?? '')."'Angaben lesen' 'Absenzen melden' 'Dokumente unterschreiben'", $m);
+preg_match_all("/'guardian' => .*?'teacher' =>/s", $rights, $family);
+preg_match_all("/'([A-ZÄÖÜ][^']+ [^']+)'/u", implode("\n", $family[0])."'Angaben lesen' 'Angeschlossene Programme der Schule: Absenzen und Unterschriften' 'Absenzen melden' 'Dokumente unterschreiben'", $m);
 array_map($add, $m[1]);
 foreach (['Http/Controllers/Auth/PasskeyController.php' => '/const \w+ = \[(.*?)\];/s', 'Http/Controllers/NachrichtenController.php' => '/const FILE_MESSAGES = \[(.*?)\];/s'] as $file => $pattern) {
     preg_match_all($pattern, (string) file_get_contents("{$root}/app/{$file}"), $lists);

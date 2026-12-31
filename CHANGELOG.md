@@ -6,6 +6,21 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- «Meine Rechte» zeigt zusätzlich, wer die eigenen Angaben sieht (#27)
+- Unterlagen für die Vorabkontrolle als Entwurf: Texte für das Formular, ISDS-Konzept, Vorlage der Rechtsgrundlagenanalyse (#3)
+
+### Geändert
+
+- Seitenübersicht mit Suche und «Meine Rechte» aus den Bausteinen von `@eduksx/ui` (#27)
+- Alle 27 gesammelten Fragen sind beantwortet und in Konzept und Folgenabschätzung nachgeführt; Folgearbeit in #32 bis #39
+
+### Behoben
+
+- Einsicht von Lehrpersonen in Dokumente und die Zuteilung zu Klassen stehen im Sicherheitsprotokoll
+- Im Container endete die Anmeldung schon nach 2 statt nach 8 Stunden ohne Nutzung
+
 ## [0.2.0] – 2026-12-28
 
 ### In Kürze

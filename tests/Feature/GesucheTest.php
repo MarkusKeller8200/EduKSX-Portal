@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Konten\MeineRechte;
 use App\Models\Absence;
 use App\Models\Notice;
 use App\Models\Student;
@@ -69,6 +70,19 @@ final class GesucheTest extends TestCase
         $this->actingAs($second)->get('/konto')->assertInertia(fn (AssertableInertia $p) => $p->where('rechte.bezug.0.darf', ['Angaben lesen'])->where('rechte.bezug.0.bis', today()->addMonth()->toDateString()));
         $this->actingAs($this->user())->get('/konto')->assertInertia(fn (AssertableInertia $p) => $p->has('rechte.bezug', 0));
         $this->actingAs($this->teacher)->get('/konto')->assertInertia(fn (AssertableInertia $p) => $p->where('rechte.bezug.0.name', 'Klasse 5a'));
+    }
+
+    /** «Wer Ihre Angaben sieht» (#27) folgt dem Zugriff: Die Schulleitung steht nur da, wenn sie über Gesuche entscheidet. */
+    public function test_meine_rechte_nennen_wer_die_eigenen_angaben_sieht(): void
+    {
+        $seen = fn (User $user): string => implode("\n", MeineRechte::for($user)['sieht']);
+        app(Settings::class)->set(['absenzen.schulleitung' => false]);
+        $this->assertStringNotContainsString('Schulleitung', $seen($this->parent));
+        app(Settings::class)->set(['absenzen.schulleitung' => true]);
+        $this->assertStringContainsString('Schulleitung: Ihre Gesuche', $seen($this->parent));
+        foreach (['guardian', 'student', 'teacher', 'principal', 'admin'] as $role) {
+            $this->assertStringContainsString('Schulverwaltung: ', $seen($this->user($role)));
+        }
     }
 
     private function report(string $kind, int $inDays = 20): Absence

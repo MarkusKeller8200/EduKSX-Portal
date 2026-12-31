@@ -31,7 +31,7 @@ final class StammdatenController extends Controller
         [$class, $created] = DB::transaction(function () use ($data, $ref): array {
             [$class, $created] = self::upsert(SchoolClass::class, $ref, array_intersect_key($data, ['name' => 1, 'school_year' => 1, 'is_active' => 1]));
             if (isset($data['teachers'])) {
-                $class->teachers()->syncWithPivotValues(array_map(fn (array $t): string => self::account($t['email'], $t['name'], 'teacher')->id, $data['teachers']), ['created_at' => now()]);
+                $class->assignTeachers(array_values(array_map(fn (array $t): string => self::account($t['email'], $t['name'], 'teacher')->id, $data['teachers'])));
             }
 
             return [$class, $created];

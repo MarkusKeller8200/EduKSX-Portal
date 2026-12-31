@@ -13,23 +13,24 @@ danach wird er geschlossen.
 
 - 0.2.0 enthält #5–#14, #19–#23, EduKSX-UI 0.18.0 (#26) und Blueprint 0.17.0. Tag und Release legt `release.yml` nach dem Merge von «Version 0.2.0» an.
 - Das nächste Release nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (110 Tests, rund 20 Sekunden).
+- Prüfen: `composer ci:check` (114 Tests, rund 20 Sekunden).
 
 **Offene Issues und ihr Status**
 
 | Issue | Meilenstein | Status | Inhalt / Testliste |
 | --- | --- | --- | --- |
-| #27 | 0.3.0 | `triage` | Seitenübersicht und «Meine Rechte» auf die Bausteine von EduKSX-UI |
-| #3 | 0.3.0 | `triage` | Entwurf der Folgenabschätzung liegt vor; prüfen und einreichen muss die Schule |
+| #27 | 0.3.0 | `_3 Beta-Test` | Seitenübersicht und «Meine Rechte» aus EduKSX-UI, freigegeben am 28.12.2026 |
+| #3 | 0.3.0 | `_2 in Arbeit` | [Unterlagen für die Vorabkontrolle](vorabkontrolle/README.md) liegen als Entwurf vor; prüfen, ergänzen und einreichen muss die Schule |
 | #17 | 0.3.0 | offen | Fremdkomponenten prüfen |
-| #29 | 0.3.0 | `triage` | Übersetzungen durch Fachleute prüfen (F27) |
+| #29 | 0.3.0 | `triage` | Übersetzungen durch Personen der Schule gegenlesen (F27) |
+| #32–#39 | 0.3.0 | `triage` | Folgearbeit aus den Antworten vom 28.12.2026, warten auf die Freigabe ([FRAGEN.md](FRAGEN.md)) |
 | #2 | 0.3.0 | offen | Kanal für Meilenstein-Befehle, keine Aufgabe |
 
 Dazu Pull Request 31 (Actions).
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
-**Aufgaben für die nächste Version:** siehe oben; weitere ergeben sich aus den Antworten in [FRAGEN.md](FRAGEN.md).
+**Aufgaben für die nächste Version:** siehe oben. Neue Fragen in [FRAGEN.md](FRAGEN.md) sammeln, ab F28.
 
 **Hinweise für die Arbeit**
 
@@ -54,6 +55,12 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-28 – Fragen beantwortet
+
+- Projektverantwortliche:r hat F1 bis F27 auf Karten beantwortet. Nachgeführt in FRAGEN, Konzept, Folgenabschätzung und Auflagen.
+- Neu: #32 bis #39 (`triage`), Änderung am Modulregister als EduKSX-Architektur #480, Unterlagen für die Vorabkontrolle (#3).
+- Umgesetzt: #27. Dabei behoben: Im Container endete die Anmeldung nach 2 Stunden ohne Nutzung, weil `SESSION_LIFETIME` fehlte.
 
 ### Sitzung 2026-12-28 – Version 0.2.0 abschliessen
 

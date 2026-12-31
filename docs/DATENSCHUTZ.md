@@ -13,7 +13,7 @@ Quelle bzw. Entscheid).
 
 Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
-> **DSFA bzw. Vorabkontrolle:** Wegen besonders schützenswerter Daten ist zu klären, ob eine Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nötig ist – dazu gibt es das Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären». Der Entwurf steht in [DATENSCHUTZ-FOLGENABSCHAETZUNG.md](DATENSCHUTZ-FOLGENABSCHAETZUNG.md).
+> **DSFA bzw. Vorabkontrolle:** Wegen besonders schützenswerter Daten ist zu klären, ob eine Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nötig ist – dazu gibt es das Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären». Der Entwurf steht in [DATENSCHUTZ-FOLGENABSCHAETZUNG.md](DATENSCHUTZ-FOLGENABSCHAETZUNG.md), die Unterlagen für die Einreichung in [vorabkontrolle/](vorabkontrolle/README.md).
 
 ## 1. Datenfluss
 
@@ -69,7 +69,7 @@ Zu klären:
 Umgesetzt in 0.2.0 (zu bestätigen):
 
 Rollen und Rechte: [KONZEPT-PORTAL.md](KONZEPT-PORTAL.md) Abschnitt 4 und [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md). Zweiter Faktor oder
-Passkey für alle ausser Lernenden. Zugriffe auf einzelne Kinder stehen im Protokoll, Aufrufe von Listen nicht (H4).
+Passkey für alle ausser Lernenden. Zugriffe von Lehrpersonen auf einzelne Kinder und Dokumente stehen im Protokoll, Aufrufe von Listen nicht (H4).
 
 Zu klären:
 
@@ -125,4 +125,14 @@ Zu klären:
 
 | Datum | Punkt | Entscheid | Quelle |
 | ----- | ----- | --------- | ------ |
-|       |       |           |        |
+| 28.12.2026 | Führung der Daten | Vorerst führt das Portal Noten, Prüfungen, Journal und Absenzen | [FRAGEN.md](FRAGEN.md) F2, Projektverantwortliche:r |
+| 28.12.2026 | Meldungen auf das Gerät | Push ohne Inhalt, je Person einzuschalten | [FRAGEN.md](FRAGEN.md) F4, Projektverantwortliche:r |
+| 28.12.2026 | Volljährigkeit | Zugang der Eltern endet, ausser das volljährige Kind stimmt freiwillig zu (#32) | [FRAGEN.md](FRAGEN.md) F5, Projektverantwortliche:r |
+| 28.12.2026 | Konto für Lernende | Die Schule entscheidet, keine Altersgrenze | [FRAGEN.md](FRAGEN.md) F6, Projektverantwortliche:r |
+| 28.12.2026 | Nachrichten von Lernenden | An Lehrpersonen erlaubt, Eltern sehen sie nicht | [FRAGEN.md](FRAGEN.md) F11, Projektverantwortliche:r |
+| 28.12.2026 | Fristen | 12 und 24 Monate, Löschen ab Werk aus | [FRAGEN.md](FRAGEN.md) F12, Projektverantwortliche:r |
+| 28.12.2026 | Anhänge | Prüfung auf Viren auf dem eigenen Server (#35) | [FRAGEN.md](FRAGEN.md) F13, Projektverantwortliche:r |
+| 28.12.2026 | Anmeldung | 8 Stunden ohne Nutzung, höchstens 12 Stunden | [FRAGEN.md](FRAGEN.md) F18, Projektverantwortliche:r |
+| 28.12.2026 | Elternkonten ohne Kind | Sperre nach 3 Monaten (#38) | [FRAGEN.md](FRAGEN.md) F21, Projektverantwortliche:r |
+| 28.12.2026 | Protokoll | Nur einzelne Kinder und Dokumente, keine Listen | [FRAGEN.md](FRAGEN.md) F22, Projektverantwortliche:r |
+| 28.12.2026 | Sicherung | Verschlüsselte Kopien in einen Speicher in der Schweiz (#39) | [FRAGEN.md](FRAGEN.md) F23, Projektverantwortliche:r |
