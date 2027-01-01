@@ -19,6 +19,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Geändert
 
+- `eduksx/core` auf 0.19.0 (bisher 0.12.0-beta.12), mit fünf Migrationen für Sicherheitsprotokoll und Servicekonten; sie laufen beim Start
 - Seitenübersicht mit Suche und «Meine Rechte» aus den Bausteinen von `@eduksx/ui` (#27)
 - Alle 27 gesammelten Fragen sind beantwortet und in Konzept und Folgenabschätzung nachgeführt; Folgearbeit in #32 bis #39
 
