@@ -34,7 +34,11 @@ Unter [Dokumente](/dokumente) das PDF lesen und mit dem Finger unterschreiben od
 
 ## Nachrichten mit Bildern und PDF
 
-An eine Nachricht passen bis zu drei Bilder oder PDF, zusammen höchstens 10 MB. Sehen können sie nur die Beteiligten der Unterhaltung. Der Aufnahmeort wird aus Fotos entfernt. Bitte keine Bilder anderer Kinder schicken.
+An eine Nachricht passen bis zu drei Bilder oder PDF, zusammen höchstens 10 MB. Sehen können sie nur die Beteiligten der Unterhaltung. Der Aufnahmeort wird aus Fotos entfernt. Die Schule prüft jede Datei auf Viren. PDF mit Passwort oder Schutz lassen sich nicht prüfen und werden abgewiesen. Bitte keine Bilder anderer Kinder schicken.
+
+## Umfragen und Termine
+
+Manche Mitteilungen enthalten eine Frage oder Termine, zum Beispiel für Elterngespräche. Tippen Sie auf eine Antwort, sie ist sofort gespeichert. Bis zur Frist können Sie ändern oder absagen. Ihre Antwort sieht nur die Lehrperson, auch der andere Elternteil sieht sie nicht. Vergebene Termine erscheinen nicht mehr. Die Uhrzeiten gelten am Ort der Schule.
 
 ## Noten und Journal
 
@@ -43,6 +47,8 @@ Neue Einträge tragen einen blauen Punkt. «Als gesehen bestätigen» ersetzt di
 ## Volljährige Lernende
 
 Ab dem Tag, den die Schule einträgt, in der Regel dem achtzehnten Geburtstag, entscheiden Lernende selbst. Sie melden ihre Absenzen und unterschreiben, und die Eltern sehen im Portal nichts mehr.
+
+**Eltern sollen weiter mitlesen?** Volljährige geben den Zugang unter [Konto](/konto#freigaben) frei, für jeden Elternteil einzeln. Das ist freiwillig und lässt sich jederzeit widerrufen. Eltern lesen dann nur. Nachrichten bleiben privat.
 
 ## Etwas funktioniert nicht?
 

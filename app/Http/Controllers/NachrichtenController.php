@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Dienste\Anhaenge;
 use App\Dienste\Nachrichten;
+use App\Dienste\Umfragen;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
@@ -34,7 +35,7 @@ final class NachrichtenController extends Controller
     {
         $user = $this->person($request);
         $page = max(1, $request->integer('seite', 1));
-        $rows = Nachrichten::withUnread($user)->with(['participants', 'student', 'schoolClass'])->orderByDesc('last_message_at')->orderBy('id')->forPage($page, self::PER_PAGE + 1)->get();
+        $rows = Nachrichten::withUnread($user)->with(['participants', 'student', 'schoolClass', 'poll'])->orderByDesc('last_message_at')->orderBy('id')->forPage($page, self::PER_PAGE + 1)->get();
 
         return Inertia::render('nachrichten/liste', [
             'unterhaltungen' => $rows->take(self::PER_PAGE)->map(fn (Conversation $c): array => [...self::head($c, $user), 'ungelesen' => (bool) $c->getAttribute('is_unread')])->all(),
@@ -63,8 +64,9 @@ final class NachrichtenController extends Controller
         ], ['an.required_without' => 'Bitte mindestens eine Person wählen.', ...self::FILE_MESSAGES]);
         if (($data['klasse'] ?? null) !== null) {
             abort_unless($user->isTeacher(), 403);
+            $poll = UmfragenController::fromForm($request);
             $class = $user->classes()->where('school_classes.is_active', true)->whereKey($data['klasse'])->firstOrFail();
-            $conversation = $this->messages->announce($user, $class, $data['gruppe'] ?? 'guardians', $data['betreff'], $data['body'], $this->files($request));
+            $conversation = $this->messages->announce($user, $class, $data['gruppe'] ?? 'guardians', $data['betreff'], $data['body'], $this->files($request), $poll);
 
             return redirect("/nachrichten/{$conversation->id}")->with('status', 'Die Mitteilung ist verschickt.');
         }
@@ -96,6 +98,8 @@ final class NachrichtenController extends Controller
             'kopf' => self::head($conversation, $user),
             'nachrichten' => $messages->map(fn (Message $m): array => ['id' => $m->id, 'eigene' => $m->sender_id === $user->id, 'von' => $m->sender->name ?? 'Gelöschtes Konto', 'text' => $m->body_encrypted, 'am' => $m->sent_at->toIso8601String(), 'anhaenge' => $m->attachments->map(fn (MessageAttachment $a): array => ['id' => $a->id, 'name' => $a->file_name_encrypted, 'bild' => $a->media_type !== 'application/pdf', 'groesse' => $a->file_size])->all()])->all(),
             'anhaenge' => $this->settings->enabled('nachrichten.anhaenge'),
+            'frage' => fn (): ?array => $own ? null : Umfragen::forRespondent($user, $conversation),
+            'auswertung' => fn (): ?array => $own ? Umfragen::forTeacher($user, $conversation) : null,
             'darfAntworten' => ($conversation->kind === 'direct' && Nachrichten::reachable($user, $conversation)) || ($conversation->kind === 'announcement' && $own),
             // Lesestand nur für die absendende Lehrperson, bei Mitteilungen nur als Zahl
             'gelesen' => $conversation->kind === 'announcement' && $own ? ['gelesen' => $others->filter(fn (User $u): bool => $u->getRelationValue('pivot')->last_read_at !== null)->count(), 'von' => $others->count()] : null,
@@ -136,7 +140,7 @@ final class NachrichtenController extends Controller
 
     private function find(User $user, string $id): Conversation
     {
-        return Nachrichten::visible($user)->with(['participants', 'student', 'schoolClass'])->findOrFail($id);
+        return Nachrichten::visible($user)->with(['participants', 'student', 'schoolClass', 'poll'])->findOrFail($id);
     }
 
     /** @return array<string, mixed> */
@@ -147,6 +151,6 @@ final class NachrichtenController extends Controller
             ? ($own ? "Klasse {$c->schoolClass?->name}" : ($c->participants->firstWhere('id', $c->created_by_id)->name ?? 'Schule'))
             : ($c->participants->firstWhere('id', '<>', $user->id)->name ?? 'Gelöschtes Konto');
 
-        return ['id' => $c->id, 'art' => $c->kind, 'betreff' => $c->subject_encrypted, 'mit' => $with, 'kind' => $c->student?->name(), 'am' => $c->last_message_at->toIso8601String()];
+        return ['id' => $c->id, 'art' => $c->kind, 'betreff' => $c->subject_encrypted, 'mit' => $with, 'kind' => $c->student?->name(), 'frage' => $c->poll?->kind, 'am' => $c->last_message_at->toIso8601String()];
     }
 }

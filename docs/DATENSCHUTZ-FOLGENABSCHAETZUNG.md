@@ -28,7 +28,7 @@ Akten der Schule. Rollenmodell, Protokoll und Sicherung aus `eduksx/core` beschr
 
 | Daten | Betroffene | Besondere Personendaten | Frist (Vorgabe, einstellbar) | Status |
 | --- | --- | --- | --- | --- |
-| Konto: Name, E-Mail, Rolle, Sprache, letzte Anmeldung | alle | nein | 12 Monate nach der Sperre; Elternkonten ohne Kind werden künftig nach 3 Monaten gesperrt (#38) | Im Test |
+| Konto: Name, E-Mail, Rolle, Sprache, letzte Anmeldung | alle | nein | 12 Monate nach der Sperre; Elternkonten ohne Kind werden nach 3 Monaten gesperrt (#38) | Im Test |
 | Name, Klasse, Datum der Volljährigkeit | Lernende | nein | 12 Monate nach dem Austritt | Im Test |
 | Beziehung mit Auskunfts- und Sorgerecht | Eltern, Lernende | möglich, lässt auf Familienverhältnisse schliessen | 12 Monate nach dem Ende | Im Test |
 | Absenzen mit Grund und Bemerkung | Lernende | ja, Gesundheit möglich | 12 Monate nach Ende des Schuljahrs | Im Test |
@@ -80,7 +80,7 @@ Schwere und Wahrscheinlichkeit: niedrig, mittel, hoch. «Rest» ist die Einschä
 | R6 | Jemand mit Zugang zum Server liest mit | hoch | mittel | Freitexte, Nachrichten, Anhänge und Unterschriften verschlüsselt. Noten, Titel und verschickte PDF nicht; der Betrieb hat den Schlüssel. Es bleibt der Vertrag mit dem Betrieb und die Verschlüsselung des Datenträgers | mittel | Offen (P4) |
 | R7 | Eltern schreiben Gesundheitsdaten in Nachrichten oder hängen Arztzeugnisse an | mittel | hoch | Hinweis, dass es keine Diagnose braucht; verschlüsselt; Frist; Anhänge abschaltbar; Grund einer Absenz nie in Meldungen | mittel | Im Test |
 | R8 | Fotos verraten Ort oder zeigen andere Kinder | mittel | hoch | Ort, Gerät und angehängte Videos werden entfernt; empfangen können nur Beteiligte. Was auf dem Bild ist, muss die Schule regeln. In PDF bleiben Angaben zum Verfasser | mittel | Offen (P8) |
-| R9 | Schadsoftware in einem PDF | mittel | niedrig | nur PDF, JPG und PNG, Art nach Inhalt bestimmt, höchstens 10 MB. **Es gibt noch keine Prüfung auf Viren**; beschlossen ist sie auf dem eigenen Server, ohne Weitergabe an Dritte (#35) | mittel | Offen (P8) |
+| R9 | Schadsoftware in einem PDF | mittel | niedrig | nur PDF, JPG und PNG, Art nach Inhalt bestimmt, höchstens 10 MB. Prüfung auf Viren auf dem eigenen Server, ohne Weitergabe an Dritte; ohne Prüfung wird nichts gespeichert (#35). Neue Schadsoftware erkennt sie nicht sicher | niedrig | Im Test |
 | R10 | Entscheide auf falscher Grundlage, z. B. falsche Note oder falsches Kind | mittel | mittel | Veröffentlichen als eigener Schritt, Verlauf der Änderungen, Berichtigung durch die Lehrperson | niedrig | Im Test |
 | R11 | Unterschrift wird bestritten oder von der falschen Person geleistet | mittel | niedrig | Prüfsumme des Dokuments, Konto und Zeitpunkt im Nachweis; für Formvorschriften nicht geeignet, bis EduKSX-Sign angebunden ist | mittel | Offen (P9) |
 | R12 | Daten gehen verloren | mittel | mittel | tägliche verschlüsselte Sicherung mit Dateien, Probelauf, Skript für einen neuen Rechner. Die Kopie ausserhalb und der Schlüssel liegen bei der Schule | niedrig | Offen (P10) |
@@ -135,14 +135,14 @@ Merkmale nach § 24 IDV und dem Merkblatt «Vorabkontrolle» (V 3.1, Oktober 202
 | P5 | Push über Dienste im Ausland, auch ohne Inhalt. Das Projekt will ihn, je Person einzuschalten (F4, 28.12.2026); zu beurteilen bleibt die Bekanntgabe ins Ausland | Fachperson | Offen |
 | P6 | Gleichwertiger Weg für Eltern ohne Portal | Schule | Offen |
 | P7 | Datenschutzerklärung und Impressum mit den Angaben der Schule | Schule | Offen |
-| P8 | Regeln für Fotos und Anhänge; Prüfung auf Viren ist beschlossen (F13, 28.12.2026), noch nicht gebaut (#35) | Schule, Projekt | Offen |
+| P8 | Regeln für Fotos und Anhänge; die Prüfung auf Viren ist gebaut (F13, #35) | Schule, Projekt | Offen |
 | P9 | Für welche Formulare genügt die einfache Unterschrift? Die Schule entscheidet je Dokument (F9, 28.12.2026) | Schule | Offen |
 | P10 | Wo liegen Kopien und Schlüssel der Sicherung? Beschlossen ist ein Speicher in der Schweiz (F23, 28.12.2026, #39); offen sind Anbieter, Vertrag, Aufbewahrung des Schlüssels und ein Probelauf mindestens einmal im Jahr | Schule | Offen |
 | P11 | Aufbewahrungsfristen und Anbietepflicht, danach Löschen einschalten. Vorgaben 12 und 24 Monate bestätigt (F12, 28.12.2026) | Schule, Archiv | Offen |
 | P12 | Übersetzungen gegenlesen, durch Personen der Schule (F27, 28.12.2026, #29) | Schule | Offen |
 | P13 | Lehrpersonen sehen, wie viele Eltern eine Mitteilung gelesen haben: im Umfang richtig? | Fachperson | Offen |
-| P14 | Volljährige Kinder dürfen den Eltern den Zugang freiwillig lassen (F5, 28.12.2026, #32): Form, Widerruf und Freiwilligkeit prüfen | Projekt, Fachperson | Offen |
-| P15 | Umfragen und Termine (#34), Import aus CSV (#37): vor dem Bau hier nachführen | Projekt | Offen |
+| P14 | Volljährige Kinder dürfen den Eltern den Zugang freiwillig lassen (F5, 28.12.2026, #32): gebaut je Elternteil, mit Passwort, im Protokoll und jederzeit widerrufbar; Form und Freiwilligkeit prüfen | Projekt, Fachperson | Offen |
+| P15 | Umfragen und Termine (#34) und Import aus CSV (#37) sind gebaut (Prüfung P6). Zu klären: Wer darf antworten (F29), woher stammt die Datei, wer prüft Auskunfts- und Sorgerecht vor dem Import und löscht sie danach auf dem eigenen Rechner? | Schule, Fachperson | Offen |
 
 ## 8. Nachführen und Quellen
 

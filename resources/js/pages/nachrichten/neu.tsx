@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Dateiwahl, dateifehler } from '@/components/anhaenge';
 import { Kopf, Leer } from '@/components/bausteine';
 import { Auswahl, Eingabe, Textfeld, Wahl } from '@/components/formular';
+import FrageErfassen, { KEINE_FRAGE } from '@/components/frage-erfassen';
 import { t } from '@/lib/sprache';
 
 type Kontakt = {
@@ -35,6 +36,7 @@ export default function Neu({
         betreff: '',
         body: '',
         dateien: [] as File[],
+        ...KEINE_FRAGE,
     });
     const fehler = form.errors as Record<string, string | undefined>;
     const sichtbar = kontakte.filter((k) =>
@@ -58,9 +60,30 @@ export default function Neu({
                     onSubmit={(e) => {
                         e.preventDefault();
                         form.transform(
-                            ({ an: personen, klasse, gruppe, ...rest }) =>
+                            ({
+                                an: personen,
+                                klasse,
+                                gruppe,
+                                frage,
+                                frage_bis,
+                                antworten,
+                                termine,
+                                ...rest
+                            }) =>
                                 anKlasse
-                                    ? { ...rest, klasse, gruppe }
+                                    ? {
+                                          ...rest,
+                                          klasse,
+                                          gruppe,
+                                          frage,
+                                          frage_bis,
+                                          ...(frage === 'choice'
+                                              ? { antworten }
+                                              : {}),
+                                          ...(frage === 'appointment'
+                                              ? { termine }
+                                              : {}),
+                                      }
                                     : { ...rest, an: personen },
                         );
                         form.post('/nachrichten');
@@ -191,6 +214,15 @@ export default function Neu({
                             dateien={form.data.dateien}
                             aendern={(d) => form.setData('dateien', d)}
                             fehler={dateifehler(fehler)}
+                        />
+                    ) : null}
+                    {anKlasse ? (
+                        <FrageErfassen
+                            daten={form.data}
+                            aendern={(neu) =>
+                                form.setData((d) => ({ ...d, ...neu }))
+                            }
+                            fehler={fehler}
                         />
                     ) : null}
                     <Button type="submit" size="lg" disabled={form.processing}>

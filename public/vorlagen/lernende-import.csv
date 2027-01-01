@@ -1,0 +1,4 @@
+﻿Schlüssel;Vorname;Nachname;Klasse;Schuljahr;Volljährig ab;E-Mail Lernende;Name Elternteil;E-Mail Elternteil;Beziehung;Auskunftsrecht;Sorgerecht;Gilt bis
+BEISPIEL-1;Mia;Muster;5a;2026/27;14.05.2034;;Kim Muster;kim.muster@schule.example;Elternteil;ja;ja;
+BEISPIEL-1;Mia;Muster;5a;2026/27;14.05.2034;;Robin Muster;robin.muster@schule.example;Elternteil;ja;nein;
+BEISPIEL-2;Noah;Probe;5a;2026/27;02.11.2033;noah.probe@schule.example;Alex Probe;alex.probe@schule.example;Elternteil;ja;ja;31.07.2030

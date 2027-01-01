@@ -58,15 +58,17 @@ final class Entzuege
             foreach (self::relations() as $key => $row) {
                 $today = $this->relations->get($key);
                 if ($today === null) {
-                    $count += in_array($key, $removed, true) ? DB::table('guardianships')->where('id', $row->id)->delete() : 0;
+                    // Ob eine Freigabe seither widerrufen wurde, lässt sich ohne die Zeile nicht sagen: neu zustimmen
+                    $count += in_array($key, $removed, true) ? DB::table('guardianships')->where('id', $row->id)->delete()
+                        : DB::table('guardianships')->where('id', $row->id)->whereNotNull('consented_at')->update(['consented_at' => null]);
 
                     continue;
                 }
                 $narrow = [
                     'can_view' => $row->can_view && $today->can_view, 'can_act' => $row->can_act && $today->can_act,
-                    'ends_on' => collect([$row->ends_on, $today->ends_on])->filter()->min(),
+                    'ends_on' => collect([$row->ends_on, $today->ends_on])->filter()->min(), 'consented_at' => $today->consented_at === null ? null : $row->consented_at,
                 ];
-                if ($narrow !== ['can_view' => $row->can_view, 'can_act' => $row->can_act, 'ends_on' => $row->ends_on]) {
+                if ($narrow !== ['can_view' => $row->can_view, 'can_act' => $row->can_act, 'ends_on' => $row->ends_on, 'consented_at' => $row->consented_at]) {
                     $count += DB::table('guardianships')->where('id', $row->id)->update($narrow);
                 }
             }
@@ -91,7 +93,7 @@ final class Entzuege
     /** @return Collection<string, stdClass> */
     private static function relations(): Collection
     {
-        return DB::table('guardianships')->get(['id', 'student_id', 'user_id', 'can_view', 'can_act', 'ends_on'])->keyBy(fn (stdClass $r): string => "{$r->student_id}:{$r->user_id}");
+        return DB::table('guardianships')->get(['id', 'student_id', 'user_id', 'can_view', 'can_act', 'ends_on', 'consented_at'])->keyBy(fn (stdClass $r): string => "{$r->student_id}:{$r->user_id}");
     }
 
     /** @return array<string, list<string>> */

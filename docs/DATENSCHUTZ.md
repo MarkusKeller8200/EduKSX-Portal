@@ -28,6 +28,8 @@ Umgesetzt in 0.2.0 (zu bestätigen):
 | Absenzen, Noten, Journal, Aufgaben | Eltern, Lehrpersonen oder Dienst | PostgreSQL, Freitexte verschlüsselt | Eltern, Lernende (nach Freigabe), Lehrpersonen der Klasse |
 | Dokumente, Unterschriften | Lehrperson, Unterzeichnende | Datei auf dem Server, Bild verschlüsselt | Unterzeichnende, Lehrperson |
 | Nachrichten, Bilder und PDF daran | Beteiligte | PostgreSQL bzw. Datei auf dem Server, verschlüsselt | nur Beteiligte |
+| Antworten auf Umfragen, gebuchte Termine (ab 0.3.0) | Eltern, Lernende | PostgreSQL, Text der Antworten verschlüsselt | nur die Lehrperson, die gefragt hat, und die Person selbst |
+| CSV-Datei für den Import (ab 0.3.0) | Administration | keine: wird gelesen und nicht aufbewahrt | niemand |
 | Gesuche um Dispensation | Eltern | PostgreSQL, Text verschlüsselt | Lehrpersonen der Klasse, je nach Einstellung die Schulleitung |
 
 Kein Geburtsdatum, keine AHV-Nummer, keine Adresse, keine Diagnose.
@@ -48,7 +50,7 @@ Umgesetzt in 0.2.0 (zu bestätigen):
 | --- | --- |
 | Gesperrte Konten, ausgetretene Lernende, beendete Beziehungen | 12 Monate |
 | Absenzen, Noten, Journal, Aufgaben | 12 Monate nach Ende des Schuljahrs |
-| Unterhaltungen mit Anhängen | 12 Monate nach der letzten Nachricht |
+| Unterhaltungen mit Anhängen, Umfragen und Terminen | 12 Monate nach der letzten Nachricht |
 | Dokumente mit Unterschriften | 24 Monate nach Abschluss, offene nach dem Versand |
 | Mitteilungen | 90 Tage |
 | Verlauf der Änderungen | 12 Monate |

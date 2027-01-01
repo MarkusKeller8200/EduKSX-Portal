@@ -1,4 +1,4 @@
-import { buttonClasses } from '@eduksx/ui';
+import { Alert, buttonClasses } from '@eduksx/ui';
 import {
     CalendarX,
     ChartNoAxesColumn,
@@ -11,7 +11,7 @@ import {
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Kindmarke, Leer, Stand, Zaehler } from '@/components/bausteine';
 import Einrichten from '@/components/einrichten';
-import { anzahl, frist, kindfarbe, zeitraum } from '@/lib/anzeige';
+import { anzahl, datum, frist, kindfarbe, zeitraum } from '@/lib/anzeige';
 import type { Absenz, Aufgabe, Kind } from '@/types/global';
 import { t } from '@/lib/sprache';
 
@@ -28,6 +28,7 @@ export default function Start({
     zuErledigen,
     kinder,
     ungelesen,
+    sperre,
 }: {
     zuErledigen: {
         titel: string;
@@ -37,6 +38,8 @@ export default function Start({
     }[];
     kinder: Karte[];
     ungelesen: number;
+    /** Tag, an dem das Konto ohne Kind gesperrt wird */
+    sperre: string | null;
 }) {
     const { auth } = usePage().props;
     const selbst = auth.user?.role === 'student';
@@ -46,6 +49,14 @@ export default function Start({
             <h1 className="mb-4">
                 {t('Guten Tag, :name', { name: auth.user?.name.split(' ')[0] })}
             </h1>
+            {sperre ? (
+                <Alert variant="warning" className="mb-4">
+                    {t(
+                        'Ihr Konto wird am :datum gesperrt, weil kein Kind damit verbunden ist. Brauchen Sie es noch, melden Sie sich bitte vorher bei der Schulverwaltung.',
+                        { datum: datum(sperre) },
+                    )}
+                </Alert>
+            ) : null}
             <Einrichten />
             {zuErledigen.length || ungelesen ? (
                 <section aria-labelledby="erledigen">

@@ -137,7 +137,7 @@ ENV
 schutz_pruefen() {
     local container besitzer port
     dc config --quiet || abbruch "docker/.env oder docker/compose.yaml ist ungültig."
-    for container in "$NAME" "$NAME-zeitplan" "$NAME-db"; do
+    for container in "$NAME" "$NAME-zeitplan" "$NAME-viren" "$NAME-db"; do
         docker container inspect "$container" > /dev/null 2>&1 || continue
         besitzer="$(docker container inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$container")"
         [ "$besitzer" = "$NAME" ] \

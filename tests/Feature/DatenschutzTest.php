@@ -53,7 +53,7 @@ final class DatenschutzTest extends TestCase
         $preview = array_column(app(Loeschfristen::class)->run(true), 'anzahl', 'was');
         $this->artisan('portal:loeschfristen')->assertSuccessful();
         $this->assertSame([0, 0, 0, 0], $counts());
-        $this->assertSame([1, 2, 2], [$preview['Absenzen'], $preview['Unterhaltungen'], $preview['Dokumente mit Unterschriften']]);
+        $this->assertSame([1, 4, 2], [$preview['Absenzen'], $preview['Unterhaltungen'], $preview['Dokumente mit Unterschriften']]);
         $this->assertGreaterThan(0, Student::query()->count());
     }
 

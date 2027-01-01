@@ -36,6 +36,7 @@ Status an jedem Punkt: Offen · In Arbeit · Im Test · 🟢 Erledigt. «Im Test
 | --- | --- | --- | --- | --- |
 | Eltern, Lernende, Schule | Portal | Anmeldung, Angaben, Dateien | HTTPS, zweiter Faktor oder Passkey (Lernende freiwillig) | Im Test; HTTPS Offen (**[Betrieb]**) |
 | Module der Schule | Portal | Klassen, Beziehungen, Schuldaten, Entscheide | Dienstkonto mit einzeln erteilten Rechten, HTTPS | Im Test |
+| Virenprüfung | `database.clamav.net` (Ausland) | Abruf neuer Virendefinitionen | keine Dateien, keine Personendaten; der Anbieter sieht die Adresse des Servers | Im Test |
 | Portal | Push-Dienst des Browsers (Ausland) | leere Meldung an die Adresse des Geräts | kein Name, kein Inhalt; nur bekannte Dienste | Im Test |
 | Portal | E-Mail-Versand | E-Mail-Adresse, neutraler Text, Link | **[Betrieb]**: Anbieter, Vertrag, Verschlüsselung | Offen |
 | Portal | Kopie der Sicherung | alles, verschlüsselt | nur mit dem privaten Schlüssel lesbar; Speicher in der Schweiz (#39) | Offen |
@@ -89,11 +90,11 @@ zusammengezogen ([FORMULAR-DSFA.md](FORMULAR-DSFA.md), Ziffern 3 und 4). Status:
 | M1 | Anmeldung | nur mit Einladung; zweiter Faktor oder Passkey, für Lernende freiwillig; Schutz vor Fehlversuchen | Anwendung | B | Im Test |
 | M2 | Sitzung | Ende nach 8 Stunden ohne Nutzung, spätestens nach 12 Stunden; Bestätigung vor heiklen Schritten | Anwendung | B | Im Test |
 | M3 | Zugriff | jede Abfrage auf dem Server geprüft; fremde Kennung ergibt «nicht gefunden» | Anwendung | A | Im Test |
-| M4 | Beziehungen | Auskunfts- und Sorgerecht getrennt und befristet; Ende mit der Volljährigkeit | Anwendung, Schule | A | Im Test |
+| M4 | Beziehungen | Auskunfts- und Sorgerecht getrennt und befristet; Ende mit der Volljährigkeit, danach nur mit widerrufbarer Zustimmung des Kindes (#32) | Anwendung, Schule | A | Im Test |
 | M5 | Trennung der Aufgaben | Administration verwaltet und sieht keine Inhalte; Schulleitung sieht nur Gesuche | Anwendung | A, C | Im Test |
 | M6 | Verschlüsselung in der Anwendung | Freitexte, Nachrichten, Anhänge und Bild der Unterschrift. Nicht verschlüsselt: Noten, Titel, Aufgabentexte, PDF der Schule | Anwendung | C | Im Test |
 | M7 | Verschlüsselung der Datenträger | gleicht aus, was M6 nicht abdeckt | Betrieb | C | Offen |
-| M8 | Dateien | nur PDF, JPG und PNG nach Inhalt geprüft, Grösse begrenzt; Ort und Gerät entfernt; Virenprüfung folgt (#35) | Anwendung | D | Im Test, Virenprüfung Offen |
+| M8 | Dateien | nur PDF, JPG und PNG nach Inhalt geprüft, Grösse begrenzt; Ort und Gerät entfernt; Virenprüfung auf dem eigenen Server, ohne sie wird nichts gespeichert (#35) | Anwendung | D | Im Test |
 | M9 | Meldungen | ohne Inhalt; keine persönlichen Daten im Speicher der App | Anwendung | B, D | Im Test |
 | M10 | Protokoll | Einsicht von Lehrpersonen in einzelne Kinder und Dokumente, Änderungen von Konten, Beziehungen und Zuteilung zu Klassen, Exporte; ohne Inhalte. Listen stehen nicht im Protokoll (Entscheid F22) | Anwendung | A, C | Im Test |
 | M11 | Technische Protokolle | ohne IP-Adresse, Suchbegriffe und Links mit Geheimnissen | Anwendung, Betrieb | C | Im Test; Webserver Offen |

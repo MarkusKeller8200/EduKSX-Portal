@@ -25,6 +25,16 @@ class Student extends Grundlage
 
     protected $casts = ['of_age_on' => 'date:Y-m-d', 'is_active' => 'boolean'];
 
+    /** Zugestimmt hat die volljährige Person hinter dem Konto: Mit einem anderen Konto oder wieder minderjährig gilt es nicht mehr. */
+    protected static function booted(): void
+    {
+        static::updated(function (Student $s): void {
+            if ($s->wasChanged('user_id') || ($s->wasChanged('of_age_on') && ! $s->isOfAge())) {
+                $s->guardianships()->whereNotNull('consented_at')->get()->each(fn (Guardianship $g): bool => $g->update(['consented_at' => null]));
+            }
+        });
+    }
+
     /** @return BelongsTo<SchoolClass, $this> */
     public function schoolClass(): BelongsTo
     {

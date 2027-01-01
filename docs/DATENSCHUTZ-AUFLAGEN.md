@@ -21,11 +21,13 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P2 | 2026-12-24 | Nachprüfung der Behebung am Code (Commit f380e45) | unbedenklich mit Auflagen | N1–N6 |
 | P3 | 2026-12-24 | Umsetzung #19–#23 (Sicherung, Rechte, Gesuche, Anhänge, Sprachen), vor dem Pull Request | unbedenklich mit Auflagen | S1–S10 |
 | P4 | 2026-12-28 | «Wer Ihre Angaben sieht» (#27), Dauer der Anmeldung, Unterlagen für die Vorabkontrolle (#3), vor dem Pull Request | unbedenklich mit Auflagen | V1–V4 |
+| P5 | 2026-12-31 | Freigabe durch Volljährige (#32), Virenprüfung (#35), Elternkonten ohne Kind (#38), vor dem Pull Request | unbedenklich mit Auflagen | W1–W12 |
+| P6 | 2026-12-31 | Umfragen und Termine (#34), Import aus CSV (#37), Sprachen (#33), vor dem Pull Request | unbedenklich mit Auflagen | X1–X6 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6, S1–S10 und V1–V4 ist noch nicht nachgeprüft.
+**Nicht geprüft:** Rechtsgrundlagen, Datenschutz-Folgenabschätzung, Hosting, Proxy, Backups, CI, Abhängigkeiten und `eduksx/core`. Die Behebung von N1–N6, S1–S10, V1–V4, W1–W12 und X1–X6 ist noch nicht nachgeprüft.
 
 ## Auflagen
 
@@ -40,7 +42,7 @@ die Umsetzung.
 | B7 | P1 | vor dem Echtbetrieb | Ohne Datum der Volljährigkeit behielten Eltern den Zugang | Datum ist Pflicht, auch in der Schnittstelle | Im Test |
 | B8 | P1 | vor dem Echtbetrieb | Lehrpersonen sahen Unterhaltungen und Unterschriften nach Abgabe der Klasse | Zugang endet mit der Klasse | Im Test |
 | B9 | P1 | vor dem Echtbetrieb | Demobetrieb lockerte den zweiten Faktor für alle Konten, Beispielkonten blieben offen | gilt nur für Beispielkonten; ohne Demobetrieb sperrt der Start sie | Im Test |
-| H1 | P1 | Hinweis | Fristen liefen ab Ereignis statt ab Ende des Schuljahrs; Konten von Eltern ohne Kind bleiben | Fristen angepasst; Konten ohne Kind werden nach 3 Monaten gesperrt (F21, 28.12.2026), noch zu bauen (#38) | In Arbeit |
+| H1 | P1 | Hinweis | Fristen liefen ab Ereignis statt ab Ende des Schuljahrs; Konten von Eltern ohne Kind bleiben | Fristen angepasst; Konten ohne Kind werden nach 3 Monaten gesperrt (F21, #38) | Im Test |
 | H2 | P1 | Hinweis | «Alle Sorgeberechtigten» zählt gesperrte Konten nicht mit | Lehrperson sieht einen Hinweis | Im Test |
 | H3 | P1 | Hinweis | Cookie ohne «Secure» hinter HTTPS möglich | bei `https` in `APP_URL` immer «Secure» | Im Test |
 | H4 | P1 | Hinweis | Aufrufe von Listen stehen nicht im Protokoll | bestätigt: nur einzelne Kinder und Dokumente (F22, 28.12.2026); die Nachprüfung beurteilt es | Im Test |
@@ -65,7 +67,25 @@ die Umsetzung.
 | V2 | P4 | vor dem Echtbetrieb | Einsicht in Dokumente stand nicht im Protokoll, obwohl F22 das festhält | `document.viewed`, höchstens einmal je Stunde | Im Test |
 | V3 | P4 | vor dem Echtbetrieb | Zuteilung von Lehrpersonen zu Klassen stand nicht im Protokoll | `class.teacher_added` und `class.teacher_removed`, auch über die Schnittstelle | Im Test |
 | V4 | P4 | vor dem Echtbetrieb | Unterlagen sagten, alles Gelöschte bleibe nach dem Zurückspielen gelöscht | Text eingeschränkt: Einzelne Einträge sind erneut zu löschen | Im Test |
+| W1 | P5 | vor dem Echtbetrieb | Freigabe lebte wieder auf, wenn eine beendete Beziehung verlängert wurde | nach dem Ende ist neu zuzustimmen | Im Test |
+| W2 | P5 | vor dem Echtbetrieb | Freigabe galt nach einem Wechsel des Kontos der lernenden Person weiter | verfällt beim Wechsel des Kontos und wenn die Person wieder als minderjährig gilt | Im Test |
+| W3 | P5 | vor dem Echtbetrieb | Zurückspielen brachte eine Freigabe zurück, wenn die Beziehung heute fehlt | Freigabe wird dann entfernt | Im Test |
+| W4 | P5 | vor dem Echtbetrieb | Eltern Volljähriger ohne Freigabe wären gesperrt worden, eine spätere Freigabe unmöglich | Beziehung zu einem volljährigen Kind an der Schule hält das Konto offen (F28) | Im Test |
+| W5 | P5 | vor dem Echtbetrieb | Kürzere Frist rückte die Sperre vor den angekündigten Tag | der angekündigte Tag ist gespeichert, früher wird nie gesperrt | Im Test |
+| W6 | P5 | vor dem Echtbetrieb | Verschlüsselte PDF galten als geprüft, auch jene, die sich ohne Passwort öffnen | werden abgewiesen | Im Test |
+| W7 | P5 | Hinweis | Früher erhaltene Mitteilungen an die Klasse bleiben Eltern nach Volljährigkeit und Widerruf lesbar | gewollt: Sie nennen kein einzelnes Kind; Nachträge enden | Im Test |
+| W8 | P5 | Hinweis | Bild der Unterschrift konnte angehängte Daten enthalten | nur die Abschnitte des Bildes werden gespeichert | Im Test |
+| W9 | P5 | Hinweis | Freigabe für ein gesperrtes Konto war möglich | abgewiesen | Im Test |
+| W10 | P5 | Hinweis | Text der Freigabe nannte die Grenze des Widerrufs nicht, die Fassung war nicht festgehalten | Satz ergänzt, Fassung steht im Protokoll, Auskunft nennt Freigaben auch nach dem Austritt | Im Test |
+| W11 | P5 | Hinweis | Folgenabschätzung und Konzept nannten die Funktionen als nicht gebaut | nachgeführt | Im Test |
+| W12 | P5 | Hinweis | ClamAV holt Definitionen aus dem Ausland; der Anbieter erfährt die Adresse des Servers | keine Personendaten; bei Bedarf eigener Spiegel im Netz der Schule | Im Test |
+| X1 | P6 | vor dem Echtbetrieb | Ein wiederverwendeter Schlüssel im Import hätte ein Kind still durch ein anderes ersetzt | anderer Name und anderes Datum sind ein Fehler, ein anderer Name ein Hinweis mit Warnung | Im Test |
+| X2 | P6 | vor dem Echtbetrieb | Neue Beziehungen und Konten zu bestehenden Kindern fielen in der Vorschau nicht auf | Warnung «mehr Zugang», zuoberst und aufgeklappt; Klassenwechsel stehen als Änderung ohne Warnung da | Im Test |
+| X3 | P6 | vor dem Echtbetrieb | Nach Abgabe der Klasse konnte die Lehrperson Umfragen beenden und Termine freigeben | nur noch mit aktiver Zuteilung zur Klasse | Im Test |
+| X4 | P6 | Hinweis | Ohne Auskunftsrecht blieb lesbar, welche Termine frei sind | nur noch der eigene Termin | Im Test |
+| X5 | P6 | Hinweis | Antworten und Buchen genügt das Auskunftsrecht | als Annahme F29 festgehalten, Entscheid offen | Offen |
+| X6 | P6 | Hinweis | Ein Datenbankfehler beim Import hätte Namen ins Protokoll des Servers geschrieben | nur der Fehlercode wird festgehalten | Im Test |
 
-Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen; N1–N3 bei B5, B4 und B8. B6 prüft der Job `container`. S1, S3–S5 prüft `SicherungTest`, S7 und S8 `AnhaengeTest`, S10 `SprachenTest`. Ohne eigenen Test: H2, H3, N4–N6, S2, S6.
+Tests: `tests/Feature/AuflagenTest.php`, je mit der Nummer im Namen; N1–N3 bei B5, B4 und B8. B6 prüft der Job `container`. S1, S3–S5 prüft `SicherungTest`, S7 und S8 `AnhaengeTest`, S10 `SprachenTest`, W1, W2 und W9 `FreigabeTest`, W3 `SicherungTest`, W4 und W5 `OhneKindTest`, W6 `AnhaengeTest`. Ohne eigenen Test: H2, H3, N4–N6, S2, S6.
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

@@ -24,6 +24,13 @@ return [
     'csp_enforce' => (bool) env('PORTAL_CSP_ENFORCE', true),
     // Nur mit erfundenen Daten: zweiter Faktor freiwillig, Beispielkonten auf der Anmeldeseite, Hinweisband
     'demo' => (bool) env('PORTAL_DEMO', false),
+    // Virenprüfung (docker/compose.yaml «viren»). Ohne Adresse werden Dateien abgewiesen, nie ungeprüft gespeichert
+    'viren' => [
+        'host' => (string) env('PORTAL_VIREN_HOST', ''),
+        'port' => (int) env('PORTAL_VIREN_PORT', 3310),
+        // Sekunden; so lange dauert höchstens auch das Neuladen der Definitionen
+        'timeout' => (int) env('PORTAL_VIREN_TIMEOUT', 45),
+    ],
     'push' => [
         // Push-Dienste von Chrome/Edge/Android, Firefox, Safari und Windows; andere Adressen lehnt der Server ab
         'hosts' => ['fcm.googleapis.com', 'updates.push.services.mozilla.com', '.push.apple.com', '.notify.windows.com'],

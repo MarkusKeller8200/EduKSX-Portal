@@ -15,7 +15,7 @@ final class Sprachen
     public const COOKIE = 'portal_sprache';
 
     /** Code => Name in der Sprache selbst */
-    public const ALL = ['de' => 'Deutsch', 'en' => 'English', 'sq' => 'Shqip', 'pt' => 'Português', 'it' => 'Italiano'];
+    public const ALL = ['de' => 'Deutsch', 'en' => 'English', 'sq' => 'Shqip', 'pt' => 'Português', 'it' => 'Italiano', 'tr' => 'Türkçe', 'sr' => 'Srpski', 'es' => 'Español'];
 
     /** @return array<string, string> leer: keine Auswahl anbieten */
     public static function offered(?User $user): array
@@ -48,7 +48,7 @@ final class Sprachen
     {
         $code = app()->getLocale();
 
-        return $code === 'de' ? 'de-CH' : $code;
+        return ['de' => 'de-CH', 'sr' => 'sr-Latn'][$code] ?? $code;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdministrationController;
 use App\Http\Controllers\Admin\DienstkontenController;
+use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\KlassenController;
 use App\Http\Controllers\Admin\KontenController;
 use App\Http\Controllers\Admin\LernendeController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Auth\PasskeyController;
 use App\Http\Controllers\Auth\PasswortController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DokumentController;
+use App\Http\Controllers\FreigabenController;
 use App\Http\Controllers\GeraeteController;
 use App\Http\Controllers\GesucheController;
 use App\Http\Controllers\InfoController;
@@ -20,6 +22,7 @@ use App\Http\Controllers\MitteilungenController;
 use App\Http\Controllers\NachrichtenController;
 use App\Http\Controllers\SpracheController;
 use App\Http\Controllers\StartController;
+use App\Http\Controllers\UmfragenController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', StartController::class)->name('start');
@@ -74,6 +77,10 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/zwei-faktor', 'confirmSecondFactor')->name('konto.zwei-faktor.bestaetigen');
         Route::post('/zwei-faktor/codes', 'renewCodes')->name('konto.zwei-faktor.codes');
     });
+    Route::controller(FreigabenController::class)->prefix('konto/freigaben')->middleware(['zweiter-faktor', 'rolle:student'])->whereUuid('beziehung')->group(function (): void {
+        Route::post('/{beziehung}', 'store')->middleware('throttle:freigaben')->name('konto.freigaben.erteilen');
+        Route::delete('/{beziehung}', 'destroy')->middleware('throttle:schreiben')->name('konto.freigaben.widerrufen');
+    });
     Route::controller(PasskeyController::class)->prefix('konto/passkeys')->middleware('bestaetigt')->group(function (): void {
         Route::get('/bestaetigen', 'confirmed')->name('konto.passkeys.bestaetigen');
         Route::post('/optionen', 'options')->block()->name('konto.passkeys.optionen');
@@ -108,6 +115,8 @@ Route::prefix('admin')->middleware(['auth', 'zweiter-faktor', 'can:administratio
         });
         Route::controller(LernendeController::class)->prefix('lernende')->whereUuid(['person', 'beziehung'])->group(function (): void {
             Route::post('/', 'store')->name('admin.lernende.anlegen');
+            Route::get('/import', [ImportController::class, 'show'])->name('admin.import');
+            Route::post('/import', [ImportController::class, 'store'])->name('admin.import.uebernehmen');
             Route::put('/{person}', 'update')->name('admin.lernende.speichern');
             Route::put('/{person}/beziehungen', 'saveRelation')->name('admin.beziehung.speichern');
             Route::delete('/{person}/beziehungen/{beziehung}', 'removeRelation')->name('admin.beziehung.entfernen');
@@ -160,6 +169,11 @@ Route::middleware(['auth', 'zweiter-faktor', 'rolle:guardian,student,teacher'])-
             Route::post('/', 'store')->name('nachrichten.senden');
             Route::post('/{unterhaltung}', 'reply')->name('nachrichten.antworten');
         });
+    });
+    Route::controller(UmfragenController::class)->prefix('nachrichten/{unterhaltung}')->middleware('throttle:schreiben')->whereUuid(['unterhaltung', 'antwort'])->group(function (): void {
+        Route::put('/umfrage', 'answer')->middleware('rolle:guardian,student')->name('nachrichten.umfrage.antworten');
+        Route::post('/umfrage/beenden', 'close')->middleware('rolle:teacher')->name('nachrichten.umfrage.beenden');
+        Route::delete('/umfrage/{antwort}', 'release')->middleware('rolle:teacher')->name('nachrichten.umfrage.freigeben');
     });
 });
 

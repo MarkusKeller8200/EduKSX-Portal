@@ -13,18 +13,20 @@ Alle Namen auf den Bildern sind erfunden.
 
 ## Was es kann
 
-- **Eltern:** Absenzen melden, Noten und Prüfungen, Journal, Aufgaben, Dokumente mit dem Finger unterschreiben, Nachrichten mit Bildern und PDF.
-  Bedienung auf Deutsch, Englisch, Albanisch, Portugiesisch oder Italienisch.
-- **Lernende:** dieselben Bereiche für sich selbst, ab Volljährigkeit mit allen Rechten.
-- **Lehrpersonen:** erfassen, Absenzen bestätigen, Dokumente verschicken, Nachrichten an Einzelne und Klassen.
+- **Eltern:** Absenzen melden, Noten und Prüfungen, Journal, Aufgaben, Dokumente mit dem Finger unterschreiben, Nachrichten mit Bildern und PDF,
+  Umfragen beantworten und Gesprächstermine buchen. Bedienung auf Deutsch, Englisch, Albanisch, Portugiesisch, Italienisch, Türkisch,
+  Serbisch oder Spanisch.
+- **Lernende:** dieselben Bereiche für sich selbst, ab Volljährigkeit mit allen Rechten; dann entscheiden sie selbst, ob die Eltern noch mitlesen.
+- **Lehrpersonen:** erfassen, Absenzen bestätigen, Dokumente verschicken, Nachrichten, Umfragen und Termine an Klassen.
 - **Schulleitung:** entscheidet auf Wunsch der Schule über Gesuche um Dispensation, sieht sonst nichts.
-- **Administration:** Konten, Klassen, Beziehungen, Dienstkonten, Protokoll. Inhalte zu Kindern sieht sie nicht.
+- **Administration:** Konten, Klassen, Beziehungen (auch als CSV-Import), Dienstkonten, Protokoll. Inhalte zu Kindern sieht sie nicht.
 - **App:** auf Handy und Computer installierbar, mit Meldungen ohne Inhalt auf dem Sperrbildschirm.
 - **Schnittstelle:** `/api/v1` für Fachmodule und Connectors, beschrieben unter `/api/docs`.
 
 ## Lokal installieren
 
-Voraussetzung ist Docker mit Compose und Git, unter Windows Docker Desktop und Git for Windows.
+Voraussetzung ist Docker mit Compose und Git, unter Windows Docker Desktop und Git for Windows. Der Rechner braucht
+rund 2 GB freien Arbeitsspeicher; davon belegt die Virenprüfung 1 bis 1,5 GB.
 
 ```bash
 bash scripts/portal-aktualisieren.sh --demo          # erster Start mit erfundener Schule
@@ -41,8 +43,13 @@ der Ausgabe (meist <http://localhost:8080>), Einstellungen in `docker/.env`.
 führt direkt zum Setzen des eigenen Passworts. Danach die Datei löschen; sonst entfernt sie der nächste Lauf. Die Adresse des
 ersten Kontos lässt sich mit `PORTAL_ADMIN_EMAIL=…` vor dem Aufruf bestimmen.
 
-Beispielkonten im Demobetrieb: `eltern@`, `lernende@`, `lehrperson@`, `schulleitung@` und `admin@portal.example`, Passwort `portal-demo-2026`.
+Beispielkonten im Demobetrieb: `eltern@`, `lernende@`, `volljaehrig@`, `lehrperson@`, `schulleitung@` und `admin@portal.example`, Passwort `portal-demo-2026`.
 Meldungen auf das Gerät und die Installation als App verlangen HTTPS oder `localhost`.
+
+**Virenprüfung:** Der Container `eduksx-portal-viren` (ClamAV) prüft Anhänge und Dokumente. Nach dem Start braucht er etwa eine
+Minute; bis dahin und bei einem Ausfall weist das Portal Dateien ab. Neue Definitionen holt er viermal am Tag von
+`database.clamav.net`, Dateien verlassen den Rechner nie. Den Stand zeigt «Betrieb», testen lässt er sich mit
+`docker exec -u www-data eduksx-portal php artisan portal:viren`.
 
 ## Sichern und zurückspielen
 

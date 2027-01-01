@@ -9,11 +9,14 @@ export default function Gesehen({
     titel,
     gesehen,
     gesehenVon,
+    darf = true,
 }: {
     adresse: string;
     titel: string;
     gesehen: boolean;
     gesehenVon: string[];
+    /** Eltern volljähriger Lernender lesen nur */
+    darf?: boolean;
 }) {
     const { auth } = usePage().props;
     if (auth.user?.role === 'teacher') {
@@ -26,6 +29,9 @@ export default function Gesehen({
                     : t('Noch von niemandem als gesehen bestätigt')}
             </p>
         );
+    }
+    if (!darf) {
+        return null;
     }
     return gesehen ? (
         <Badge cls="erfolg" sym="✓" text={t('gesehen')} />

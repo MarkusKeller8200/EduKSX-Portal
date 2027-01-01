@@ -25,10 +25,12 @@ export default function Resultate({
     kind,
     geschwister,
     resultate,
+    darfBestaetigen,
 }: {
     kind: Kind;
     geschwister: Kind[];
     resultate: Resultat[];
+    darfBestaetigen: boolean;
 }) {
     const [fach, setFach] = useState('');
     const faecher = [...new Set(resultate.map((r) => r.fach))].sort((a, b) =>
@@ -81,6 +83,7 @@ export default function Resultate({
                                             titel={r.titel}
                                             gesehen={r.gesehen}
                                             gesehenVon={r.gesehenVon}
+                                            darf={darfBestaetigen}
                                         />
                                     ) : (
                                         <Badge

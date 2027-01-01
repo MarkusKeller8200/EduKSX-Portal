@@ -1,7 +1,7 @@
 # Fragen an Projektverantwortliche:r
 
-Stand: 2026-12-28. Projektverantwortliche:r hat am 28.12.2026 alle 27 Fragen beantwortet. «Erledigt» heisst: beantwortet. Was noch zu
-bauen ist, steht als Issue im Meilenstein 0.3.0 mit `triage`; umgesetzt wird es nach der Freigabe. Neue Fragen kommen mit der nächsten
+Stand: 2026-12-31. Projektverantwortliche:r hat am 28.12.2026 die Fragen F1 bis F27 beantwortet. «Erledigt» heisst: beantwortet. Was noch zu
+bauen ist, steht als Issue im Meilenstein 0.3.0; umgesetzt wird es nach der Freigabe. Neue Fragen kommen mit der nächsten
 Nummer dazu.
 
 ## Zuerst zu klären
@@ -17,7 +17,7 @@ Nummer dazu.
 
 | Nr. | Frage | Antwort | Umsetzung | Status |
 | --- | --- | --- | --- | --- |
-| F5 | Endet der Zugang der Eltern mit der Volljährigkeit am selben Tag? | ja, ausser das volljährige Kind stimmt freiwillig zu | Ende am selben Tag umgesetzt, Zustimmung folgt mit [#32](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/32) | 🟢 Erledigt |
+| F5 | Endet der Zugang der Eltern mit der Volljährigkeit am selben Tag? | ja, ausser das volljährige Kind stimmt freiwillig zu | Ende am selben Tag umgesetzt, Zustimmung mit [#32](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/32) | 🟢 Erledigt |
 | F6 | Ab welchem Alter erhalten Lernende ein eigenes Konto? | die Schule entscheidet, keine Altersgrenze | umgesetzt; Konto nur mit Einladung | 🟢 Erledigt |
 | F7 | Wer entscheidet Gesuche um Dispensation, Lehrperson oder Schulleitung? | ab Werk die Lehrperson, umstellbar auf die Schulleitung | umgesetzt | 🟢 Erledigt |
 | F8 | Zwei Jokertage je Schuljahr mit Stichtag 1. August? | ja, Anzahl einstellbar | umgesetzt | 🟢 Erledigt |
@@ -39,9 +39,12 @@ Nummer dazu.
 | F18 | Wie lange bleibt man in der App angemeldet? | 8 Stunden ohne Nutzung, höchstens 12 Stunden | umgesetzt | 🟢 Erledigt |
 | F19 | Braucht es einen Import von Klassen und Konten aus CSV? | ja, mit Vorschau | [#37](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/37) | 🟢 Erledigt |
 | F20 | Soll die Schnittstelle gleichzeitige Änderungen abweisen (`If-Match`)? | nein, der letzte Stand gilt | umgesetzt | 🟢 Erledigt |
-| F21 | Was geschieht mit Konten von Eltern, deren Kind ausgetreten ist? | nach 3 Monaten automatisch sperren, danach läuft die Löschfrist | [#38](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/38); bis dahin sperrt die Administration | 🟢 Erledigt |
+| F21 | Was geschieht mit Konten von Eltern, deren Kind ausgetreten ist? | nach 3 Monaten automatisch sperren, danach läuft die Löschfrist | [#38](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/38); umgesetzt mit Ankündigung | 🟢 Erledigt |
 | F22 | Sollen auch Aufrufe von Listen ins Protokoll? | nein, nur einzelne Kinder und Dokumente | umgesetzt | 🟢 Erledigt |
 | F23 | Wohin und wie oft wird gesichert, und wer bewahrt den Schlüssel auf? | verschlüsselte Kopien in einen Speicher in der Schweiz | [#39](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/39); Anbieter, Vertrag und Aufbewahrung des Schlüssels sind noch zu klären | 🟢 Erledigt |
 | F24 | Was soll die Einmalpasswort-Datei enthalten? | wie umgesetzt | Adresse, E-Mail und Einmalpasswort des ersten Kontos, 72 Stunden gültig; im Demobetrieb die Beispielkonten | 🟢 Erledigt |
 | F25 | Soll das Portal die Rollen und Rechte aus Core übernehmen? | nein, fünf feste Rollen und der Bezug zum Kind genügen | umgesetzt | 🟢 Erledigt |
 | F26 | Was gilt für `Sitemap`, `RightsOverview` und `ModuleSwitcher`, die in EduKSX-UI 0.13.0 fehlten oder eine Modulliste brauchen? | Seitenübersicht und «Meine Rechte» in 0.3.0 auf die Bausteine umstellen; `ModuleSwitcher` erst mit Registry | [#27](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/27) | 🟢 Erledigt |
+| F28 | Bleibt ein Elternkonto offen, wenn das einzige Kind an der Schule volljährig ist und den Zugang nicht freigibt? | noch offen | Annahme: ja, bis das Kind austritt. Sonst könnte es den Zugang später nicht mehr freigeben; das Konto sieht in dieser Zeit nichts ([#38](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/38)) | Offen |
+| F29 | Dürfen Eltern mit Auskunftsrecht, aber ohne Sorgerecht Umfragen beantworten und Gesprächstermine buchen? | noch offen | Annahme: ja, je Person und Kind eine Antwort. Eine Umfrage ist keine Zustimmung ([#34](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/34)) | Offen |
+| F30 | Serbisch in lateinischer oder kyrillischer Schrift? | noch offen | Annahme: lateinisch ([#33](https://github.com/MarkusKeller8200/EduKSX-Portal/issues/33)) | Offen |

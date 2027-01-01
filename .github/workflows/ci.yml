@@ -144,6 +144,15 @@ jobs:
           if grep -E 'geheim|GET .*(172|192|10)\.[0-9]+\.' /tmp/protokoll.txt; then exit 1; fi
           curl -fsS "$adresse/anmelden" | grep -q 'konto\\/anmelden\|konto/anmelden'
 
+      - name: Virenprüfung erkennt die Testdatei
+        run: |
+          for _ in $(seq 30); do
+            if docker exec -u www-data eduksx-portal php artisan portal:viren; then exit 0; fi
+            sleep 5
+          done
+          docker logs --tail=50 eduksx-portal-viren
+          exit 1
+
       - name: Zweiter Lauf behält die Daten
         run: |
           bash scripts/portal-aktualisieren.sh --hier | tee /tmp/lauf2.txt

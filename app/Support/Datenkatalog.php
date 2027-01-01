@@ -6,6 +6,7 @@ use App\Models\Absence;
 use App\Models\Assessment;
 use App\Models\Guardianship;
 use App\Models\JournalEntry;
+use App\Models\Poll;
 use App\Models\Signature;
 use App\Models\SignatureRequest;
 use App\Models\User;
@@ -56,7 +57,7 @@ final class Datenkatalog
             'users' => ['art' => TableKind::Helper, 'text' => ['Konto', 'Portal', 'Einladung durch die Administration oder Lieferung eines Moduls'], 'spalten' => [
                 'internal' => [
                     'id' => 'Schlüssel', 'role' => ['Rolle', 'bestimmt die Rechte', User::ROLES], 'is_active' => 'Aktiv', 'two_factor_confirmed_at' => 'Zweiter Faktor seit', 'two_factor_last_step' => 'Letzter Zeitschritt des Codes',
-                    'locale' => 'Sprache der Bedienung', 'notify_push' => 'Push gewünscht', 'notify_mail' => 'E-Mail gewünscht', 'quiet_from' => 'Ruhezeit ab', 'quiet_until' => 'Ruhezeit bis', 'created_at' => 'Erstellt am', 'updated_at' => 'Geändert am',
+                    'locale' => 'Sprache der Bedienung', 'notify_push' => 'Push gewünscht', 'notify_mail' => 'E-Mail gewünscht', 'quiet_from' => 'Ruhezeit ab', 'quiet_until' => 'Ruhezeit bis', 'without_child_since' => 'Ohne Kind seit', 'locks_on' => 'Sperre angekündigt auf', 'created_at' => 'Erstellt am', 'updated_at' => 'Geändert am',
                 ],
                 'personal' => ['name' => 'Name', 'email' => 'E-Mail', 'last_login_at' => 'Letzte Anmeldung'],
                 'secret' => ['password' => 'Passwort (Hash)', 'one_time_password_until' => 'Einmalpasswort gültig bis', 'two_factor_secret' => 'Schlüssel des zweiten Faktors', 'two_factor_recovery_codes' => 'Wiederherstellungscodes (Hash)', 'remember_token' => 'Merker der Anmeldung'],
@@ -76,7 +77,7 @@ final class Datenkatalog
             ]],
             'guardianships' => ['art' => TableKind::Main, 'text' => ['Beziehung zu einem Kind', 'Schule', 'bestimmt Auskunft und Sorgerecht'], 'spalten' => [
                 'internal' => [...$ref, 'user_id' => 'Erwachsene Person', ...$target],
-                'personal' => ['relation' => ['Beziehung', 'Anzeige', Guardianship::RELATIONS], 'can_view' => 'Auskunftsrecht', 'can_act' => 'Sorgerecht', 'ends_on' => 'Gilt bis'],
+                'personal' => ['relation' => ['Beziehung', 'Anzeige', Guardianship::RELATIONS], 'can_view' => 'Auskunftsrecht', 'can_act' => 'Sorgerecht', 'ends_on' => 'Gilt bis', 'consented_at' => 'Freigegeben durch die volljährige Person am'],
             ]],
             'absences' => ['art' => TableKind::Main, 'text' => ['Absenz', 'Kind', 'Meldung der Eltern, Entscheid der Schule'], 'spalten' => [
                 'internal' => [...$ref, ...$target, 'status' => ['Stand', 'Ablauf der Meldung', Absence::STATUSES], 'reported_by_id' => 'Gemeldet von', 'decided_by_id' => 'Entschieden von', 'decided_at' => 'Entschieden am'],
@@ -129,6 +130,16 @@ final class Datenkatalog
             'message_attachments' => ['art' => TableKind::Helper, 'text' => ['Anhang einer Nachricht', 'Nachricht', 'Bild oder PDF, Datei verschlüsselt in der Ablage'], 'spalten' => [
                 'internal' => ['id' => 'Schlüssel', 'message_id' => 'Nachricht', 'media_type' => ['Dateiart', 'aus dem Inhalt bestimmt', ['application/pdf' => 'PDF', 'image/jpeg' => 'Foto', 'image/png' => 'Bild']], 'file_size' => 'Grösse in Bytes', 'storage_path' => 'Ort in der Ablage', 'created_at' => 'Erstellt am'],
                 'sensitive' => ['file_name_encrypted' => 'Dateiname (verschlüsselt)'],
+            ]],
+            'polls' => ['art' => TableKind::Main, 'text' => ['Umfrage oder Termine', 'Mitteilung', 'Frage einer Lehrperson an eine Klasse'], 'spalten' => [
+                'internal' => ['conversation_id' => 'Unterhaltung', 'kind' => ['Art', 'Auswahl oder Buchung', Poll::KINDS], 'closes_on' => 'Frist', 'closed_at' => 'Vorzeitig beendet am'],
+            ]],
+            'poll_options' => ['art' => TableKind::Helper, 'text' => ['Antwort zur Auswahl oder Termin', 'Umfrage', 'Lehrperson'], 'spalten' => [
+                'internal' => ['id' => 'Schlüssel', 'poll_id' => 'Umfrage', 'position' => 'Reihenfolge', 'starts_at' => 'Beginn', 'ends_at' => 'Ende'], 'sensitive' => ['label_encrypted' => 'Text (verschlüsselt)'],
+            ]],
+            'poll_answers' => ['art' => TableKind::Helper, 'text' => ['Antwort oder Buchung', 'Person', 'je Person und Kind, sichtbar nur für die fragende Lehrperson'], 'spalten' => [
+                'internal' => ['id' => 'Schlüssel', 'poll_id' => 'Umfrage', ...$target, 'user_id' => 'Person', 'is_booking' => 'Bucht einen Termin'],
+                'personal' => ['answered_at' => 'Geantwortet am'], 'sensitive' => ['poll_option_id' => 'Gewählte Antwort'],
             ]],
             'notices' => ['art' => TableKind::Helper, 'text' => ['Mitteilung im Portal', 'Person', 'nur Art und Ziel, nie der Inhalt'], 'spalten' => [
                 'internal' => ['id' => 'Schlüssel', 'user_id' => 'Person', ...$target, 'kind' => 'Art', 'target_id' => 'Ziel', 'created_at' => 'Erstellt am', 'read_at' => 'Gelesen am', 'sent_at' => 'Zugestellt am'],

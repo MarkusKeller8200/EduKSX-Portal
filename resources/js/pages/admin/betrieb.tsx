@@ -28,6 +28,7 @@ type Seite = {
     einstellungen: Einstellung[];
     versand: boolean;
     sicherung: { name: string; status: string; hint: string | null }[];
+    viren: { name: string; status: string; hint: string | null };
     loeschen: { was: string; frist: string; anzahl: number }[];
 };
 
@@ -42,6 +43,7 @@ export default function Betrieb({
     einstellungen,
     versand,
     sicherung,
+    viren,
     loeschen,
 }: Seite) {
     const form = useForm<{ werte: Record<string, boolean | number | string> }>({
@@ -142,6 +144,24 @@ export default function Betrieb({
                             </li>
                         ))}
                     </ul>
+                </Card>
+                <Card className="mb-4 px-5">
+                    <h2>Virenprüfung</h2>
+                    <p className="small muted">
+                        Prüft Anhänge und Dokumente auf dem eigenen Server,
+                        bevor sie gespeichert werden.
+                    </p>
+                    <p className="my-3">
+                        <Badge
+                            {...(STAND[viren.status] ?? STAND.warning)}
+                            text={viren.name}
+                        />
+                        {viren.hint ? (
+                            <span className="small muted ml-2">
+                                {viren.hint}
+                            </span>
+                        ) : null}
+                    </p>
                 </Card>
                 <Card className="mb-4 px-5">
                     <h2>Löschfristen</h2>

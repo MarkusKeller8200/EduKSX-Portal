@@ -2,6 +2,8 @@
 
 namespace Tests;
 
+use App\Console\Commands\VirenCommand;
+use App\Dienste\Virenpruefung;
 use App\Models\Guardianship;
 use App\Models\SchoolClass;
 use App\Models\Student;
@@ -18,6 +20,13 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->bind(Virenpruefung::class, fn (): Virenpruefung => new class extends Virenpruefung
+        {
+            public function scan(string $content): ?string
+            {
+                return str_contains($content, VirenCommand::eicar()) ? 'Eicar-Test-Signature' : null;
+            }
+        });
         $this->withoutVite();   // Tests laufen ohne gebautes Frontend
     }
 

@@ -21,12 +21,15 @@ final class Demodaten
 {
     public const PASSWORD = 'portal-demo-2026';
 
+    private const ADULT = ['name' => 'Lernende, volljährig', 'email' => 'volljaehrig@portal.example'];
+
     private const PRINCIPAL = ['name' => 'Schulleitung', 'email' => 'schulleitung@portal.example'];
 
     /** Beispielkonten der Anmeldeseite im Demobetrieb */
     public const LOGINS = [
         ['name' => 'Eltern', 'email' => 'eltern@portal.example'],
         ['name' => 'Lernende', 'email' => 'lernende@portal.example'],
+        self::ADULT,
         ['name' => 'Lehrperson', 'email' => 'lehrperson@portal.example'],
         self::PRINCIPAL,
         ['name' => 'Administration', 'email' => 'admin@portal.example'],
@@ -46,13 +49,22 @@ final class Demodaten
         if (! User::query()->where('email', self::PRINCIPAL['email'])->exists()) {
             $this->account('Sam Leitung', self::PRINCIPAL['email'], 'principal');
         }
+        $parent = User::query()->where('email', 'eltern@portal.example')->first();
+        $teacher = User::query()->where('email', 'lehrperson@portal.example')->first();
+        if ($parent !== null && $teacher !== null && ! User::query()->where('email', self::ADULT['email'])->exists()) {
+            // Seit gestern volljährig: Die Eltern sehen erst etwas, wenn Lin den Zugang freigibt
+            $class = $this->schoolClass('G4c Musterhausen', Schuljahr::of(now()), [$teacher]);
+            $lin = $this->student('Lin', 'Muster', $class, 0, $this->account('Lin Muster', self::ADULT['email'], 'student'));
+            $lin->update(['of_age_on' => today()->subDay()->toDateString()]);
+            $this->relation($lin, $parent, true);
+            $this->records($lin, $class, $teacher);
+        }
     }
 
     public function create(): void
     {
         DB::transaction(function (): void {
             $this->account('Admin Beispiel', 'admin@portal.example', 'admin');
-            $this->complete();
             $teacher = $this->account('Lea Beispiel', 'lehrperson@portal.example', 'teacher');
             $second = $this->account('Urs Vorlage', 'lehrperson2@portal.example', 'teacher');
             $parent = $this->account('Kim Muster', 'eltern@portal.example', 'guardian');
@@ -72,6 +84,7 @@ final class Demodaten
                 $this->relation($this->student($first, $last, $i % 2 === 0 ? $five : $sek, 6), $this->account("Alex {$last}", "eltern{$i}@demo.example", 'guardian'), true);
             }
 
+            $this->complete();
             Auth::setUser($teacher);
             $this->records($mia, $five, $teacher);
             $this->records($noah, $sek, $teacher);
@@ -82,6 +95,9 @@ final class Demodaten
                 ['title' => 'Vereinbarung Tablet', 'description' => null, 'signer_rule' => 'all', 'signature_level' => 'simple', 'due_on' => today()->addDays(20)->toDateString()],
                 self::upload('tablet.pdf', ['Nutzung des Schultablets', 'Beispieldokument mit erfundenen Angaben', '', 'Wir haben die Regeln gelesen und besprochen.']), $sek->students()->get());
             $this->messages->announce($teacher, $five, 'guardians', 'Turnhalle geschlossen', "Liebe Eltern\n\nDie Turnhalle ist diese Woche geschlossen. Der Sport findet draussen statt, bitte warme Kleidung mitgeben.\n\nFreundliche Grüsse\nLea Beispiel");
+            $day = today()->addWeekdays(12);
+            $this->messages->announce($teacher, $five, 'guardians', 'Elterngespräche', "Liebe Eltern\n\nBitte wählen Sie einen Termin für das Gespräch im Schulzimmer der 5a.\n\nFreundliche Grüsse\nLea Beispiel", poll: ['kind' => 'appointment', 'closes_on' => today()->addWeekdays(8)->toDateString(), 'options' => array_map(fn (int $i): array => ['starts_at' => $day->copy()->setTime(16, 0)->addMinutes(20 * $i), 'ends_at' => $day->copy()->setTime(16, 20)->addMinutes(20 * $i)], range(0, 5))]);
+            $this->messages->announce($teacher, $five, 'guardians', 'Besuchsmorgen', "Liebe Eltern\n\nWelcher Tag passt Ihnen besser für den Besuchsmorgen?\n\nFreundliche Grüsse\nLea Beispiel", poll: ['kind' => 'choice', 'closes_on' => today()->addDays(7)->toDateString(), 'options' => [['label_encrypted' => 'Dienstag'], ['label_encrypted' => 'Donnerstag'], ['label_encrypted' => 'Beide passen'], ['label_encrypted' => 'Keiner passt']]]);
             $talk = $this->messages->start($teacher, $mia, $parent, 'Standortgespräch', "Guten Tag\n\nPasst Ihnen der kommende Dienstag um 16.30 Uhr für das Standortgespräch?");
             Auth::setUser($parent);
             $this->messages->reply($parent, $talk, 'Danke, das passt gut. Bis Dienstag.');

@@ -71,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('csp-bericht', fn (Request $request) => Limit::perMinute(30)->by('csp:'.$ip($request)));
         // Eine Schule teilt sich oft eine Adresse: Grenzen für Angemeldete gelten je Konto
         RateLimiter::for('schreiben', fn (Request $request) => Limit::perMinute(40)->by('schreiben:'.$person($request)));
+        // verlangt das Passwort: wenige Versuche
+        RateLimiter::for('freigaben', fn (Request $request) => Limit::perMinute(6)->by('freigaben:'.$person($request)));
         RateLimiter::for('nachrichten', fn (Request $request) => [Limit::perMinute(12)->by('nachrichten:'.$person($request)), Limit::perDay(300)->by('nachrichten-tag:'.$person($request))]);
         RateLimiter::for('testmeldung', fn (Request $request) => Limit::perMinute(3)->by('testmeldung:'.$person($request)));
     }

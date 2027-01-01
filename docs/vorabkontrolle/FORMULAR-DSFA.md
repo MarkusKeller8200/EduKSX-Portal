@@ -32,6 +32,7 @@ Status: Im Test
 - **Absenzen:** Datum, Halbtag, Art, Grund und Bemerkung; Gesuche um Dispensation mit Entscheid
 - **Leistung und Verhalten:** Noten, Prüfungsresultate, Journaleinträge, Aufgaben
 - **Nachrichten:** Texte, Bilder und PDF zwischen Lehrpersonen und Eltern bzw. Lernenden
+- **Umfragen und Termine:** gewählte Antwort oder gebuchter Termin je Person und Kind
 - **Dokumente:** Schreiben der Schule mit Unterschrift, Zeitpunkt und Prüfsumme
 - **Technik:** Adresse des Geräts beim Push-Dienst, Sicherheitsprotokoll, Verlauf der Änderungen, Sicherungen
 
@@ -53,6 +54,9 @@ Status: Im Test
 - **Melden und unterschreiben:** Eltern mit Sorgerecht melden Absenzen und unterschreiben mit dem Finger oder mit getipptem Namen. Mit der
   Volljährigkeit gehen diese Rechte an das Kind.
 - **Schreiben:** Eltern und Lernende schreiben mit Lehrpersonen, nie untereinander. Eltern sehen die Nachrichten ihrer Kinder nicht.
+- **Umfragen und Termine:** Die Antworten sieht nur die Lehrperson, die gefragt hat, nie andere Eltern.
+- **Import:** Die Administration kann Klassen, Lernende, Eltern und Beziehungen aus einer CSV-Datei übernehmen, nach einer Vorschau. Die Datei
+  wird nicht aufbewahrt.
 - **Benachrichtigen:** Auf dem Gerät erscheint nur «Neue Mitteilung der Schule», in E-Mails ein neutraler Text.
 - **Löschen:** nach festen Fristen: 12 Monate für Schuldaten und Nachrichten, 24 Monate für Unterschriften, 30 Tage für Sicherungen.
   Eingeschaltet wird das Löschen erst, wenn die Schule Aufbewahrungs- und Anbietepflicht geklärt hat.
@@ -153,9 +157,9 @@ Alle sind Voraussetzung für den Einsatz mit echten Daten, ausser wo anders verm
 | --- | --- | --- | --- | --- |
 | N1 | Ablauf: Wer meldet Änderungen beim Sorge- und Auskunftsrecht, und wie schnell werden sie eingetragen? | Schule | [Datum] | Offen |
 | N2 | Betrieb in der Schweiz, Vertrag, verschlüsselte Datenträger, Kopien der Sicherung in der Schweiz (#39) | Schule, Betrieb | [Datum] | Offen |
-| N3 | Prüfung der Anhänge auf Viren auf dem eigenen Server (#35); bis dahin Anhänge ausschalten oder Restrisiko tragen | Projekt | [Datum] | Offen |
+| N3 | Prüfung der Anhänge auf Viren auf dem eigenen Server (#35): gebaut, in der Testumgebung prüfen | Projekt | [Datum] | Im Test |
 | N4 | Regeln für Fotos und Nachrichten; gleichwertiger Weg ohne Portal | Schule | [Datum] | Offen |
-| N5 | Fristen mit Archiv klären und Löschen einschalten; Elternkonten ohne Kind nach 3 Monaten sperren (#38) | Schule, Projekt | [Datum] | Offen |
+| N5 | Fristen mit Archiv klären und Löschen einschalten; Elternkonten ohne Kind sperrt das Portal nach 3 Monaten (#38) | Schule, Projekt | [Datum] | Offen |
 | N6 | Übersetzungen gegenlesen (#29); bis dahin nur Deutsch anbieten oder Restrisiko tragen | Schule | [Datum] | Offen |
 | N7 | Datenschutzerklärung und Impressum mit den Angaben der Schule | Schule | [Datum] | Offen |
 | N8 | Abschliessende Datenschutzprüfung und Penetrationstest | Projekt, Betrieb | [Datum] | Offen |
@@ -190,7 +194,7 @@ Die Schule stellt diese Fragen mit der Einreichung. Die Haltung des Projekts ist
 | F2 | Sind leere Push-Meldungen über Dienste im Ausland zulässig, wenn die Person sie selbst einschaltet? | ja; sonst lässt sich Push ganz ausschalten | Offen |
 | F3 | Ist der Lesestand verhältnismässig? Er zeigt eine Zahl ohne Namen; bei einer einzigen empfangenden Person sagt er, ob sie gelesen hat | ja | Offen |
 | F4 | Genügt für Lernende ein Passwort ohne zweiten Faktor? | ja, weil sie nur eigene Angaben sehen; ein Passkey bleibt möglich | Offen |
-| F5 | Darf ein volljähriges Kind den Eltern den Zugang freiwillig lassen, und in welcher Form? | ja, im Portal und jederzeit widerrufbar (noch nicht gebaut, #32) | Offen |
+| F5 | Darf ein volljähriges Kind den Eltern den Zugang freiwillig lassen, und in welcher Form? | ja, im Portal und jederzeit widerrufbar (gebaut, #32) | Offen |
 
 ## Verlauf
 

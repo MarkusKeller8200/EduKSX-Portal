@@ -2,6 +2,7 @@ import { Button, Card, Input, buttonClasses } from '@eduksx/ui';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Badge, Fakten, Kopf } from '@/components/bausteine';
 import { Feld } from '@/components/formular';
+import Freigaben, { type Freigabe } from '@/components/freigaben';
 import MeineRechte, { type Rechte } from '@/components/meine-rechte';
 import NeuesPasswort from '@/components/neues-passwort';
 import { type Passkey, PasskeyVerwaltung } from '@/components/passkeys';
@@ -12,11 +13,14 @@ export default function Konto({
     konto,
     passkeys,
     rechte,
+    freigaben,
 }: {
     konto: { name: string; email: string; rolle: string; zweiFaktor: boolean };
     /** null: zuerst den zweiten Faktor einrichten */
     passkeys: Passkey[] | null;
     rechte: Rechte;
+    /** null: nicht volljährig oder keine lernende Person */
+    freigaben: Freigabe[] | null;
 }) {
     const { auth, sprachen } = usePage().props;
     const passwort = useForm({
@@ -89,6 +93,7 @@ export default function Konto({
                     </p>
                 </Card>
             ) : null}
+            {freigaben ? <Freigaben freigaben={freigaben} /> : null}
             <MeineRechte rechte={rechte} rolle={konto.rolle} />
             {auth.user?.role === 'admin' ? null : (
                 <Card className="mb-4 px-5">

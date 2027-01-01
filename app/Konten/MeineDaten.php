@@ -5,6 +5,7 @@ namespace App\Konten;
 use App\Models\Absence;
 use App\Models\Guardianship;
 use App\Models\Message;
+use App\Models\PollAnswer;
 use App\Models\Signature;
 use App\Models\Student;
 use App\Models\User;
@@ -25,7 +26,7 @@ use stdClass;
 final class MeineDaten
 {
     /** Inhalte zu Lernenden, Nachrichten und Unterschriftsbilder: in der Auskunft durch die Administration nur als Anzahl (E8) */
-    private const CONTENT = ['student_record', 'reported_absences', 'signatures', 'sent_messages'];
+    private const CONTENT = ['student_record', 'reported_absences', 'signatures', 'sent_messages', 'poll_answers'];
 
     public static function download(User $user, bool $withContent = true): JsonResponse
     {
@@ -47,19 +48,21 @@ final class MeineDaten
         $visible = fn (): Builder => ($withContent ? Zugriff::students($user) : Student::query())->select('students.id');
         $sections = [
             'account' => ['Konto', collect([(object) [
-                ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'locale', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),
+                ...$user->only(['id', 'name', 'email', 'role', 'is_active', 'locale', 'notify_push', 'notify_mail', 'quiet_from', 'quiet_until', 'without_child_since', 'locks_on', 'last_login_at', 'created_at', 'updated_at']), 'two_factor_confirmed_at' => $user->getAttribute('two_factor_confirmed_at'),
                 'has_password' => $user->password !== '', 'remaining_recovery_codes' => count($user->two_factor_recovery_codes ?? []),
             ]])],
             'passkeys' => ['Passkeys', DB::table('auth_passkeys')->where('account_id', $id)->get(['label', 'transports', 'created_on', 'last_used_on'])],
             'sessions' => ['Aktive Sitzungen', DB::table('sessions')->where('user_id', $id)->get(['ip_address', 'user_agent', 'last_activity'])],
             'pending_links' => ['Offene Links zum Setzen des Passworts', DB::table('invitation_tokens')->where('email', $email)->get(['email', 'created_at'])->concat(DB::table('password_reset_tokens')->where('email', $email)->get(['email', 'created_at']))],
-            'relationships' => ['Beziehungen zu Kindern', Guardianship::query()->where('user_id', $id)->whereIn('student_id', $visible())->with('student')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['student' => $g->student->name(), 'relation' => $g->relation, 'can_view' => $g->can_view, 'can_act' => $g->can_act, 'ends_on' => $g->ends_on?->toDateString()])],
+            'relationships' => ['Beziehungen zu Kindern', Guardianship::query()->where('user_id', $id)->whereIn('student_id', $visible())->with('student')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['student' => $g->student->name(), 'relation' => $g->relation, 'can_view' => $g->can_view, 'can_act' => $g->can_act, 'ends_on' => $g->ends_on?->toDateString(), 'released_at' => $g->consented_at?->toIso8601String()])],
+            'releases' => ['Freigaben für Eltern', Guardianship::query()->whereHas('student', fn (Builder $q) => $q->where('user_id', $id))->whereNotNull('consented_at')->with('user')->get()->toBase()->map(fn (Guardianship $g): stdClass => (object) ['name' => $g->user->name, 'released_at' => $g->consented_at?->toIso8601String()])],
             'classes' => ['Zugeteilte Klassen', DB::table('class_teachers')->join('school_classes', 'school_classes.id', '=', 'school_class_id')->where('user_id', $id)->get(['school_classes.name', 'school_year'])],
             'student_record' => ['Eigene Einträge als lernende Person', self::studentRecord($user)],
             'reported_absences' => ['Gemeldete Absenzen', Absence::query()->where('reported_by_id', $id)->whereIn('student_id', $visible())->with('student')->orderBy('starts_on')->get()->toBase()->map(self::absence(...))],
             'acknowledgements' => ['Kenntnisnahmen', DB::table('acknowledgements')->where('user_id', $id)->get(['assessment_id', 'journal_entry_id', 'acknowledged_at'])],
             'signatures' => ['Unterschriften', Signature::query()->where('user_id', $id)->get()->toBase()->map(fn (Signature $s): stdClass => (object) [...$s->only(['decision', 'method', 'signer_name', 'document_sha256']), 'signed_at' => $s->signed_at->toIso8601String(), 'image' => $s->image_encrypted])],
             'sent_messages' => ['Geschriebene Nachrichten', Message::query()->where('sender_id', $id)->with('attachments')->orderBy('sent_at')->get()->toBase()->map(fn (Message $m): stdClass => (object) ['conversation_id' => $m->conversation_id, 'sent_at' => $m->sent_at->toIso8601String(), 'text' => $m->body_encrypted, 'attachments' => $m->attachments->pluck('file_name_encrypted')->all()])],
+            'poll_answers' => ['Antworten auf Umfragen und gebuchte Termine', PollAnswer::query()->where('user_id', $id)->with('option')->orderBy('answered_at')->get()->toBase()->map(fn (PollAnswer $a): stdClass => (object) ['poll_id' => $a->poll_id, 'student_id' => $a->student_id, 'answered_at' => $a->answered_at->toIso8601String(), 'answer' => $a->option->label_encrypted, 'starts_at' => $a->option->starts_at?->toIso8601String()])],
             'conversations' => ['Beteiligt an Unterhaltungen', DB::table('conversation_participants')->where('user_id', $id)->get(['conversation_id', 'last_read_at'])],
             'notices' => ['Mitteilungen', DB::table('notices')->where('user_id', $id)->orderBy('created_at')->get(['kind', 'created_at', 'read_at'])],
             'push_devices' => ['Geräte für Push-Meldungen (die Adresse selbst steht nicht hier)', DB::table('push_subscriptions')->where('user_id', $id)->get(['label', 'created_at', 'last_success_at'])],

@@ -24,6 +24,8 @@ type Konto = {
     role: string;
     is_active: boolean;
     zweiFaktor: boolean;
+    /** Angekündigte Sperre, weil das Konto kein Kind sieht */
+    sperre: string | null;
     zuletzt: string | null;
 };
 
@@ -93,6 +95,13 @@ export default function Konten({
                                         text="gesperrt"
                                     />
                                 )}{' '}
+                                {k.sperre ? (
+                                    <Badge
+                                        cls="warnung"
+                                        sym="!"
+                                        text={`ohne Kind, Sperre am ${k.sperre}`}
+                                    />
+                                ) : null}{' '}
                                 {k.zweiFaktor ||
                                 ['guardian', 'student'].includes(
                                     k.role,

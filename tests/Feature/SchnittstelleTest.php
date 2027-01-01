@@ -29,7 +29,7 @@ final class SchnittstelleTest extends TestCase
         $parent = User::query()->where('email', 'kim@eltern.example')->sole();
         $student = Student::query()->sole();
         $this->assertTrue(Zugriff::mayAct($parent, $student));
-        $this->assertTrue(Zugriff::sees(User::query()->where('email', 'lea@schule.example')->sole(), $student->id));
+        $this->assertTrue(Zugriff::students(User::query()->where('email', 'lea@schule.example')->sole())->whereKey($student->id)->exists());
 
         $result = ['student_ref' => 'lp-1', 'kind' => 'exam', 'subject' => 'Mathematik', 'title' => 'Brüche', 'assessed_on' => '2026-10-12', 'grade' => 5.25, 'is_published' => false];
         $this->putJson('/api/v1/assessments/p-1', $result)->assertCreated();
@@ -45,7 +45,7 @@ final class SchnittstelleTest extends TestCase
         $this->deleteJson('/api/v1/assessments/p-1')->assertNoContent();
         $this->assertSame(0, Assessment::query()->count());
         $this->deleteJson('/api/v1/guardianships/b-1')->assertNoContent();
-        $this->assertFalse(Zugriff::sees($parent, $student->id));
+        $this->assertFalse(Zugriff::students($parent)->whereKey($student->id)->exists());
         $this->deleteJson('/api/v1/students/lp-1')->assertNoContent();
         $this->assertFalse($student->refresh()->is_active);
     }
