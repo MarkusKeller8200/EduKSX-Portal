@@ -16,6 +16,7 @@ danach wird er geschlossen.
 - Prüfen: `composer ci:check` (131 Tests, rund 20 Sekunden).
 - Dependabot prüft seit #43 auch Composer, npm und Docker (vorher nur Actions). `eduksx/core` kommt als eigener Pull Request ohne
   Wartezeit; vor dem Merge Brüche und Migrationen in den Versionshinweisen prüfen. Status: Im Test.
+- `eduksx/core` 0.19.0 ist übernommen, samt den Migrationen des Core. Status: Im Test.
 
 **Offene Issues und ihr Status**
 
