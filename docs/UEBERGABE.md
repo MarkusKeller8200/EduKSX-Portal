@@ -14,6 +14,8 @@ danach wird er geschlossen.
 - 0.2.0 enthält #5–#14, #19–#23, EduKSX-UI 0.18.0 (#26) und Blueprint 0.17.0. Tag und Release legt `release.yml` nach dem Merge von «Version 0.2.0» an.
 - Das nächste Release nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` (131 Tests, rund 20 Sekunden).
+- Dependabot prüft seit #43 auch Composer, npm und Docker (vorher nur Actions). `eduksx/core` kommt als eigener Pull Request ohne
+  Wartezeit; vor dem Merge Brüche und Migrationen in den Versionshinweisen prüfen. Status: Im Test.
 
 **Offene Issues und ihr Status**
 
